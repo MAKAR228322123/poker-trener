@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0A0E0D">
 <meta name="color-scheme" content="dark">
-<title>Покер Тренер 8 — Турниры, Диапазоны, EV</title>
+<title>Покер Тренер — Курс, Турниры, +EV</title>
 <meta property="og:title" content="Покер Тренер 8">
 <meta property="og:description" content="Турниры против соперников, разбор каждого решения и простые правила. Без регистрации.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1276,6 +1276,10 @@ button.row:active{background:var(--s2)}
 .cr-remember>span{flex:none;color:var(--gold)}
 .cr-remember b{font-size:13px;color:var(--gold)}
 .cr-remember p{margin-top:4px;font-size:15px;line-height:1.45}
+.cr-ex{display:flex;flex-direction:column;gap:6px;padding:var(--sp3) var(--sp4);border-radius:var(--r2);background:var(--s2);box-shadow:inset 0 0 0 1px var(--line2);font-size:14px;line-height:1.48;color:var(--ink)}
+.cr-ex b{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--green)}
+.cr-ex p{white-space:pre-line;color:var(--muted)}
+.cr-ex strong{color:var(--ink)}
 .cr-plain{font-size:13px;line-height:1.45;color:var(--muted)}
 .cr-foot{flex:none;display:flex;flex-direction:column;gap:var(--sp2);padding:var(--sp3) var(--sp4) calc(var(--sp3) + var(--safe-b));background:var(--bg);box-shadow:0 -1px 0 var(--line)}
 .hm-course{padding:var(--sp5) var(--sp4);border-color:rgba(230,180,76,.28);background:linear-gradient(145deg,var(--s2),var(--s1))}
@@ -1399,7 +1403,7 @@ button.row:active{background:var(--s2)}
 (function(PT){
 "use strict";
 
-PT.VERSION = '7.0.0';
+PT.VERSION = '8.1.0';
 
 /* ---- настройки из адреса: ?noanim=1&nosfx=1&test=1&seed=123 ---- */
 function readCfg(){
@@ -3599,12 +3603,18 @@ function midPre(S){
     return R(b, [b], why, {chart: chart, block: 'short'});
   }
   if (k === 'raise') {
-    var dr = S.decide();
-    if (dr) return fromDecide(S, dr);
     g = effGroup(S);
     var tt = S.pre.raiserType, typeAdj = tt === 'mn' || tt === 'rk' || tt === 'st';
+    /* На Большом блайнде (BB) против небольшого опен-рейза (до 2,5 BB) при стеке 14-22 BB играемые руки защищаются коллом */
+    if (S.pb === 0 && S.E >= 14 && S.pre.raiseTo <= 2.5 * S.bb + EPS && !PUSH_VS[g].has(code) && BBDEF[g].has(code)) {
+      why = "Ты на Большом блайнде (BB) и уже вложил 1 BB. Против небольшого рейза " + groupWho(g, tt) + " " + hn + " хорошо защищается коллом (для олл-ина слабовата, а фолд слишком тайтовый).";
+      chart = {title: groupTitle(g, tt) + " (защита BB на 14–22 BB)", sets: [{set: PUSH_VS[g], cls: 'g3', name: 'ол-ин'}, {set: BBDEF[g], cls: 'g2', name: 'колл'}]};
+      return R('call', ['call'], why, {chart: chart, block: typeAdj ? 'opp' : 'short'});
+    }
+    var dr = S.decide();
+    if (dr) return fromDecide(S, dr);
     b = PUSH_VS[g].has(code) ? 'allin' : 'fold';
-    why = lead + (b === 'allin' ? hn + " достаточно сильная против рейза " + groupWho(g, tt) + ": ол-ин." : hn + " слабее, чем нужно против рейза " + groupWho(g, tt) + ": фолд" + (S.pb === 0 ? " (правило для старта: колл с большого блайнда здесь не предлагается)." : "."));
+    why = lead + (b === 'allin' ? hn + " достаточно сильная против рейза " + groupWho(g, tt) + ": ол-ин." : hn + " слабее, чем нужно против рейза " + groupWho(g, tt) + ": фолд.");
     chart = {title: groupTitle(g, tt) + ": ол-ин", sets: [{set: PUSH_VS[g], cls: 'g3', name: 'ол-ин'}]};
     return R(b, [b], why, {chart: chart, block: typeAdj ? 'opp' : 'short'});
   }
@@ -3715,8 +3725,8 @@ function tourWhy(S, res, stage){
       var pTxt = huP !== null && huP < 50 ? "почти с половиной рук" : "больше чем с половиной рук";
       lead = "Один на один: с малого блайнда ол-ин " + pTxt + ", на большом отвечай " + cTxt + ".";
     }
-    else if (S.pb === 0) lead = "Один на один: играй шире обычного, на большом блайнде отвечай на рейз чаще, чем за полным столом.";
-    else lead = "Один на один: играй шире обычного, рейз с баттона с большинством рук.";
+    else if (S.pb === 0) lead = "Один на один: ты на большом блайнде (BB), защищайся против рейза заметно шире, чем за полным столом.";
+    else lead = "Один на один: ты на малом блайнде (SB — в хедз-апе это баттон, ходишь последним после флопа), рейзи с большинством рук.";
   } else if (stage === 'itm') {
     if (league) {
       var d12 = pay.length >= 2 ? pay[0] - pay[1] : 0;
@@ -3787,7 +3797,11 @@ function advisePre(d, level){
       res.block = 'tour';
     }
   }
-  res.more = level === 'new' ? null : (level === 'pro' ? proMorePre(res, S) : res.more);
+  var roleKey = res.best === 'allin' ? 'jam' : (res.best === 'raise' ? 'val' : (res.best === 'call' || res.best === 'limp' ? 'call' : 'fold'));
+  var roleTxt = RG.handRole ? RG.handRole(code, {role: roleKey}) : '';
+  if (level === 'pro') res.more = proMorePre(res, S) || roleTxt;
+  else if (level === 'mid') res.more = res.more ? (res.more + (roleTxt ? ' ' + roleTxt : '')) : (roleTxt || null);
+  else res.more = roleTxt || res.more || null;
   return {res: res, S: S};
 }
 
@@ -5183,7 +5197,7 @@ var RESERVED = {'__proto__': 1, 'constructor': 1, 'prototype': 1};
 var SETTINGS = {sound: true, haptic: true, speed: 'normal', deck4: false, coachMode: 'instant', hideTypes: false,
   level: '', payoutMode: 'prize', unlocked: []};   /* level: '' значит не выбран (первый запуск) */
 var PLAYER_LEVELS = ['new', 'mid', 'pro'];
-var PATH = {new: ['K', 'P', 'R', 'D', 'F'], mid: ['S', 'M', 'O', 'T', 'B']};   /* темы по уровням игрока, SPEC п. 0а.1 */
+var PATH = {new: ['K', 'P', 'R', 'D', 'F'], mid: ['S', 'M', 'EV', 'B', 'O', 'T'], pro: ['3B', 'C', 'L', 'X', 'U']};   /* единый реестр тем по уровням */
 var UNLOCK_KEEP = 40;
 /* настраиваемые числа: интервалы повторов (оценка, SPEC п. 8.3), предел очереди, окно заморозки серии дней */
 var CFG = {reviewIntervals: [1, 2, 4, 8, 16], reviewMax: 60, freezeDays: 7};
@@ -5821,6 +5835,7 @@ function unlock(id, on){
 }
 /* пора предложить следующий уровень: сданы (хоть раз) все тренировки текущего уровня; для pro и без выбора уровня false */
 function suggestLevelUp(){
+  if (s.set.level !== 'new' && s.set.level !== 'mid') return false;
   var ids = PATH[s.set.level];
   if (!ids) return false;
   return ids.every(function(id){ return !!s.pass[id] || passed(id); });
@@ -6032,6 +6047,15 @@ PT.store = {
     if (o.local) io.local = o.local;
     if (o.now) io.now = o.now;
     if (o.delay !== undefined) io.delay = o.delay;
+  },
+  fullReset: function(){
+    s.xp = 0; s.hands = 0; s.streak = 0; s.best = 0; s.day = ''; s.days = 0; s.won = 0;
+    s.tn = 0; s.tw = 0; s.tp = 0; s.dn = 0; s.dday = ''; s.jn = 0; s.fz = '';
+    s.pass = {}; s.ach = []; s.flags = {}; s.acc = {}; s.review = []; s.tours = [];
+    s.set.level = '';
+    s.set.unlocked = [];
+    save();
+    return flush();
   },
   _reset: function(){
     if (timer) { clearTimeout(timer); timer = null; }
@@ -8255,108 +8279,98 @@ function weekRow(cells){
 }
 
 ui.screen('home', {tab: 'home', render: function(root){
-  const S = PT.store, s = S.s, si = S.streakInfo(), pl = S.playerLevel() || 'pro';
-  root.classList.add('hm', 'hm-v8');
+  const S = PT.store, s = S.s, si = S.streakInfo(), pl = S.playerLevel() || 'new';
+  root.classList.add('hm');
   act.noteStreak(si.days);
   const name = (PT.tg && PT.tg.user && PT.tg.user.name) || '';
   const body = h('div.stack.v8-stagger');
   root.appendChild(body);
 
-  /* Шапка: живое приветствие, пламя серии и переключатель уровня */
+  /* 1. Шапка: приветствие, серия дней, кнопка смены уровня */
   const lvPill = h('button.pill.gold.v8-lvbtn', {type: 'button', onClick: function(){
     let sh = null;
     sh = ui.sheet({
-      title: 'Режим обучения',
+      title: 'Уровень обучения',
       body: ui.levelPicker(function(uid){
         const lv = U2P[uid];
         if (!lv || !S.setLevel(lv)) return;
         if (sh && sh.close) sh.close();
-        ui.toast('Режим: ' + home.LEVEL_NAME[lv], 'gold');
+        ui.toast('Уровень: ' + home.LEVEL_NAME[lv], 'gold');
         ui.go('home', null, {replace: true, dir: 'fade'});
-      }, {current: P2U[pl], title: 'Выбери глубину подсказок'}),
+      }, {current: P2U[pl], title: 'Выбери свой уровень'}),
       actions: [{label: 'Закрыть', kind: 'ghost'}]
     });
-  }}, home.LEVEL_NAME[pl] || 'Сильный');
+  }}, home.LEVEL_NAME[pl] || 'Новичок');
 
   body.appendChild(h('div.hm-head',
-    h('div.hm-hi', h('span.hm-hi-s', greet()), h('span.hm-hi-n', name || 'За стол?')),
+    h('div.hm-hi', h('span.hm-hi-s', greet()), h('span.hm-hi-n', name || 'Покер Тренер')),
     h('div.hm-sk' + (si.days ? '' : '.off'),
       h('span.streak' + (si.doneToday ? '.lit' : ''), h('span.streak-fl', {html: A.icon('flame', 22)}), h('span.streak-n', String(si.days))),
       lvPill)));
 
-  /* Главная живая изумрудная карточка: Турнир 8-max + Быстрая раздача + точность */
+  /* 2. Главный шаг: твой текущий урок курса — чётко и без каши */
+  const cur = PT.course && PT.course.current ? PT.course.current(pl) : null;
+  if (cur && cur.id && PT.drills && PT.drills.TOPIC && PT.drills.TOPIC[cur.id]) {
+    const t = PT.drills.TOPIC[cur.id];
+    const theoryDone = PT.course.theoryDone && PT.course.theoryDone(cur.id);
+    const thCount = (PT.course.theory(cur.id) || []).length;
+    const thWord = PT.fmt.plural(thCount, 'объяснение', 'объяснения', 'объяснений');
+    body.appendChild(h('div.card.hm-course',
+      h('div.hm-course-top',
+        h('span', 'ТВОЙ ТЕКУЩИЙ УРОК'),
+        h('span', (cur.index + 1) + ' из ' + cur.total)),
+      h('h2', t.name),
+      h('p', t.desc + ' · ' + thCount + ' ' + thWord + ' и 10 задач с разбором.'),
+      h('button.btn.primary.lg.block', {type: 'button', onClick: function(){ PT.course.open(cur.id); }},
+        h('span', {html: A.icon('book', 18)}),
+        theoryDone ? 'Продолжить практику' : 'Начать с теории')));
+  } else {
+    const nx = home.NEXT_LEVEL[pl];
+    body.appendChild(h('div.card.hm-course',
+      h('div.hm-course-top', h('span', 'УРОВЕНЬ ПРОЙДЕН'), h('span', home.LEVEL_NAME[pl])),
+      h('h2', nx ? 'Готов к уровню «' + home.LEVEL_NAME[nx] + '»?' : 'Весь курс пройден'),
+      h('p', nx ? 'Откроются новые уроки, расширенный словарь и продвинутые расчёты.' : 'Закрепляй навыки в турнирах Sit&Go и разбирай сложные раздачи.'),
+      nx ? h('button.btn.primary.lg.block', {type: 'button', onClick: function(){ S.setLevel(nx); ui.confetti(50); ui.go('course', null, {reset: true, dir: 'fade'}); }}, 'Перейти на «' + home.LEVEL_NAME[nx] + '»')
+         : h('button.btn.primary.lg.block', {type: 'button', onClick: function(){ home.launch.tour(); }}, 'Играть турнир')));
+  }
+
+  /* 3. Практика за столом: Турнир и Быстрая раздача */
   const saved = resumeInfo();
   const a7 = act.acc7();
   const accPct = a7 ? a7.pct : 0;
-  const ringHtml = ui.ring(accPct, {size: 66, stroke: 7, label: a7 ? Math.round(accPct * 100) + '%' : '—', sub: '7 дней', color: accPct >= 0.78 ? 'var(--green)' : 'var(--gold)'});
-  const heroCard = h('div.card.felt.v8-hero',
+  const ringHtml = ui.ring(accPct, {size: 62, stroke: 6, label: a7 ? Math.round(accPct * 100) + '%' : '—', sub: '7 дней', color: accPct >= 0.78 ? 'var(--green)' : 'var(--gold)'});
+  body.appendChild(h('div.card.felt.v8-hero',
     h('div.v8-hero-top',
       h('div.v8-hero-b',
-        h('span.v8-kicker', 'ТУРНИРНЫЙ ТРЕНАЖЁР v8'),
-        h('h2', saved ? 'Турнир на паузе' : 'Sit&Go 8-max'),
-        h('p', '5 типов соперников, 6 текстур доски, живой ICM и разбор каждого решения.')),
+        h('span.v8-kicker', 'ПРАКТИКА ЗА СТОЛОМ'),
+        h('h2', saved ? 'Турнир на паузе' : 'Турнир Sit&Go'),
+        h('p', 'Игра против 5 типов соперников с подсказками тренера на каждом ходе.')),
       h('span.v8-hero-ring', {html: ringHtml})),
     h('div.v8-hero-acts',
       h('button.btn.primary.lg', {type: 'button', onClick: function(){ if (saved) home.launch.resume(); else home.launch.tour(); }},
-        h('span', {html: A.icon('play', 18)}), saved ? 'Продолжить турнир' : 'Играть турнир'),
-      h('button.btn.v8-feltbtn', {type: 'button', onClick: function(){ home.launch.quick(); }}, 'Быстрая раздача')));
-  body.appendChild(heroCard);
+        h('span', {html: A.icon('play', 18)}), saved ? 'Продолжить' : 'Играть турнир'),
+      h('button.btn.v8-feltbtn', {type: 'button', onClick: function(){ home.launch.quick(); }}, '1 раздача'))));
 
-  /* Красочная 2x2 сетка главных инструментов профи */
-  const glossCnt = (PT.gloss && PT.gloss.ALL && PT.gloss.ALL.length) || 88;
-  const tools = h('div.v8-hub',
-    h('button.v8-card.t-gold', {type: 'button', onClick: function(){ ui.go('solve-tables', {t: 'vsraise'}); }},
-      h('span.v8-ic', {html: A.icon('grid', 24, {sw: 2})}),
-      h('b', 'Матрицы 13×13'),
-      h('span', '20–40 BB, 3-бет/4-бет, блокеры и BB Ante')),
-    h('button.v8-card.t-blue', {type: 'button', onClick: function(){ ui.go('solve-odds'); }},
-      h('span.v8-ic', {html: A.icon('chart', 24, {sw: 2})}),
-      h('b', '+EV и Дистанция'),
-      h('span', 'Эквити, шансы банка и график 1 000 рук')),
-    h('button.v8-card.t-violet', {type: 'button', onClick: function(){ ui.go('solve-what'); }},
-      h('span.v8-ic', {html: A.icon('brain', 24, {sw: 2})}),
-      h('b', 'Разбор спота'),
-      h('span', 'Введи карты, текстуру, стек и стадию ICM')),
-    h('button.v8-card.t-green', {type: 'button', onClick: function(){ ui.go('solve-know', {tab: 'gloss'}); }},
-      h('span.v8-ic', {html: A.icon('book', 24, {sw: 2})}),
-      h('b', 'Словарь (' + glossCnt + ')'),
-      h('span', 'VPIP, донк, контбет, MDF, ICM, сленг')));
-  body.appendChild(ui.sec('Инструменты и диапазоны'));
-  body.appendChild(tools);
-
-  /* Тренировки: новые дриллы и задание дня */
-  body.appendChild(ui.sec('Прокачка решений', h('button', {type: 'button', onClick: function(){ ui.go('drills'); }}, 'Все темы')));
-  const dsn = S.daily.state();
+  /* 4. Повторы ошибок (показываем только если есть что повторять) */
   const due = S.review.due();
-  body.appendChild(h('div.card.v8-train',
-    h('div.hm-day-r',
-      h('span.row-ic.gold', {html: A.icon('target', 20)}),
-      h('div.row-b',
-        h('div.row-t', 'Новые дриллы: 3-бет, +EV, 6 текстур'),
-        h('div.row-s', 'Отработай почему K6s/A5s 3-бет, а K8o — фолд')),
-      h('button.btn.sm.primary', {type: 'button', onClick: function(){ ui.go('drill', {mode: 'topic', id: '3B'}); }}, 'Старт')),
-    h('div.divider'),
-    h('div.v8-minirow',
-      h('button.v8-pillbtn', {type: 'button', onClick: function(){ ui.go('drill', {mode: 'topic', id: 'EV'}); }},
-        h('span.v8-dot.green'), 'Математика +EV'),
-      h('button.v8-pillbtn', {type: 'button', onClick: function(){ ui.go('drill', {mode: 'topic', id: 'C'}); }},
-        h('span.v8-dot.violet'), '6 текстур доски'),
-      h('button.v8-pillbtn', {type: 'button', onClick: function(){ if (due) home.launch.review(); else home.launch.daily(); }},
-        h('span.v8-dot.gold'), due ? ('Повторы (' + due + ')') : (dsn.done ? 'Задание дня ✓' : 'Задание дня')))));
-
-  /* Последний турнир + неделя серии */
-  const last = s.tours && s.tours[0];
-  if (last) {
-    body.appendChild(h('div.card.hm-last',
-      h('span.hm-pl' + (last.place === 1 ? '.g1' : (last.place <= 4 ? '.g2' : '')), String(last.place)),
-      h('div.row-b',
-        h('div.row-t', 'Последний турнир: ' + last.place + ' место'),
-        h('div.row-s', dateLabel(last.d) + (last.total ? ' · верных решений ' + last.ok + ' из ' + last.total : ''))),
-      h('button.btn.sm.ghost', {type: 'button', onClick: function(){ ui.go('profile'); }}, 'Итоги')));
+  if (due > 0) {
+    body.appendChild(h('div.card.hm-rep',
+      h('div.hm-rep-b',
+        h('span', {html: ui.repeatPill(due)}),
+        h('span.muted.small', 'Закрепи прошлые ошибки, чтобы не терять фишки')),
+      h('button.btn.sm.primary', {type: 'button', onClick: function(){ home.launch.review(); }}, 'Повторить')));
   }
+
+  /* 5. Ритм недели и быстрый переход в Словарь / План курса */
   body.appendChild(h('div.card.v8-weekcard',
-    h('div.v8-week-h', h('b', 'Ритм тренировок'), h('span.muted.small', 'Цель дня: ' + act.today().dec + ' из ' + act.goal())),
+    h('div.v8-week-h', h('b', 'Ритм занятий'), h('span.muted.small', 'Цель дня: ' + act.today().dec + ' из ' + act.goal())),
     weekRow(home.weekCells())));
+
+  body.appendChild(h('div.hm-play',
+    h('button.btn.ghost', {type: 'button', onClick: function(){ ui.go('course', null, {reset: true, dir: 'fade'}); }},
+      h('span', {html: A.icon('drills', 18)}), 'План курса'),
+    h('button.btn.ghost', {type: 'button', onClick: function(){ ui.go('solve-know', {tab: 'gloss'}); }},
+      h('span', {html: A.icon('book', 18)}), 'Словарь')));
 }});
 
 home.greet = greet;
@@ -9370,7 +9384,7 @@ const TOPICS = [
 const TOPIC = {};
 TOPICS.forEach(function(t){ TOPIC[t.id] = t; });
 /* путь из 12 шагов (SPEC 8.3) и экзамен любителя */
-const PATH = ['K', 'P', 'R', 'D', 'F', 'S', 'M', 'EV', 'B', 'O', '3B', 'C', 'L', 'X'];
+const PATH = ['K', 'P', 'R', 'D', 'F', 'S', 'M', 'EV', 'B', 'O', 'T', '3B', 'C', 'L', 'X', 'U'];
 const EXAM = {total: 30, need: 24, pool: ['K', 'P', 'R', 'D', 'F', 'S', 'M', 'B', 'O', 'T']};
 const CFG = D.cfg = {lesson: 10, passPct: 0.8, stars: [5, 7, 9], dailyN: 10, dailyXp: 50, maxRetry: 2};
 D.TOPICS = TOPICS; D.TOPIC = TOPIC; D.PATH = PATH; D.EXAM = EXAM;
@@ -10042,10 +10056,12 @@ function gen3B(rnd, seed){
   const best = role === 'val' || role === 'bluff' ? 'raise' : (role === 'call' ? 'call' : 'fold');
   const sets = [{set: pack.val, cls: 'g3', name: '3-бет вэлью'}, {set: pack.bluff, cls: 'g1', name: '3-бет блеф'}, {set: callSet, cls: 'g2', name: isBB ? 'защита ББ' : 'колл'}];
   const rName = g === 'EP' ? 'UTG' : (g === 'MP' ? 'MP/HJ' : 'CO/BTN');
-  const scene = '<div class="dr-pair"><div class="dr-pair-l">ТВОЯ РУКА • СТЕК ' + stackBB + ' BB • ' + (isBB ? 'НА БОЛЬШОМ БЛАЙНДЕ' : 'В ПОЗИЦИИ / SB') + '</div><div>' + PT.art.cards(hero, {size: 'md'}) + '</div></div>';
+  const posTitle = isBB ? 'НА БОЛЬШОМ БЛАЙНДЕ (BB)' : (g === 'LATE' ? 'НА МАЛОМ БЛАЙНДЕ (SB)' : 'В ПОЗИЦИИ (BTN / CO)');
+  const posQ = isBB ? 'на Большом блайнде (BB)' : (g === 'LATE' ? 'на Малом блайнде (SB, без позиции после флопа)' : 'в позиции (BTN / CO)');
+  const scene = '<div class="dr-pair"><div class="dr-pair-l">ТВОЯ РУКА • СТЕК ' + stackBB + ' BB • ' + posTitle + '</div><div>' + PT.art.cards(hero, {size: 'md'}) + '</div></div>';
   return {
     id: '3B', seed: seed, topic: TOPIC['3B'], level: currentLevel(),
-    q: 'MTT, стек ' + stackBB + ' BB с анте. Регуляр открылся с ' + rName + '. Ты ' + (isBB ? 'на BB' : 'на BTN/SB') + '. Твоё решение?',
+    q: 'MTT, стек ' + stackBB + ' BB с анте. Регуляр открылся с ' + rName + '. Ты ' + posQ + '. Твоё решение?',
     ctx: PT.ui.ctxChips({players: 8, stackBB: stackBB, situation: 'против рейза ' + rName}),
     scene: scene,
     opts: [
@@ -10065,37 +10081,40 @@ function gen3B(rnd, seed){
 
 /* EV: Математика +EV, шансы банка и дистанция */
 function genEV(rnd, seed){
+  /* curPot = сколько фишек уже лежит в банке прямо сейчас (включая ставку соперника), call = сколько нужно доплатить */
   const cases = [
-    {street: 'Флоп', hero: 'Ah9h', board: 'Kh7h2c', outs: 9, eq: 35, pot: 10, bet: 5, q: 'У тебя натс-флеш-дро (9 аутов, ~35% до ривера). Банк 10 BB, соперник ставит олл-ин 5 BB. Колл плюсовой (+EV) или минусовой (-EV)?'},
-    {street: 'Флоп', hero: '9c8d', board: 'Th7s2c', outs: 8, eq: 32, pot: 10, bet: 10, q: 'Двусторонний стрит-дро (8 аутов, ~32% до ривера). Банк 10 BB, соперник ставит олл-ин 10 BB (в банк). Колл +EV или -EV?'},
-    {street: 'Тёрн', hero: 'AhQh', board: 'Jh8h3c2d', outs: 9, eq: 20, pot: 12, bet: 6, q: 'Тёрн: флеш-дро (9 аутов, ~20% на ривере). Банк 12 BB, соперник ставит олл-ин 6 BB (полбанка). Колл +EV или -EV?'},
-    {street: 'Тёрн', hero: '9h8h', board: 'Th7h2c3d', outs: 15, eq: 33, pot: 10, bet: 7, q: 'Тёрн: монстр комбо-дро (15 аутов, ~33% на ривере). Банк 10 BB, соперник ставит олл-ин 7 BB. Колл +EV или -EV?'},
-    {street: 'Флоп', hero: 'JcTc', board: '9s7d2h', outs: 4, eq: 17, pot: 10, bet: 5, q: 'Флоп: гатшот (4 аута, ~17% до ривера). Банк 10 BB, соперник ставит олл-ин 5 BB (полбанка). Колл +EV или -EV?'},
-    {street: 'Тёрн', hero: 'AdKd', board: 'Qd8d4s2c', outs: 9, eq: 20, pot: 15, bet: 3, q: 'Тёрн: флеш-дро (9 аутов, ~20% на ривере). Банк 15 BB, у соперника остаётся мелкий олл-ин 3 BB. Колл +EV или -EV?'},
-    {street: 'Префлоп', hero: 'AdKd', board: '', outs: 0, eq: 46, pot: 11, bet: 9, q: 'Олл-ин префлоп: у тебя AKs против пары дам (твоё эквити 46%). В банке уже 11 BB, нужно доплатить 9 BB. Колл +EV или -EV?'},
-    {street: 'Префлоп', hero: '7s7d', board: '', outs: 0, eq: 19, pot: 12, bet: 8, q: 'Олл-ин префлоп: у тебя 77, но ты точно знаешь, что у скалы оверпара JJ+ (твоё эквити 19%). В банке 12 BB, доплата 8 BB. Колл +EV или -EV?'}
+    {street: 'Флоп', hero: 'Ah9h', board: 'Kh7h2c', outs: 9, eq: 35, curPot: 15, call: 5, label: 'Банк 10 BB + ставка 5 BB', q: 'Флоп: натс-флеш-дро (9 аутов, ~35% до ривера). Банк был 10 BB, соперник поставил олл-ин 5 BB (в банке сейчас 15 BB, доплата 5 BB). Колл +EV или -EV?'},
+    {street: 'Флоп', hero: '9c8d', board: 'Th7s2c', outs: 8, eq: 32, curPot: 20, call: 10, label: 'Банк 10 BB + ставка 10 BB', q: 'Флоп: двусторонний стрит-дро (8 аутов, ~32% до ривера). Банк был 10 BB, соперник поставил олл-ин 10 BB (в банке сейчас 20 BB, доплата 10 BB). Колл +EV или -EV?'},
+    {street: 'Тёрн', hero: 'AhQh', board: 'Jh8h3c2d', outs: 9, eq: 20, curPot: 18, call: 6, label: 'Банк 12 BB + ставка 6 BB', q: 'Тёрн: флеш-дро (9 аутов, ~20% на ривере). Банк был 12 BB, соперник поставил олл-ин 6 BB (в банке 18 BB, доплата 6 BB). Колл +EV или -EV?'},
+    {street: 'Тёрн', hero: '9h8h', board: 'Th7h2c3d', outs: 15, eq: 33, curPot: 17, call: 7, label: 'Банк 10 BB + ставка 7 BB', q: 'Тёрн: монстр комбо-дро (15 аутов, ~33% на ривере). Банк был 10 BB, соперник поставил олл-ин 7 BB (в банке 17 BB, доплата 7 BB). Колл +EV или -EV?'},
+    {street: 'Флоп', hero: 'JcTc', board: '9s7d2h', outs: 4, eq: 17, curPot: 15, call: 5, label: 'Банк 10 BB + ставка 5 BB', q: 'Флоп: гатшот (4 аута, ~17% до ривера). Банк был 10 BB, соперник поставил олл-ин 5 BB (в банке 15 BB, доплата 5 BB). Колл +EV или -EV?'},
+    {street: 'Тёрн', hero: 'AdKd', board: 'Qd8d4s2c', outs: 9, eq: 20, curPot: 18, call: 3, label: 'Банк 15 BB + ставка 3 BB', q: 'Тёрн: флеш-дро (9 аутов, ~20% на ривере). Банк был 15 BB, у соперника остаётся мелкий олл-ин 3 BB (в банке 18 BB, доплата 3 BB). Колл +EV или -EV?'},
+    {street: 'Префлоп', hero: 'AdKd', board: '', outs: 0, eq: 46, curPot: 11, call: 9, label: 'В банке 11 BB, доплата 9 BB', q: 'Олл-ин префлоп: у тебя AKs против пары дам (твоё эквити 46%). В банке уже 11 BB (включая олл-ин соперника), нужно доплатить 9 BB. Колл +EV или -EV?'},
+    {street: 'Префлоп', hero: '7s7d', board: '', outs: 0, eq: 19, curPot: 12, call: 8, label: 'В банке 12 BB, доплата 8 BB', q: 'Олл-ин префлоп: у тебя 77 против оверпары JJ+ (твоё эквити 19%). В банке уже 12 BB, нужно доплатить 8 BB. Колл +EV или -EV?'}
   ];
   const sc = PT.pick(cases, rnd);
   const hero = C.parse(sc.hero), board = sc.board ? C.parse(sc.board) : [];
-  const need = sc.bet / (sc.pot + 2 * sc.bet);
+  const totalPot = sc.curPot + sc.call;
+  const need = sc.call / totalPot;
   const eq = sc.eq / 100;
-  const ev = eq * (sc.pot + sc.bet) - (1 - eq) * sc.bet;
+  /* EV колла = eq * (выигрываем curPot) - (1 - eq) * (теряем call) */
+  const ev = eq * sc.curPot - (1 - eq) * sc.call;
   const ev1000 = Math.round(ev * 1000);
   const best = ev >= 0 ? 'call' : 'fold';
-  const scene = '<div class="dr-pair"><div class="dr-pair-l">' + sc.street.toUpperCase() + ' • БАНК ' + sc.pot + ' BB • СТАВКА ' + sc.bet + ' BB</div><div class="dr-pair-two"><div><span class="dr-pair-l">ТВОИ</span>' + PT.art.cards(hero, {size: 'md'}) + '</div>' + (board.length ? '<div><span class="dr-pair-l">СТОЛ</span>' + PT.art.cards(board, {size: 'sm'}) + '</div>' : '') + '</div></div>';
+  const scene = '<div class="dr-pair"><div class="dr-pair-l">' + sc.street.toUpperCase() + ' • В БАНКЕ ' + sc.curPot + ' BB • ДОПЛАТА ' + sc.call + ' BB</div><div class="dr-pair-two"><div><span class="dr-pair-l">ТВОИ</span>' + PT.art.cards(hero, {size: 'md'}) + '</div>' + (board.length ? '<div><span class="dr-pair-l">СТОЛ</span>' + PT.art.cards(board, {size: 'sm'}) + '</div>' : '') + '</div></div>';
   return {
     id: 'EV', seed: seed, topic: TOPIC['EV'], level: currentLevel(),
     q: sc.q,
-    ctx: PT.ui.ctxChips({players: 2, stackBB: sc.bet, situation: 'Банк ' + sc.pot + ' BB, ставка ' + sc.bet + ' BB'}),
+    ctx: PT.ui.ctxChips({players: 2, stackBB: sc.call, situation: sc.label}),
     scene: scene,
     opts: [
       {id: 'fold', label: 'Фолд (-EV колл)', sub: 'Не по шансам', kind: 'fold'},
-      {id: 'call', label: 'Колл (+EV)', sub: 'Доплатить ' + sc.bet + ' BB', kind: 'passive'}
+      {id: 'call', label: 'Колл (+EV)', sub: 'Доплатить ' + sc.call + ' BB', kind: 'passive'}
     ],
     ok: [best], best: best,
-    why: 'Шансы банка: ' + sc.bet + ' / (' + sc.pot + ' + ' + sc.bet + ' + ' + sc.bet + ') = ' + Math.round(need * 100) + '% нужно для нулевого колла. У твоей руки эквити ' + sc.eq + '%. ' + (ev >= 0 ? 'Эквити выше шансов банка → колл плюсовой (+EV), даже если в ' + (100 - sc.eq) + '% случаев ты проиграешь эту раздачу!' : 'Эквити ниже шансов банка → на дистанции колл сжигает фишки (-EV), нужен фолд.'),
+    why: 'Итоговый банк после колла: ' + sc.curPot + ' + ' + sc.call + ' = ' + totalPot + ' BB. Шансы банка: ' + sc.call + ' / ' + totalPot + ' = ' + Math.round(need * 100) + '% нужно для нулевого колла. У твоей руки эквити ' + sc.eq + '%. ' + (ev >= 0 ? 'Эквити выше шансов банка → колл плюсовой (+EV), даже если в ' + (100 - sc.eq) + '% случаев ты проиграешь конкретную раздачу.' : 'Эквити ниже шансов банка → на дистанции колл сжигает фишки (-EV), верное решение — фолд.'),
     more: 'Матожидание 1 колла: ' + (ev >= 0 ? '+' : '') + PT.fmt.n(ev) + ' BB. На дистанции 1 000 таких решений: ' + (ev1000 >= 0 ? '+' : '') + PT.fmt.chips(ev1000) + ' BB.',
-    title: 'Математика +EV и шансы банка', tagLabel: 'Расчёт Нэша / ICM', block: 'draw', src: 'calc', cls: null,
+    title: 'Математика +EV и шансы банка', tagLabel: 'Точный расчёт EV', block: 'draw', src: 'calc', cls: null,
     chartOf: function(){ return null; }, hero: hero, board: board, spot: null, extra: {}
   };
 }
@@ -10360,12 +10379,11 @@ function feedback(Q, grade, guided){
   }
   const glWhy = PT.gloss && PT.gloss.highlightHtml ? PT.gloss.highlightHtml(Q.why) : nowrap(Q.why);
   box.appendChild(h('p.dr-why', {html: glWhy}));
-  if (guided) return box;
-  if (Q.extra && Q.extra.drawName) {
+  if (Q.extra && Q.extra.drawName && Q.spot && Q.spot.opps && Q.spot.opps[0]) {
     const bet = Q.spot.opps[0].bet;
     box.appendChild(h('p.dr-note', 'У тебя: ' + Q.extra.drawName + '. Банк до ставки ' + chips(Q.extra.potBefore) + (bet ? ', ставка ' + chips(bet) + '.' : '.')));
   }
-  if (Q.more && lvl !== 'new') {
+  if (Q.more) {
     const glMore = PT.gloss && PT.gloss.highlightHtml ? PT.gloss.highlightHtml(Q.more) : PT.esc(Q.more);
     box.appendChild(h('p.dr-more', {html: glMore}));
   }
@@ -10373,12 +10391,12 @@ function feedback(Q, grade, guided){
     const bl = Q.opts.filter(function(o){ return o.id === Q.best; })[0];
     if (bl) box.appendChild(h('p.dr-note', 'Основной ход: ' + bl.label + '.'));
   }
-  /* сетка рук: правило до флопа всем, расчёт ол-ина Любителю и выше */
+  /* сетка рук с подсвеченной клеткой: показываем и в курсе, чтобы игрок сразу видел границы диапазона */
   try {
-    if (Q.spot && (Q.block === 'pre' || Q.block === 'short' || Q.block === 'tour')) {
+    if (Q.spot && Q.hero && Q.hero.length === 2 && (Q.block === 'pre' || Q.block === 'short' || Q.block === 'tour')) {
       const ch = Q.chartOf();
-      if (ch && ch.sets && ch.sets.length && (Q.src === 'rule' || lvl !== 'new')) {
-        box.appendChild(h('div.dr-chart', {html: ui.rangeGrid({title: ch.title || 'Набор рук', sets: ch.sets, me: codeOf(Q.hero)})}));
+      if (ch && ch.sets && ch.sets.length) {
+        box.appendChild(h('div.dr-chart', {html: ui.rangeGrid({title: ch.title || 'Диапазон рук (твоя рука выделена)', sets: ch.sets, me: codeOf(Q.hero)})}));
       }
     }
   } catch (e) { console.error('PT.drills chart: ' + (e && e.stack || e)); }
@@ -11520,7 +11538,7 @@ function tVs(redraw){
   return h('div.stack2',
     field('Глубина стека', chips(T_DEPTH, dp, function(v){ TS.depth = v; redraw(); }, 'c3')),
     field('Кто открылся рейзом', chips(T_VS.map(function(x){ return {v: x.k, l: x.l}; }), g, function(x){ TS.vs = x; redraw(); })),
-    field('Твоя позиция', chips([{v: false, l: 'В позиции / SB'}, {v: true, l: 'Большой блайнд (BB)'}], isBB, function(x){ TS.bb = x; redraw(); })),
+    field('Твоя позиция', chips([{v: false, l: 'BTN / CO / SB (не BB)'}, {v: true, l: 'Большой блайнд (BB)'}], isBB, function(x){ TS.bb = x; redraw(); })),
     h('div.sv-pills',
       h('span.pill.red', 'вэлью ' + Math.round(RG.pct(val)) + '%'),
       h('span.pill.gold', 'блеф ' + Math.round(RG.pct(bluff)) + '%'),
@@ -11764,14 +11782,14 @@ function fnum(x){ return PT.fmt.n(Math.round(x * 100) / 100); }
    Формат: [Название, Категория, Объяснение, Пример в турнире, [ключи для автоподсветки]]
    ==================================================================================================== */
 const GLOSS_CATS = [
-  {id: 'all', l: 'Все'},
-  {id: 'base', l: 'База'},
-  {id: 'pre', l: 'Префлоп'},
-  {id: 'post', l: 'Постфлоп'},
-  {id: 'tex', l: 'Текстуры'},
-  {id: 'math', l: 'Математика'},
-  {id: 'mtt', l: 'Турниры/ICM'},
-  {id: 'hud', l: 'Сленг и HUD'}
+  {id: 'all', l: 'Доступные', gate: null},
+  {id: 'base', l: 'База', gate: null},
+  {id: 'pre', l: 'Префлоп', gate: null},
+  {id: 'post', l: 'Постфлоп', gate: null},
+  {id: 'math', l: 'Математика', gate: 'EV'},
+  {id: 'mtt', l: 'Турниры/ICM', gate: 'S'},
+  {id: 'tex', l: 'Текстуры', gate: 'C'},
+  {id: 'hud', l: 'Сленг и HUD', gate: 'C'}
 ];
 
 const GLOSS = [
@@ -12075,31 +12093,42 @@ function tabTypes(){
    энциклопедия терминов (88 терминов с категориями, поиском и примерами)
    ==================================================================================================== */
 let glossCat = 'all';
+function catAllowed(catId){
+  const c = GLOSS_CATS.filter(function(x){ return x.id === catId; })[0];
+  return !c || !c.gate || allows(c.gate);
+}
 function tabGloss(){
-  const input = h('input.kn-search', {type: 'search', placeholder: 'Поиск по ' + GLOSS.length + ' терминам (VPIP, донк, контбет, ICM...)', 'aria-label': 'Найти термин', autocomplete: 'off', spellcheck: 'false'});
+  if (glossCat !== 'all' && !catAllowed(glossCat)) glossCat = 'all';
+  const openGloss = function(){ return GLOSS.filter(function(g){ return catAllowed(g[1]); }); };
+  const input = h('input.kn-search', {type: 'search', placeholder: 'Поиск по терминам (блайнд, позиция, эквити...)', 'aria-label': 'Найти термин', autocomplete: 'off', spellcheck: 'false'});
   const catsWrap = h('div.gl-cats');
   const countEl = h('div.gl-cnt');
   const list = h('div.kn-gl');
 
   function paintCats(){
     catsWrap.textContent = '';
+    const open = openGloss();
     GLOSS_CATS.forEach(function(c){
-      const cnt = c.id === 'all' ? GLOSS.length : GLOSS.filter(function(g){ return g[1] === c.id; }).length;
-      catsWrap.appendChild(h('button.gl-cat' + (glossCat === c.id ? '.on' : ''), {type: 'button', onClick: function(){
+      const locked = !!(c.gate && !allows(c.gate));
+      const cnt = c.id === 'all' ? open.length : GLOSS.filter(function(g){ return g[1] === c.id; }).length;
+      catsWrap.appendChild(h('button.gl-cat' + (glossCat === c.id ? '.on' : '') + (locked ? '.lk' : ''), {type: 'button', onClick: function(){
+        if (locked) { SV.offerUnlock(c.gate, function(){ glossCat = c.id; paintCats(); paint(); }); return; }
         glossCat = c.id; paintCats(); paint();
-      }}, c.l + ' (' + cnt + ')'));
+      }}, locked ? '🔒 ' : '', c.l + ' (' + cnt + ')'));
     });
   }
 
   function paint(){
     const q = input.value.trim().toLowerCase();
     list.textContent = '';
-    const shown = GLOSS.filter(function(g){
+    const open = openGloss();
+    const shown = open.filter(function(g){
       if (glossCat !== 'all' && g[1] !== glossCat) return false;
       if (!q) return true;
       return g[0].toLowerCase().indexOf(q) >= 0 || g[2].toLowerCase().indexOf(q) >= 0 || (g[3] && g[3].toLowerCase().indexOf(q) >= 0);
     });
-    countEl.textContent = 'Показано терминов: ' + shown.length + ' из ' + GLOSS.length;
+    const hidden = GLOSS.length - open.length;
+    countEl.textContent = 'Показано терминов: ' + shown.length + ' из ' + open.length + (hidden > 0 ? ' (ещё ' + hidden + ' откроются на следующих уровнях)' : '');
     shown.forEach(function(g){
       const catObj = GLOSS_CATS.filter(function(c){ return c.id === g[1]; })[0];
       list.appendChild(h('div.kn-gl-r.v8',
@@ -12194,15 +12223,14 @@ function refresh(){
 /* Сбрасывает опыт, серии, курс, тренировки, достижения, ответы, повторы, сохранённую игру и турниры в приложении.
    Настройки, уровень игрока и журнал реальных турниров остаются. Возвращает промис записи. */
 home.resetProgress = function(){
-  const s = PT.store.s;
-  s.xp = 0; s.hands = 0; s.streak = 0; s.best = 0; s.day = ''; s.days = 0; s.won = 0; s.tn = 0; s.tw = 0; s.tp = 0; s.dn = 0; s.dday = ''; s.jn = 0; s.fz = '';
-  s.pass = {}; s.ach = []; s.flags = {}; s.acc = {}; s.review = []; s.tours = [];
   if (PT.play && PT.play.clearSave) PT.play.clearSave();
   if (PT.drills && PT.drills.clearResume) PT.drills.clearResume();
   if (PT.course && PT.course.reset) PT.course.reset();
-  PT.store.save();
   home.act.reset();
-  return PT.store.flush();
+  try {
+    if (PT.tg && PT.tg.cloud && PT.tg.cloud.set && PT.tg.inTg) PT.tg.cloud.set('pt7_home', JSON.stringify(home.act.s));
+  } catch (e) { /* cloud optional */ }
+  return PT.store.fullReset();
 };
 home.clearJournal = function(){
   const rows = PT.store.journal.list();
@@ -12471,10 +12499,13 @@ function settingsBlock(){
       if (ok) { const n = home.clearJournal(); ui.toast('Удалено записей: ' + n, 'info'); refresh(); }
     });
   }}));
-  danger.appendChild(ui.row({icon: 'repeat', tone: 'red', title: 'Сбросить прогресс', sub: 'Опыт, серии, достижения, ответы и турниры', onClick: function(){
-    ui.confirm({title: 'Сбросить прогресс?', text: 'Обнулятся опыт, серии, сданные тренировки, достижения, очередь повторов и турниры в приложении. Настройки, уровень игрока и журнал реальных турниров останутся. Вернуть прогресс нельзя.', yes: 'Сбросить', danger: true}).then(function(ok){
+  danger.appendChild(ui.row({icon: 'repeat', tone: 'red', title: 'Сбросить прогресс', sub: 'Всё обучение, уровень, открытые разделы и турниры', onClick: function(){
+    ui.confirm({title: 'Начать сначала?', text: 'Обнулятся опыт, серии, пройденные уроки, выбранный уровень, открытые вручную разделы и словари, достижения и турниры в приложении. Тебя перебросит на стартовый экран выбора уровня. Журнал реальных турниров останется.', yes: 'Сбросить всё', danger: true}).then(function(ok){
       if (!ok) return;
-      home.resetProgress().then(function(){ ui.toast('Прогресс сброшен', 'info'); refresh(); });
+      home.resetProgress().then(function(){
+        ui.toast('Прогресс сброшен — начни сначала', 'info');
+        ui.go('welcome', null, {reset: true, dir: 'fade'});
+      });
     });
   }}));
   wrap.appendChild(danger);
@@ -12506,7 +12537,7 @@ ui.screen('profile', {tab: 'profile', title: 'Профиль', render: function(
 
 ;
 /* ==== 76-course.js ==== */
-/* 76-course.js: guided learning. Short theory first, then the existing ten-question practice. */
+/* 76-course.js: пошаговый курс обучения. Сначала конкретная методика с примерами рук, затем 10 решений с подробным разбором. */
 (function(PT){
 "use strict";
 
@@ -12519,84 +12550,336 @@ const STEP_KEY = 'pt7_course_step';
 
 const THEORY = {
   K: [
-    {title: 'Считаются пять карт', text: 'У тебя две карты, на столе будет пять. Для результата выбери лучшие пять из этих семи.', remember: 'Не обязательно использовать обе свои карты.'},
-    {title: 'Что сильнее', text: 'Пара сильнее старшей карты, две пары сильнее одной, тройка сильнее двух пар. Дальше идут стрит, флеш, фулл-хаус, каре и стрит-флеш.', remember: 'Сначала сравни комбинации, потом карты внутри них.'},
-    {title: 'Когда руки похожи', text: 'Одинаковые пары сравни по остальным картам. Пара дам с тузом сильнее пары дам с королем.', remember: 'Решающая дополнительная карта называется кикер.'}
+    {
+      title: 'Считаются лучшие 5 из 7 карт',
+      text: 'У тебя 2 закрытые карты, на столе к риверу лежит 5 общих. Комбинация всегда состоит ровно из 5 лучших карт — можно использовать обе свои, одну или вообще ни одной.',
+      example: 'На столе A-K-Q-J-T (стрит на столе). У тебя 2-7 — играет общий стрит, банк делится поровну.',
+      remember: 'Всегда складывай свои 2 карты и карты стола вместе, чтобы найти лучшую пятёрку.'
+    },
+    {
+      title: 'Порядок силы комбинаций',
+      text: 'От слабой к сильной: Старшая карта → Пара → Две пары → Тройка (сет/трипс) → Стрит (5 подряд) → Флеш (5 одной масти) → Фулл-хаус (тройка + пара) → Каре → Стрит-флеш.',
+      example: 'Флеш всегда бьёт стрит. Фулл-хаус всегда бьёт флеш. Сет (пара в руке + карта на столе) и трипс (пара на столе + твоя карта) — оба тройки, но сет скрыт от соперника.',
+      remember: 'Сначала сравни класс комбинации, и только при равенстве — старшинство карт.'
+    },
+    {
+      title: 'Кикер решает спор равных пар',
+      text: 'Если у двоих одинаковая пара (например, пара дам), выигрывает тот, чья следующая свободная карта старше. Она называется кикер.',
+      example: 'Стол: Q-8-4-2-9. У тебя A-Q, у соперника Q-J. У обоих пара дам, но твой кикер Туз бьёт его Валета.',
+      remember: 'Поэтому A-Q и Q-6 — совершенно разные по силе руки, хотя обе содержат даму.'
+    }
   ],
   P: [
-    {title: 'Место меняет решение', text: 'Чем больше людей ходит после тебя, тем выше шанс встретить сильную руку. С ранних мест играй меньше рук, с поздних можно больше.', remember: 'Баттон ходит последним после флопа, это удобное место.'},
-    {title: 'Первым входи силой', text: 'Если все до тебя сбросили, выбирай рейз или фолд. Рейз забирает инициативу и даёт шанс выиграть сразу.', remember: 'Не уравнивай большой блайнд первым без причины.'},
-    {title: 'На чужой рейз отвечай уже', text: 'Сильные руки продолжают, слабые сбрасывают. На большом блайнде можно уравнивать чаще: часть ставки уже вложена.', remember: 'Буква s значит одну масть, o значит разные.'}
+    {
+      title: 'Что такое «хорошие» и «плохие» карты: 5 корзин',
+      text: 'Чтобы не тыкать наугад, раздели все 169 стартовых рук на 5 понятных групп:\n1. Монстры: AA, KK, QQ, JJ, AK — играешь всегда.\n2. Сильные: TT–77, AQ, AJ, KQ — почти всегда в игре.\n3. Играбельные: 66–22, одномастные тузы (A9s–A2s), одномастные связки (KJs–T9s, 98s–65s).\n4. Ловушки: разномастные картинки с мелкой картой (K8o, Q6o, J7o, A4o).\n5. Мусор: 72o–95o — всегда фолд.',
+      example: 'Буква s (suited) = одна масть (например A2s). Буква o (offsuit) = разные масти (например Q6o). Одномастные руки сильнее разномастных: дают флеш и +3–4% эквити.',
+      remember: 'Главная ошибка новичка — разыгрывать «ловушки» вроде K8o или Q6o только потому, что там есть красивая картинка.'
+    },
+    {
+      title: 'Правило позиции: считай людей за спиной',
+      text: 'Чем больше игроков ходит ПОСЛЕ тебя, тем выше шанс, что у кого-то окажется монстр. Поэтому с ранних мест (UTG, 6–7 человек за спиной) играй только корзины 1–2 (~12–15% рук). С поздних (CO, BTN, 2–3 человека за спиной) подключай корзину 3 (~35–45% рук).',
+      example: 'Ранние (UTG/UTG+1): 77+, ATs+, KTs+, AJo+, KQo.\nСредние (MP/HJ): добавь 33–66, A2s+, Q9s+, J9s+, T9s.\nПоздние (CO/BTN): любые пары 22+, все A2s+, K5s+, Q8s+, связки 54s+, A8o+, KTo+.',
+      remember: 'Одна и та же рука на UTG — фолд, а на баттоне (BTN) — уверенный рейз.'
+    },
+    {
+      title: 'Почему A2s играется, а Q6o летит в пас',
+      text: 'Сравни две похожие на вид руки. У A2s есть три козыря: туз (блокер на сильные руки соперника), одна масть (шанс на натс-флеш) и связка под стрит A-2-3-4-5. У Q6o нет ни масти, ни стрита, а если выйдет дама — ты проиграешь большой банк рукам AQ, KQ, QJ, QT (доминация).',
+      example: 'A2s с HJ/CO/BTN → рейз (эквити 57% против случайной руки).\nQ6o с UTG/MP/HJ/CO/BTN → фолд (слабый кикер и доминация).',
+      remember: 'Избегай разномастных рук со слабым кикером (K7o, Q6o, J6o) — они проигрывают большие банки, когда попадают в пару.'
+    },
+    {
+      title: 'Как входить в банк и не путать SB и BB',
+      text: 'Если до тебя все сбросили — делай рейз 2,5 BB или фолд (лимпить первым не нужно). Против чужого рейза играй УЖЕ, чем при первом входе. Не путай блайнды: Малый блайнд (SB) — это 0,5 BB и первый ход после флопа (плохая позиция). Большой блайнд (BB) — это 1 BB, ты закрываешь торги до флопа и защищаешь коллом шире.',
+      example: 'SB = Малый блайнд (0,5 BB, без позиции после флопа — играй аккуратно).\nBB = Большой блайнд (1 BB, уже вложил ставку — на мелкий рейз защищай пары, одномастные и бродвей).',
+      remember: 'На Большом блайнде (BB), если рейза не было, фолдить нельзя — жми Чек и смотри флоп бесплатно.'
+    }
   ],
   R: [
-    {title: 'Оцени руку заново', text: 'После флопа важна не красота двух карт, а готовая комбинация. Туз и король без пары часто слабее маленькой пары.', remember: 'Смотри на свои две карты вместе с картами стола.'},
-    {title: 'Раздели руки на три группы', text: 'Сильная рука хочет ставить, средняя хочет посмотреть дальше недорого, слабая чаще сбрасывает на ставку.', remember: 'Одна и та же пара может стать слабее на опасной доске.'},
-    {title: 'Дро пока не готово', text: 'Если не хватает одной карты до стрита или флеша, у тебя дро. Оно может стать сильной рукой, но прямо сейчас комбинации ещё нет.', remember: 'Не сравнивай будущую руку с уже готовой парой.'}
+    {
+      title: 'После флопа оценивай готовую силу, а не красоту до флопа',
+      text: 'Красивые A-K без совпадения на доске 9-6-2 — это всего лишь старшая карта, она слабее даже пары двоек. После флопа все руки делятся на 5 понятных категорий: Монстр, Сильная, Средняя, Дро и Воздух.',
+      example: 'Монстр: две пары обеими своими картами, сет, стрит, флеш и выше.\nСильная: оверпара (QQ на T-7-2) или топ-пара с хорошим кикером (AK/AQ на A-8-3).\nСредняя: вторая пара, мелкая пара в руке или топ-пара со слабым кикером (A4 на A-9-5).',
+      remember: 'Всегда проверяй доску целиком: на доске с 4 картами одной масти даже твои две пары перестают быть монстром.'
+    },
+    {
+      title: 'Текстура доски меняет ценность пары',
+      text: 'На сухой доске (A-7-2 разных мастей) твоя топ-пара защищена. На мокрой связной доске (J♥ T♥ 8♠) у соперников полно стритов, флеш-дро и двух пар — одна пара становится уязвимой.',
+      example: 'У тебя K-Q на K-7-2 радуга → уверенная сильная рука.\nУ тебя K-Q на K♥ J♥ T♥ → опасная доска, уже возможны готовые флеши и стриты.',
+      remember: 'Силу руки всегда оценивай в связке с тем, что лежит на столе.'
+    },
+    {
+      title: 'Дро — это потенциал, а не готовая рука',
+      text: 'Дро — когда не хватает 1 карты до флеша (9 аутов) или стрита (8 аутов с двух сторон, 4 аута в дырку — гатшот). Пока карта не вышла, у тебя нет комбинации, поэтому не играй дро как готовую топ-пару.',
+      example: '9♥ 8♥ на Q♥ 7♥ 2♣ — флеш-дро (9 аутов, ~35% до ривера).\nПара + флеш-дро — уже сильная рука, потому что есть и пара сейчас, и усиление.',
+      remember: 'Считай ауты: 8–9 аутов — сильное дро, 12+ аутов — монстр комбо-дро, 4 аута — слабое дро.'
+    }
   ],
   D: [
-    {title: 'Дро любит бесплатную карту', text: 'Если соперник не ставит, чек позволяет увидеть следующую карту бесплатно. Не рискуй фишками без готовой руки.', remember: 'Карта, которая может собрать твою руку, называется аут.'},
-    {title: 'Сравни ставку с банком', text: 'Маленькая ставка позволяет подождать дешевле, большая требует сильной руки или очень хорошего дро.', remember: 'Смотри не только на фишки, но и на размер банка.'},
-    {title: 'Не все дро одинаковы', text: 'Флеш-дро и стрит с двух концов обычно сильнее стрита с дыркой. На тёрне осталась только одна карта, поэтому цена колла важнее.', remember: 'Если цена большая, слабое дро сбрасывай.'}
+    {
+      title: 'Три типа дро и сколько карт тебя спасают (ауты)',
+      text: 'Гатшот (стрит с дыркой, например J-T на 9-7-2 нужна только 8) = 4 аута.\nДвусторонний стрит-дро (9-8 на T-7-2 подходят J или 6) = 8 аутов.\nФлеш-дро (4 карты одной масти) = 9 аутов.\nДвойное дро (флеш-дро + стрит-дро) = 12–15 аутов.',
+      example: 'Умножь ауты на 4 на флопе (впереди 2 карты) и на 2 на тёрне (впереди 1 карта):\n• 9 аутов → ~35% на флопе / ~20% на тёрне\n• 8 аутов → ~32% на флопе / ~17% на тёрне\n• 4 аута → ~17% на флопе / ~9% на тёрне.',
+      remember: 'На тёрне осталась всего одна карта — шансы доехать падают почти вдвое.'
+    },
+    {
+      title: 'Простое правило ставки для дро',
+      text: 'Если соперник не ставит — бери бесплатную карту (чек). Если соперник поставил, сравни ставку с банком:\n• Обычное дро (8–9 аутов): колл против ставки до половины банка, против крупной (2/3 и больше) — фолд.\n• Двойное дро (12+ аутов): колл против ставки до размера банка.',
+      example: 'Банк 100, ставка 50 (полбанка) → с флеш-дро это выгодный колл.\nБанк 100, ставка 100 (банк) на тёрне → с одним флеш-дро (20%) это минусовой колл, жми фолд.',
+      remember: 'Гатшот (4 аута) почти никогда не окупает колл обычной ставки без дополнительных аутов.'
+    },
+    {
+      title: 'Олл-ин против дро: когда коллить',
+      text: 'Если соперник идёт олл-ин на флопе — ты увидишь сразу обе карты (тёрн и ривер): флеш/стрит-дро (~32–35%) коллирует, если ставка меньше банка; двойное дро (~45–54%) коллирует всегда. На тёрне против олл-ина одиночное дро почти всегда пас.',
+      example: 'Флоп: флеш-дро (~35%) против олл-ина в полбанка (нужно 25%) → уверенный колл (+EV).',
+      remember: 'Не влюбляйся в дро: если цена выше твоих шансов — спокойный фолд экономит турнир.'
+    }
   ],
   F: [
-    {title: 'Сильная рука добирает', text: 'С двумя парами, тройкой и сильнее чаще ставь, чтобы худшие руки могли заплатить.', remember: 'С хорошей рукой дай сопернику возможность отдать фишки.'},
-    {title: 'Средняя рука бережёт фишки', text: 'С обычной парой чаще чек. Против небольшой ставки можно уравнять, против большой лучше сбросить.', remember: 'Не превращай среднюю руку в дорогое приключение.'},
-    {title: 'Без руки не строй иллюзий', text: 'Если ничего не собрано, чек и фолд на ставку. Против человека, который уравнивает с любой парой, блеф не нужен.', remember: 'Сначала сила руки, потом фантазия.'}
+    {
+      title: 'Сильная рука и монстр — ставь сам и добирай',
+      text: 'С топ-парой с сильным кикером, оверпарой, двумя парами или сетом ставь ~2/3 банка. Цель ставки — получить колл от худших пар и заставить дро платить за следующую карту.',
+      example: 'Против ставки соперника: с монстром (две пары, сет, флеш) повышай (рейз); с одной сильной парой обычно достаточно колла.',
+      remember: 'Чекать с сильной рукой против обычных соперников — значит терять фишки, которые они готовы отдать.'
+    },
+    {
+      title: 'Средняя рука — держи банк маленьким',
+      text: 'Средняя пара или топ-пара со слабым кикером хочет дёшево дойти до вскрытия. Если до тебя чек — тоже чек. Против маленькой ставки (до полбанка) — колл. Против большой ставки (особенно на тёрне/ривере или против нескольких соперников) — фолд.',
+      example: 'У тебя J-T на K-J-4 (вторая пара). Чек на флопе. Если соперник ставит треть банка — колл; если лупит банк на ривере — фолд.',
+      remember: 'Ставка со средней рукой выбивает всё, что слабее тебя, а платит только то, что тебя бьёт.'
+    },
+    {
+      title: 'Воздух (ничего не собрано) — чек и фолд',
+      text: 'Если ты вообще не попал во флоп и у тебя нет сильного дро — не вкладывай фишки. Против новичков и станций блеф с пустотой сжигает стек, потому что они не выкидывают даже третью пару.',
+      example: 'Наконец, всегда учитывай число соперников: если в банке 3–4 человека, блефовать нельзя вообще — у кого-то почти точно есть пара.',
+      remember: 'В начале карьеры деньги делаются на доборе сильными руками, а не на героических блефах.'
+    }
   ],
   S: [
-    {title: 'Глубина это стек в BB', text: 'BB это большой блайнд. Десять BB значит, что у тебя десять больших обязательных ставок. Короткий стек требует простых решений.', remember: 'Фишки считай относительно блайндов, а не сами по себе.'},
-    {title: 'Мало фишек: пуш или фолд', text: 'Примерно до 12 BB маленький рейз часто связывает тебя с банком. Поэтому базовый выбор: ол-ин, он же пуш, или фолд.', remember: 'С поздних мест набор для пуша шире.'},
-    {title: 'На чужой пуш смотри цену', text: 'Важно, сколько доплатить и какой банк получишь. Короткий ол-ин соперника не обязан заставлять тебя рисковать всем своим стеком.', remember: 'Шансы банка это сравнение доплаты с возможным выигрышем.'}
+    {
+      title: 'Почему до 12 BB играют только Олл-ин (Пуш) или Фолд',
+      text: 'BB — это размер большого блайнда (при блайндах 100/200 стек 2 000 = 10 BB). Когда у тебя ≤ 12 BB, обычный рейз 2,5 BB тратит четверть стека: если тебя перерейзят или ты не попадёшь во флоп, придётся сжигать фишки. Олл-ин решает две задачи сразу: либо все сбросят и ты заберёшь блайнды без боя (+15% к стеку), либо ты увидишь все 5 карт.',
+      example: 'Стек 10 BB. Выиграть блайнды (1,5 BB) без вскрытия — это +15% стека за 1 ход. Это называется фолд-эквити.',
+      remember: 'На коротком стеке (≤ 12 BB) НЕ делай обычные рейзы 2,5 BB и НЕ лимпи — выбирай Пуш или Фолд.'
+    },
+    {
+      title: 'Конкретная лестница пуша на 8–10 BB (никакой угадайки)',
+      text: 'Твой диапазон пуша зависит от того, сколько человек осталось за спиной:\n• Ранние (UTG/MP, 5–7 за спиной): только пары 66+, сильные тузы ATs+/AJo+, KQs (~12%).\n• Средние (HJ/CO, 3–4 за спиной): пары 22+, все одномастные тузы A2s+, A8o+, K9s+, Q9s+, JTs, KQo (~22–28%).\n• Поздние (BTN/SB, 1–2 за спиной): любые пары 22+, ЛЮБЫЕ тузы (A2s+, A2o+), почти все одномастные короли K2s+, одномастные дамы Q5s+, одномастные связки 54s+ (~45–65%).',
+      example: 'Чем меньше стек (например 5–6 BB), тем шире пуш. Чем больше людей после тебя, тем уже пуш.',
+      remember: 'Три главных признака хорошей руки для пуша: (1) пара, (2) туз или король как блокер, (3) одномастность/связность.'
+    },
+    {
+      title: 'Живой разбор: почему A2s — пуш, а Q6o — фолд',
+      text: 'Возьмём 10 BB за 8-max столом. Почему Туз-два одномастные (A2s) мы пушим уже с CO, BTN и SB, а Даму-шесть разномастные (Q6o) выбрасываем везде, кроме SB?\n• A2s (эквити 57%): туз блокирует AA/AK/AQ/AJ у соперников (они реже заколлят), бьёт KQ/QJ на вскрытии, а одна масть и колесо A-2-3-4-5 дают запас против пар.\n• Q6o (эквити 51%): нет блокера на туза/короля, нет флеша, а против рук колла (AQ, KQ, QJ, QT) ты в ловушке с ~25–30%.',
+      example: '10 BB, CO или BTN:\n✅ A2s → Олл-ин (блокер Туз + флеш + колесо)\n❌ Q6o → Фолд (доминация, нет масти, слабая вторая карта)\n✅ Q6o с SB (1 игрок за спиной) → Олл-ин (надо выбить всего одного человека).',
+      remember: 'Туз-блокер и одномастность важнее, чем «средняя картинка вроде дамы с мелким кикером».'
+    },
+    {
+      title: 'Как отвечать на чужой олл-ин (Колл пуша)',
+      text: 'Когда соперник уже пошёл олл-ин, у тебя НЕТ фолд-эквити — он уже не выкинет. Поэтому коллировать нужно УЖЕ, чем пушить самому. Смотри, с какого места он пушил:\n• Против пуша с ранней (UTG): колл только 88+, AQs+, AK.\n• Против пуша с поздней (BTN/SB) на 10 BB: колл 22+, A2s+, A5o+, KTs+, KJo+, QJs.',
+      example: 'Если ты на Большом блайнде (BB), ты уже вложил 1 BB — тебе нужно доплатить меньше, поэтому колл на BB заметно шире, чем на BTN или SB.',
+      remember: 'После каждого вопроса практики смотри подсвеченную клетку в матрице 13×13 — за 2–3 урока границы запомнятся визуально.'
+    }
   ],
   M: [
-    {title: 'Средний стек требует плана', text: 'От 12 до 22 BB обычный колл может вложить заметную часть стека без ясной цели. Чаще выбирай рейз, ол-ин или фолд.', remember: 'Сайзинг это размер ставки относительно банка или блайндов.'},
-    {title: 'Считай эффективный стек', text: 'В раздаче нельзя выиграть у соперника больше его стека. Решение зависит от меньшего стека, он называется эффективным.', remember: 'Твои 50 BB против его 5 BB играются как 5 BB.'},
-    {title: 'Не рискуй всем ради малого', text: 'Против рейза смотри на место соперника и размер доплаты. С раннего места у него обычно меньше слабых рук, чем с позднего.', remember: 'Одна и та же рука против разных мест играется по-разному.'}
-  ],
-  B: [
-    {title: 'Пузырь это шаг до призов', text: 'Когда до призов остаётся один вылет, проигрыш стоит особенно дорого. Это турнирная ситуация, а не отдельная комбинация.', remember: 'Цена вылета меняет выбор рук.'},
-    {title: 'Среднему стеку опасно спорить', text: 'Если после тебя остаются короткие стеки, вылет именно тебя лишит призов. На чужой ол-ин отвечай сильнее обычного.', remember: 'Самому короткому стеку обычно меньше терять.'},
-    {title: 'Большой стек может давить', text: 'Если тебе вылет не грозит в этой раздаче, рейзы заставляют средние стеки принимать трудные решения.', remember: 'Давление работает против тех, кто рискует вылетом.'}
-  ],
-  O: [
-    {title: 'Сначала пойми человека', text: 'Смотри, как часто соперник входит в раздачи и повышает. Его прошлые действия полезнее красивого названия стиля.', remember: 'Один странный ход ещё не делает тип.'},
-    {title: 'Против станции добирай', text: 'Станция уравнивает слишком часто. Ставь с хорошими руками крупнее и не рассчитывай на блеф.', remember: 'Тонкое вэлью это добор с рукой, которая лишь немного лучше.'},
-    {title: 'Против скалы и маньяка играй разное', text: 'Скала ставит в основном с силой, поэтому средние руки сбрасывай. Маньяк действует шире, поэтому не верь каждой его ставке.', remember: 'Подстраивай решение, а не эмоции.'}
-  ],
-  T: [
-    {title: 'Турнир меняется по этапам', text: 'В начале важно сохранить стек, на пузыре цена вылета растёт, в призах снова важна борьба за первое место.', remember: 'Не играй весь турнир одним шаблоном.'},
-    {title: 'Призы и очки не одно и то же', text: 'В обычном Sit&Go награда идёт за первые места. В рейтинговой лиге места дают или отнимают очки.', remember: 'Смотри на награду до начала игры.'},
-    {title: 'В призах играй на победу', text: 'Когда вылет на пузыре уже позади, цена следующего места меняется. Не отсиживайся, если появился хороший шанс увеличить стек.', remember: 'Оценивай решение, а не одну удачную карту.'}
-  ],
-  U: [
-    {title: 'Один на один рук меньше', text: 'Против одного соперника слабая рука чаще оказывается лучшей. Играй заметно шире, чем за полным столом.', remember: 'Хедз-ап значит один на один.'},
-    {title: 'Место остаётся важным', text: 'На баттоне ты ходишь последним после флопа и видишь решение соперника. Это позволяет чаще рейзить до флопа.', remember: 'Позиция даёт информацию до твоего хода.'},
-    {title: 'Глубина задаёт диапазон', text: 'Диапазон это набор рук, с которыми делаешь один ход. На коротком стеке он шире для пуша, на глубоком решений больше.', remember: 'Не повторяй один набор для любого стека.'}
-  ],
-  '3B': [
-    {title: 'Полярный 3-бет и 4-бет', text: 'Против открытия соперника сильные руки идут в 3-бет на вэлью (JJ+, AQs+, AK), средние — в колл, а часть одномастных рук с блокерами (A5s, A4s, K6s) — в 3-бет блеф.', remember: 'Блокер уменьшает шансы соперника иметь тузов или королей.'},
-    {title: 'Почему K6s — рейз, а K8o — фолд', text: 'Разномастный K8o легко попадает под доминацию (KQ, KJ, KT) и проигрывает большие банки. Одномастный K6s даёт флеш-потенциал, блокер на короля и легко сбрасывается на 4-бет.', remember: 'Одномастные руки лучше реализуют эквити.'},
-    {title: 'Рестил на 15–22 BB', text: 'При среднем стеке против позднего опен-рейза 3-бет пуш забирает мёртвые деньги сразу за счёт фолд-эквити и не даёт сопернику увидеть флоп.', remember: 'С BB Ante мёртвых денег в банке ещё больше.'}
+    {
+      title: 'Средний стек (12–22 BB): зона рестилов и мини-рейзов',
+      text: 'При 14–20 BB фишек уже слишком много, чтобы сразу пушить первым с любой рукой, но слишком мало, чтобы просто коллировать рейзы без плана. Рабочие ходы здесь: мини-рейз (2–2,5 BB) первым в банк, рестил олл-ин (3-бет пуш) против позднего рейза, либо фолд.',
+      example: 'Стек 18 BB: рейз 2,5 BB оставляет пространство для фолда на 3-бет с маргинальной рукой. А колл 2,5 BB без позиции с K9o или QTo сжигает 15% стека без попадания во флоп.',
+      remember: 'Средний стек не прощает пассивных коллов без позиции со слабыми разномастными картинками.'
+    },
+    {
+      title: 'Эффективный стек: всегда считай по меньшему',
+      text: 'Если у тебя 45 BB, а у соперника 9 BB — вы играете по правилам 9 BB (пуш-фолд), потому что выиграть или проиграть в этой раздаче можно максимум 9 BB. Меньший стек в банке называется эффективным.',
+      example: 'Твои 40 BB против 8 BB на BB → открываться мини-рейзом со слабой рукой опасно (он запушит). Либо пуш, либо фолд.',
+      remember: 'Перед ходом всегда посмотри на стеки соперников за спиной.'
+    },
+    {
+      title: 'Против чужого рейза: рестил-пуш vs защита BB',
+      text: 'Против открытия с поздней позиции (CO/BTN) при 14–20 BB твоё главное оружие — 3-бет олл-ин (рестил) с 66+, ATs+, AJo+, KQs: ты забираешь мёртвые 4 BB без боя или едешь с хорошей рукой. Исключение — Большой блайнд (BB): на BB против мелкого рейза 2–2,5 BB одномастные связки и мелкие пары выгодно защищать коллом.',
+      example: '18 BB, ты на SB против рейза с BTN: 99 или AJs → олл-ин (рестил). K8o → фолд.\n18 BB, ты на BB против рейза 2 BB с CO: 76s или 55 → колл (защита BB).',
+      remember: 'Против раннего рейза (UTG) рестиль только монстрами (QQ+, AK); против позднего — заметно шире.'
+    }
   ],
   EV: [
-    {title: 'Проигранная рука может быть +EV', text: 'В покере оценивают решение, а не случайную карту ривера. Если твоё эквити выше шансов банка, колл принесёт прибыль на дистанции 1 000 раздач.', remember: 'Дисперсия бьёт на короткой дистанции, математика побеждает на длинной.'},
-    {title: 'Формула шансов банка', text: 'Доплата делится на весь банк после твоего колла: Доплата / (Банк + Ставка + Доплата). Против 1/2 банка нужно 25%, против 2/3 — 29%, против банка — 33%.', remember: 'Сравнивай свои проценты эквити с нужным процентом шансов банка.'},
-    {title: 'Правило 4 и 2 для дро', text: 'Умножь количество аутов на 4 на флопе (впереди 2 карты) или на 2 на тёрне (1 карта). Флеш-дро (9 аутов) ≈ 35% до ривера и ≈ 20% на тёрне.', remember: 'Комбо-дро (12–15 аутов) часто фаворит даже против готовой пары.'}
+    {
+      title: 'Главный закон покера: +EV важнее результата одной раздачи',
+      text: 'Ожидаемая ценность (EV) — это средний выигрыш решения, если повторить его 1 000 раз. Ты можешь принять идеальное +EV решение и проиграть конкретную раздачу из-за невезения (дисперсии), но на дистанции эта математика гарантированно принесёт плюс.',
+      example: 'Если ты доплачиваешь 5 BB за шанс 35% выиграть 15 BB — в 65% случаев ты проиграешь, но в среднем за каждую такую раздачу ты ЗАРАБАТЫВАЕШЬ +2,0 BB (+2 000 BB за 1 000 раздач).',
+      remember: 'Оценивай качество решения ДО того, как откроется ривер.'
+    },
+    {
+      title: 'Формула шансов банка за 3 секунды',
+      text: 'Чтобы колл был плюсовым (+EV), твоё эквити (шанс на победу) должно быть ВЫШЕ шансов банка:\nШансы банка = Доплата ÷ (Весь банк ПОСЛЕ твоего колла).',
+      example: 'Шпаргалка, которую стоит выучить:\n• Ставка 1/3 банка → нужно 20% эквити\n• Ставка 1/2 банка → нужно 25% эквити\n• Ставка 2/3 банка → нужно 29% эквити\n• Ставка в банк → нужно 33% эквити.',
+      remember: 'Всегда включай свою доплату в знаменатель: банк 10 + ставка 5 + твой колл 5 = 20 → 5 ÷ 20 = 25%.'
+    },
+    {
+      title: 'Считай эквити дро по правилу 4 и 2',
+      text: 'На флопе (впереди 2 карты) умножь число аутов на 4. На тёрне (впереди 1 карта) — на 2. Получишь примерный процент эквити и сразу сравнишь его со шпаргалкой шансов банка.',
+      example: '• Флеш-дро (9 аутов): на флопе ~35% (коллит полбанка и 2/3), на тёрне ~20% (коллит треть, фолдит полбанка 25%!).\n• Гатшот (4 аута): на флопе ~17% (фолдит полбанка 25%).\n• Комбо-дро (15 аутов): на тёрне ~33% (коллит почти любую ставку).',
+      remember: 'Эквити > Шансов банка = Колл (+EV). Эквити < Шансов банка = Фолд (-EV).'
+    }
+  ],
+  B: [
+    {
+      title: 'Пузырь (баббл): почему вылет дороже удвоения',
+      text: 'Когда до призов остался ровно 1 вылет (например, платят 3 места, а за столом 4 игрока), фишки перестают быть линейными. Удвоение не удваивает твой приз, а вылет обнуляет всё. Эта математика называется ICM.',
+      example: 'В обычной раздаче для нулевого колла нужно ~50% эквити. На пузыре со средним стеком против чиплидера тебе нужно уже 60–65% — даже пара десяток может стать фолдом!',
+      remember: 'На пузыре выживание стоит реальных денег.'
+    },
+    {
+      title: 'Три роли на пузыре: Коротыш, Середняк и Чиплидер',
+      text: '• Чиплидер (самый большой стек): не рискует вылетом, поэтому пушит очень широко и давит на средние стеки.\n• Средний стек: зажат в тиски — нельзя вылететь раньше коротыша, поэтому коллы супер-узкие.\n• Коротыш (3–5 BB): терять почти нечего, ищет первый же плюс-спот для удвоения.',
+      example: 'Если за столом есть игрок со стеком 2 BB, а у тебя 12 BB — не лезь в олл-ин с AJo против чиплидера с 25 BB. Дай коротышу вылететь первым.',
+      remember: 'На пузыре средний стек сбрасывает даже сильные руки против давления большого стека.'
+    },
+    {
+      title: 'Как только пузырь лопнул — стиль меняется',
+      text: 'Как только ты попал в призы (ITM), страх «уйти с нулём» исчезает. Теперь разница между 1-м местом (50%) и 3-м местом (20%) огромна — снова играй агрессивно на победу.',
+      example: 'В призах диапазоны пуша и колла снова расширяются и приближаются к чип-EV.',
+      remember: 'Не застревай в режиме «выживания», когда уже попал в деньги.'
+    }
+  ],
+  O: [
+    {
+      title: 'Одни и те же карты играются по-разному против разных людей',
+      text: 'Оптимальная теория — это база, но максимальную прибыль дают подстройки (эксплойт) под ошибки конкретного соперника. В приложении 5 типов: Новичок, Станция, Скала, Маньяк и Регуляр.',
+      example: 'Против Скалы твои блефы работают отлично, а коллить её крупные ставки опасно. Против Станции — ровно наоборот.',
+      remember: 'Перед решением всегда смотри, КТО против тебя в банке.'
+    },
+    {
+      title: 'Станция (Call Station) и Новичок: ноль блефов, жирный добор',
+      text: 'Станция тащит любую пару и дро до ривера, но сама ставит только с монстром. Поэтому:\n• НЕ блефуй вообще.\n• С сильной рукой ставь крупнее (2/3 или банк).\n• Если Станция вдруг сама зарейзила на тёрне/ривере — выбрасывай даже топ-пару.',
+      example: 'Станция заплатит 2/3 банка с третьей парой, но на твой блеф с пустотой тоже не сбросит.',
+      remember: 'Против Станции твоя прибыль — вэлью-беты, а не блефы.'
+    },
+    {
+      title: 'Скала (Nit) и Маньяк (LAG): две крайности',
+      text: '• Скала играет только ~12% топ-рук: воруй её блайнды, но на её рейз или крупную ставку сразу сбрасывай средние руки (у неё почти всегда сила).\n• Маньяк рейзит 35–50% рук и постоянно блефует: не сбрасывай хорошие пары, лови его блефы коллами и давай ему ставить самому.',
+      example: 'Против Маньяка с топ-парой можно прочекать и забрать его блеф коллом, вместо того чтобы спугнуть его рейзом.',
+      remember: 'Подстраивай стратегию под тип соперника, а не под свои эмоции.'
+    }
+  ],
+  T: [
+    {
+      title: 'Четыре стадии турнира — четыре разных режима',
+      text: '1. Старт (40–50 BB): глубокие стеки, играй аккуратно по позиции, не рискуй всем стеком с одной парой.\n2. Средняя (15–25 BB): активный стил блайндов и рестилы.\n3. Пузырь: максимальное давление ICM, осторожность средних стеков.\n4. В призах и Хедз-ап: борьба за 1-е место, широкие диапазоны.',
+      example: 'То, что было ошибкой на старте (пуш A7o на 10 BB), в средней стадии и в призах становится обязательным плюсовым ходом.',
+      remember: 'Каждый рост блайндов меняет глубину твоего стека в BB и стратегию.'
+    },
+    {
+      title: 'Призы (50/30/20) и Рейтинговая лига',
+      text: 'В классическом Sit&Go платят топ-3 (50% / 30% / 20%). В Рейтинговой лиге места с 1-го по 4-е дают плюс, а с 5-го по 8-е — штрафные очки (вылет 8-м стоит -12 очков).',
+      example: 'В Лиге вылететь первым дороже всего, поэтому на старте с пограничной рукой лучше сохранить стек.',
+      remember: 'Всегда учитывай структуру выплат перед крупным олл-ином.'
+    },
+    {
+      title: 'Следи за чужими стеками, не только за своим',
+      text: 'Если у тебя 12 BB, но за столом двое игроков с 3 BB — ты не «короткий», ты в комфортной позиции переждать их вылет. И наоборот: 15 BB при среднем стеке 35 BB требуют искать удвоение.',
+      example: 'Решение всегда опирается на распределение ВСЕХ стеков за столом.',
+      remember: 'В турнире твоя цель — не выиграть каждую раздачу, а занять место как можно выше.'
+    }
+  ],
+  '3B': [
+    {
+      title: 'Полярный 3-бет: зачем блефовать с K6s и A5s',
+      text: 'Против опен-рейза на 20–40 BB диапазон делится на 3 части: вэлью 3-бет (JJ+, AQs+, AK), колл (средние пары и бродвей) и блеф 3-бет с блокерами (A5s–A3s, K6s–K5s). Блокеры режут AA/KK у соперника и отлично играют постфлоп при колле.',
+      example: 'A5s блокирует AA/AK, собирает натс-флеш и колесо-стрит. А на 4-бет её не жалко выкинуть.',
+      remember: 'В 3-бет блеф берут руки сразу ПОД границей колла, у которых есть блокер и одномастность.'
+    },
+    {
+      title: 'Почему K6s — 3-бет блеф, а K8o — фолд',
+      text: 'Разномастный K8o — классическая ловушка (обратные имплайд-оддс): попав в короля, ты проиграешь большой банк AK/KQ/KJ/KT. Одномастный K6s почти не проигрывает по силе на префлопе, но добавляет флеш-потенциал и лучшую реализацию эквити.',
+      example: '30 BB против CO:\n✅ K6s → 3-бет блеф (блокер + флеш)\n❌ K8o → Фолд (доминация, плохая реализация).',
+      remember: 'Одномастные руки с блокером ценнее разномастных рук со средним кикером.'
+    },
+    {
+      title: '4-бет и рестил на 20–25 BB',
+      text: 'На 20–25 BB в ответ на 3-бет часто играется 4-бет пуш: вэлью (TT+/AQ+/AK против поздних) + немного блефов с блокером (A5s, A4s). Против открытия с ранней позиции диапазон 4-бета резко сужается до QQ+, AK.',
+      example: 'С анте (BB Ante) в банке лежит больше мёртвых денег, поэтому рестилы и 3-бет пуши становятся ещё выгоднее.',
+      remember: 'Смотри на позицию того, кто открылся: против UTG 3-бетим узко, против BTN — широко.'
+    }
   ],
   C: [
-    {title: 'Доска подсказывает размер', text: 'Сухая доска редко даёт сильные руки и дро, мокрая создаёт их много. На сухой чаще хватает малой ставки.', remember: 'Сайзинг выбирай по доске и цели ставки.'},
-    {title: 'Малая ставка собирает фишки', text: 'На сухой доске сопернику трудно продолжать. Ставка около трети банка заставляет его платить или сбрасывать без большого риска для тебя.', remember: 'Контбет это продолжение своей агрессии на флопе.'},
-    {title: 'На мокрой защищай руку', text: 'Когда возможны стриты и флеши, бесплатные карты опаснее. С сильной рукой или хорошим дро ставь больше.', remember: 'Без руки и дро не увеличивай банк.'}
+    {
+      title: 'Перевес диапазона определяет размер контбета',
+      text: 'На сухой высокой доске (A-7-2, K-8-3) и на спаренной доске (K-7-7, 9-9-4) у префлоп-рейзера огромный перевес по сильным рукам. Поэтому в GTO здесь ставят мелкий контбет 1/3 банка почти со всем диапазоном.',
+      example: 'Ты открылся с CO, BB заколлировал. Флоп A-8-3 радуга → ставь 1/3 банка почти с любой рукой.',
+      remember: 'Мелкая ставка 1/3 на сухой/спаренной доске дёшево забирает банк и не рискует стеком.'
+    },
+    {
+      title: 'Дровяная высокая доска vs Монотонная доска',
+      text: '• Дровяная высокая (Q-J-9, K-T-8): много дро — ставь полярно и крупно (2/3 банка) с сильными руками и сильными дро, остальное чекай.\n• Монотонная (3 карты одной масти, например Q♥ 8♥ 3♥): крупная ставка изолирует тебя против готовых флешей — используй мелкую ставку 1/3 или чек.',
+      example: 'На монотонной доске без флеша и без высокого блокера в масть лучше сыграть чек.',
+      remember: 'Крупный контбет на монотонной доске — частая ошибка, которая сжигает стек.'
+    },
+    {
+      title: 'Низкая связная доска (6-5-4, 7-6-5): территория Большого блайнда',
+      text: 'На низких связных флопах у защитника BB больше стритов, двух пар и сетов, чем у префлоп-рейзера. Поэтому рейзеру здесь нужно часто чекать (даже с оверкартами!), а защитник BB иногда может ставить донк-бет с натсами и комбо-дро.',
+      example: 'Открылся с MP с A-K, BB колл, флоп 7-6-5 → ЧЕК! Контбет здесь сжигает фишки в сильный диапазон BB.',
+      remember: 'Не ставь контбет на автомате — сначала спроси, кому лучше подошла эта доска.'
+    }
   ],
   L: [
-    {title: 'Крупная ставка рассказывает историю', text: 'На ривере большой сайзинг обычно представляет очень сильную руку или блеф. Средние руки так часто не ставят.', remember: 'Поляризация значит две крайние группы рук.'},
-    {title: 'Добор и блеф нужны вместе', text: 'Если крупно ставишь только с сильным, сопернику легко сбрасывать. Если только блефуешь, ему выгодно уравнивать.', remember: 'Не обещай себе, что конкретный блеф сработает.'},
-    {title: 'Против человека важнее теории', text: 'Против станции оставляй больше ставок на вэлью и меньше блефов. Против осторожного игрока блеф имеет больше смысла.', remember: 'Эквити это доля банка по шансам руки.'}
+    {
+      title: 'Поляризация на ривере: крупная ставка = монстр или блеф',
+      text: 'На ривере уже нет дро — руки либо сильные, либо средние, либо воздух. Крупной ставкой (в банк) ставят полярно: либо монстр на добор, либо чистый блеф. Среднюю руку (например вторую пару) так не ставят — она просто чекает и забирает шоудаун.',
+      example: 'На ривере со средней парой ставка выбьет только блефы соперника, а заплатят только руки сильнее.',
+      remember: 'Сильную пару (тонкое вэлью) на ривере ставят мелко (1/3 банка — блок-бет), монстра — крупно (2/3–банк).'
+    },
+    {
+      title: 'Честный баланс 2 вэлью : 1 блеф',
+      text: 'При ставке размером в банк сопернику нужно 33% эквити для колла. Чтобы он не мог тебя эксплуатировать, на каждые 2 комбинации вэлью в твоём диапазоне должно приходиться 1 комбинация блефа.',
+      example: 'Если ты ставишь банк только с натсами — регуляр всё сбросит. Если слишком много блефуешь — он вскроет тебя любой парой.',
+      remember: 'Баланс нужен против думающих регуляров; против Станции просто убери блефы.'
+    },
+    {
+      title: 'Блеф на ривере работает только против тех, кто умеет фолдить',
+      text: 'Любая красивая теория поляризации ломается об игрока, который «хочет посмотреть». Перед блефом проверь тип соперника и убедись, что твоя линия на флопе и тёрне правдоподобно изображает сильную руку.',
+      example: 'Против Скалы или Регуляра блеф в банк с блокером плюсов. Против Станции — просто сдайся чеком.',
+      remember: 'Сначала тип соперника, потом GTO-баланс.'
+    }
   ],
   X: [
-    {title: 'Твои карты уменьшают чужие наборы', text: 'Если нужная карта у тебя, у соперника остаётся меньше способов собрать конкретную комбинацию. Эта карта называется блокером.', remember: 'Блокер меняет вероятности, но не гарантирует слабость.'},
-    {title: 'Блефуй с причиной', text: 'Туз масти возможного флеша мешает сопернику иметь старший флеш. Поэтому такая рука подходит для блефа лучше случайной.', remember: 'Фолд-эквити это шанс забрать банк после фолда соперника.'},
-    {title: 'Не превращай блокер в заклинание', text: 'Против станции блокер не заставит её сбросить пару. Сначала тип соперника и ситуация, потом выбор карты для блефа.', remember: 'Хороший блеф начинается с того, кто способен сбросить.'}
+    {
+      title: 'Блокер: твои карты меняют диапазон соперника',
+      text: 'В колоде всего 52 карты. Если у тебя на руках туз червей на доске с тремя червами, у соперника физически НЕ может быть натс-флеша с тузом. Карта, которая убирает сильные комбинации у оппонента, называется блокером.',
+      example: 'На ривере 4 червы на столе, у тебя A♥ 7♣ (нет флеша, шоудауна нет) — идеальный кандидат для блефа, потому что ты блокируешь главный колл соперника.',
+      remember: 'Лучший блеф — это рука без шоудаун-вэлью, но с сильным блокером на натсы.'
+    },
+    {
+      title: 'Антиблокеры: с чем НЕ надо блефовать',
+      text: 'Если на ривере не закрылось флеш-дро (на столе 2 пики), а у тебя промазанное пиковое дро (например 8♠ 7♠) — это ПЛОХОЙ блеф: твои пики блокируют промазанные дро соперника (которые он бы сбросил), значит у него чаще готовая пара.',
+      example: 'Блефуй руками, которые блокируют его КОЛЛЫ (натсы), а не его ФОЛДЫ.',
+      remember: 'Блокер повышает фолд-эквити, но не превращает блеф в 100% гарантию.'
+    },
+    {
+      title: 'Блокер работает в паре с ситуацией',
+      text: 'Никогда не блефуй с блокером в Станцию или в мультипот (против 2+ соперников). Блокер — это тонкий инструмент выбора лучшей руки для блефа один на один против Регуляра или Скалы.',
+      example: 'Один на один против Регуляра + страшный ривер + A-блокер = плюсовой полярный блеф.',
+      remember: 'Хороший блеф начинается с правильного оппонента.'
+    }
+  ],
+  U: [
+    {
+      title: 'Хедз-ап (один на один): позиции меняются!',
+      text: 'Когда за столом осталось двое, баттон (BTN) ставит Малый блайнд (SB) и ходит ПЕРВЫМ до флопа, но ПОСЛЕДНИМ после флопа (в позиции!). Соперник на Большом блайнде (BB) ходит первым после флопа.',
+      example: 'Не путай с 8-max столом: в хедз-апе SB = баттон (лучшая позиция), поэтому с SB открывают 70–85% рук!',
+      remember: 'В хедз-апе один на один даже старшая карта туз или король — уже сильная рука.'
+    },
+    {
+      title: 'Короткий стек в хедз-апе: супер-широкие пуши',
+      text: 'При стеке 8–10 BB один на один с SB/баттона пушится больше половины всех рук (любые пары, любые тузы, почти любые короли и дамы, одномастные связки). При 4–5 BB — почти любые две карты.',
+      example: 'На 10 BB один на один Q6o с SB — уверенный олл-ин (в отличие от 8-max CO/BTN, где это фолд!).',
+      remember: 'В хедз-апе выжидать «тузов» — гарантированный путь сгореть от блайндов.'
+    },
+    {
+      title: 'Защита Большого блайнда (BB) в хедз-апе',
+      text: 'Так как баттон (SB) открывается и пушит очень широко, на BB нужно защищаться смело: на 10 BB против пуша коллят ~35–40% рук, на 5 BB — больше 60% рук.',
+      example: 'Если баттон просто залимпил (уравнял 1 BB), на BB с сильными руками рейзи/пушь, со слабыми — чекай и смотри бесплатный флоп.',
+      remember: 'В хедз-апе агрессия и широкая защита приносят победу в турнире.'
+    }
   ]
 };
 
@@ -12606,7 +12889,13 @@ function setFlag(k, v){ try { PT.store.set(k, !!v); } catch (e) { console.error(
 function topic(id){ return PT.drills && PT.drills.TOPIC ? PT.drills.TOPIC[id] : null; }
 function theoryDone(id){ return flag('ct.' + id); }
 function practiceDone(id){ return PT.drills && PT.drills.stepPassed ? PT.drills.stepPassed(id) : flag('pp.' + id); }
-function allowed(id){ try { return PT.store.levelAllows(id); } catch (e) { return true; } }
+function allowed(id){
+  try {
+    if (PT.store.levelAllows(id)) return true;
+    const ids = LEVEL_TOPICS[level()] || [];
+    return ids.indexOf(id) >= 0;
+  } catch (e) { return true; }
+}
 function readStep(){ try { const o = JSON.parse(localStorage.getItem(STEP_KEY) || 'null'); return o && THEORY[o.id] ? o : null; } catch (e) { return null; } }
 function writeStep(id, step){ try { localStorage.setItem(STEP_KEY, JSON.stringify({id: id, step: step})); } catch (e) { /* localStorage optional */ } }
 function clearStep(){ try { localStorage.removeItem(STEP_KEY); } catch (e) { /* localStorage optional */ } }
@@ -12622,7 +12911,8 @@ C.levelComplete = function(lv){ return C.current(lv).id === null; };
 C.theoryDone = theoryDone;
 C.practiceDone = practiceDone;
 C.open = function(id){
-  if (!THEORY[id] || !allowed(id)) return false;
+  if (!THEORY[id]) { ui.toast('Урок не найден', 'bad'); return false; }
+  if (!allowed(id)) { ui.toast('Этот урок откроется на следующем уровне', 'info'); return false; }
   const resumed = PT.drills.resume && PT.drills.resume();
   if (resumed && resumed.from === 'course' && resumed.id === id) { ui.go('drill', {resume: true}); return true; }
   if (theoryDone(id)) return C.practice(id);
@@ -12645,19 +12935,22 @@ ui.screen('course-lesson', {title: function(p){ const t = topic(p && p.id); retu
   let index = Math.max(0, Math.min(cards.length - 1, Number(params.step) || 0));
   const wrap = h('div.cr-lesson'), body = h('div.cr-theory'), foot = h('div.cr-foot');
   wrap.appendChild(body); wrap.appendChild(foot); root.appendChild(wrap);
+  const ids = C.levelTopics(level()), posIdx = ids.indexOf(id);
   function draw(){
     const card = cards[index], last = index === cards.length - 1;
     body.textContent = ''; foot.textContent = '';
     body.appendChild(h('div.cr-prog', ui.progress((index + 1) / cards.length, 'green'), h('span', 'Теория ' + (index + 1) + ' из ' + cards.length)));
-    body.appendChild(h('div.cr-kicker', 'Урок ' + (C.current().index + 1) + '. ' + t.name));
+    body.appendChild(h('div.cr-kicker', (posIdx >= 0 ? 'Урок ' + (posIdx + 1) + '. ' : '') + t.name));
     body.appendChild(h('h1.cr-title', card.title));
-    body.appendChild(h('p.cr-text', card.text));
+    body.appendChild(h('p.cr-text', {style: 'white-space:pre-line'}, card.text));
+    if (card.example) {
+      body.appendChild(h('div.cr-ex', h('b', 'Конкретный пример'), h('p', card.example)));
+    }
     body.appendChild(h('div.cr-remember', h('span', {html: A.icon('brain', 24)}), h('div', h('b', 'Запомни'), h('p', card.remember))));
-    body.appendChild(h('p.cr-plain', 'Сначала одно правило. На практике тренер объяснит каждый ответ.'));
     foot.appendChild(h('button.btn.primary.lg.block', {onClick: function(){
       if (last) { C.practice(id); return; }
       index++; writeStep(id, index); draw();
-    }}, last ? 'Перейти к практике' : 'Понятно, дальше'));
+    }}, last ? 'Перейти к практике (10 вопросов)' : 'Понятно, дальше'));
     if (!theoryDone(id)) foot.appendChild(h('button.btn.ghost.block.sm', {onClick: function(){ C.practice(id); }}, 'Сразу к практике'));
   }
   draw();
@@ -12670,21 +12963,23 @@ ui.screen('course', {title: 'Обучение', tab: 'drills', render: function(
   box.appendChild(h('div.cr-head',
     h('div', h('span.cr-level', 'Уровень: ' + LEVEL_NAME[lv]), h('h1', cur.id ? 'Твой следующий урок' : 'Уровень пройден')),
     h('span.cr-count', cur.done + ' из ' + cur.total)));
-  box.appendChild(h('p.cr-guide', 'Сначала короткая теория, потом 10 решений с объяснением. Для следующего урока нужно 8 верных.'));
+  box.appendChild(h('p.cr-guide', 'Сначала конкретная теория с примерами рук, потом 10 решений с разбором каждой ошибки. Для следующего урока нужно 8 верных.'));
   if (cur.id) {
     const t = topic(cur.id), saved = readStep(), theory = theoryDone(cur.id), resume = saved && saved.id === cur.id;
+    const thCount = (THEORY[cur.id] || []).length;
+    const thWord = PT.fmt.plural(thCount, 'объяснение', 'объяснения', 'объяснений');
     const cta = theory ? 'Перейти к практике' : (resume ? 'Продолжить теорию' : (practiceDone(cur.id) ? 'Повторить урок' : 'Начать с теории'));
     box.appendChild(h('div.card.cr-next',
       h('span.cr-step', 'Урок ' + (cur.index + 1) + ' из ' + cur.total),
       h('h2', t.name), h('p', t.desc),
-      h('div.cr-format', h('span', {html: A.icon('book', 18)}, '3 объяснения'), h('span', {html: A.icon('drills', 18)}, '10 решений')),
+      h('div.cr-format', h('span', {html: A.icon('book', 18)}, thCount + ' ' + thWord), h('span', {html: A.icon('drills', 18)}, '10 решений')),
       h('button.btn.primary.lg.block', {onClick: function(){ C.open(cur.id); }}, cta)));
-    if (theory && !practiceDone(cur.id)) box.appendChild(h('button.btn.ghost.block.sm', {onClick: function(){ setFlag('ct.' + cur.id, false); clearStep(); C.open(cur.id); }}, 'Повторить теорию'));
+    if (theory && !practiceDone(cur.id)) box.appendChild(h('button.btn.ghost.block.sm', {onClick: function(){ setFlag('ct.' + cur.id, false); clearStep(); C.open(cur.id); }}, 'Перечитать теорию'));
   } else {
     const nx = NEXT_LEVEL[lv];
     box.appendChild(h('div.card.cr-next.done',
       h('span.cr-step', 'Готово'), h('h2', nx ? 'Ты освоил уровень «' + LEVEL_NAME[lv] + '»' : 'Весь курс пройден'),
-      h('p', nx ? 'Открой следующий уровень: новые правила будут появляться так же, по одному.' : 'Теперь закрепляй игру в турнирах и возвращайся к сложным темам.'),
+      h('p', nx ? 'Открой следующий уровень: новые правила и термины словаря откроются автоматически.' : 'Теперь закрепляй игру в турнирах и возвращайся к сложным темам.'),
       nx ? h('button.btn.primary.lg.block', {onClick: function(){ PT.store.setLevel(nx); ui.confetti(50); ui.go('course', null, {replace: true, dir: 'fade'}); }}, 'Перейти на уровень «' + LEVEL_NAME[nx] + '»') : h('button.btn.primary.lg.block', {onClick: function(){ PT.home.launch.tour(); }}, 'Играть турнир')));
   }
   const trail = h('div.cr-trail');
@@ -12692,8 +12987,9 @@ ui.screen('course', {title: 'Обучение', tab: 'drills', render: function(
     const t = topic(id), done = practiceDone(id), current = cur.id === id, locked = cur.id && i > cur.index;
     trail.appendChild(h('button.cr-node' + (done ? '.done' : '') + (current ? '.cur' : '') + (locked ? '.lock' : ''), {onClick: function(){
       if (locked) { ui.toast('Сначала закончи урок «' + topic(cur.id).name + '»', 'info'); return; }
+      if (done) { setFlag('ct.' + id, false); clearStep(); }
       C.open(id);
-    }}, h('span.cr-dot', done ? h('span', {html: A.icon('check', 16, {sw: 3})}) : String(i + 1)), h('span.cr-node-b', h('b', t.name), h('span', done ? 'Пройдено' : (current ? 'Текущий урок' : 'Пока закрыто')))));
+    }}, h('span.cr-dot', done ? h('span', {html: A.icon('check', 16, {sw: 3})}) : String(i + 1)), h('span.cr-node-b', h('b', t.name), h('span', done ? 'Пройдено · нажми для повтора' : (current ? 'Текущий урок' : 'Пока закрыто')))));
   });
   box.appendChild(trail);
   box.appendChild(h('button.btn.ghost.block', {onClick: function(){ ui.go('drills'); }}, 'Свободная практика и повторы'));
@@ -12785,12 +13081,12 @@ main.boot = async function(){
   PT.ui.init();
   PT.ui.tabs(main.tabs());
   const go = PT.cfg.test ? qparam('go') : null;
-  if (PT.store.isFirstRun()) {
-    /* v8: сразу открываем полный турнирный режим без замков и школьной стены (уровень можно переключить в шапке или профиле) */
-    PT.store.setLevel('pro');
-  }
   if (go) PT.debug.go(go, null);
+  else if (PT.store.isFirstRun()) PT.ui.go('welcome', null, {reset: true, dir: 'fade'});
   else PT.ui.go('home', null, {reset: true, dir: 'fade'});
+  if (PT.cfg.test && qparam('selftest') === '1' && PT.selftest) {
+    setTimeout(function(){ PT.selftest.show(); }, 150);
+  }
   main.bootMs = Date.now() - t0;
   /* после сворачивания на новый день главная пересобирается */
   let shown = PT.home.ymd(PT.home.now());
@@ -12802,6 +13098,88 @@ main.boot = async function(){
     const c = PT.ui.current();
     if (c && (c.id === 'home' || c.id === 'profile')) PT.ui.go(c.id, null, {replace: true, dir: 'fade'});
   });
+};
+
+
+/* ================= встроенный автотест (?test=1&selftest=1 или PT.selftest.run()) ================= */
+PT.selftest = {
+  run: function(){
+    const checks = [];
+    function ok(name, cond, detail){ checks.push({name: name, ok: !!cond, detail: detail || ''}); }
+    const S = PT.store, C = PT.course, D = PT.drills;
+    const savedLv = S.playerLevel() || 'new';
+    const savedUnl = S.get('unlocked');
+
+    /* 1. Единый реестр уроков: все уроки каждого уровня разрешены, имеют теорию и рабочий генератор */
+    ['new', 'mid', 'pro'].forEach(function(lv){
+      S.s.set.level = lv; S.s.set.unlocked = [];
+      const ids = C.levelTopics(lv);
+      ok('Курс ' + lv + ': есть темы', ids.length >= 5, ids.join(', '));
+      ids.forEach(function(id){
+        ok('Доступ ' + lv + '/' + id, S.levelAllows(id), 'levelAllows(' + id + ')');
+        const th = C.theory(id);
+        ok('Теория ' + id, Array.isArray(th) && th.length >= 3, th.length + ' слайдов');
+        let qOk = false, qErr = '';
+        try { const q = D.make(id, 12345); qOk = !!(q && q.q && q.opts && q.opts.length >= 2 && q.why); }
+        catch (e) { qErr = String(e); }
+        ok('Практика ' + id, qOk, qErr);
+      });
+    });
+
+    /* 2. Проверка формулы EV на 20 сидах */
+    let evOk = true, evDetail = '';
+    for (let sd = 1; sd <= 20; sd++) {
+      const q = D.make('EV', sd * 77);
+      if (!q || !q.best || (q.best !== 'call' && q.best !== 'fold')) { evOk = false; evDetail = 'seed ' + sd; break; }
+    }
+    ok('Математика +EV: 20 генераций', evOk, evDetail);
+
+    /* 3. Проверка позиций на 2..9 игроков (BB=0, SB=1) */
+    let posOk = true;
+    for (let n = 2; n <= 9; n++) {
+      if (PT.ranges.posName(n, 0) !== 'BB' || PT.ranges.posName(n, 1) !== 'SB') posOk = false;
+    }
+    ok('Позиции 2..9: BB=0, SB=1', posOk, '');
+
+    /* 4. Проверка тренера на A2s vs Q6o (10 BB, CO: pb=3) */
+    try {
+      const mk = function(str){
+        return {street: 'pre', hero: PT.cards.parse(str), board: [], n: 8, pb: 3, pos: 'CO', bb: 20, stack: 200, committed: 0, pot: 30, toCall: 20, eff: 200,
+          opps: [{pb: 2, pos: 'BTN', type: 'rg', stack: 200, bet: 0}, {pb: 1, pos: 'SB', type: 'rg', stack: 190, bet: 10}, {pb: 0, pos: 'BB', type: 'rg', stack: 180, bet: 20}], hist: []};
+      };
+      const a2 = PT.coach.advise(mk('As2s'), {level: 'new'});
+      const q6 = PT.coach.advise(mk('Qs6d'), {level: 'new'});
+      ok('10 BB CO: A2s -> allin', a2.best === 'allin', a2.best);
+      ok('10 BB CO: Q6o -> fold', q6.best === 'fold', q6.best);
+      ok('Тренер даёт конкретику (more) новичку', !!(a2.more && q6.more), '');
+    } catch (e) { ok('Проверка A2s vs Q6o', false, String(e)); }
+
+    /* 5. Проверка симуляции турниров (5 штук) */
+    let simOk = true, simErr = '';
+    for (let k = 1; k <= 5; k++) {
+      const r = PT.engine.sim({seats: PT.engine.lineup('medium', k * 101), seed: k * 101}, function(sp){
+        return sp.legal[sp.legal.length - 1].id;
+      });
+      if (!r.chipsOk || !r.placesOk || !r.blindsOk) { simOk = false; simErr = r.err; break; }
+    }
+    ok('Симуляция 5 турниров (фишки/места/блайнды)', simOk, simErr);
+
+    /* Восстановить уровень до теста */
+    S.s.set.level = savedLv; S.s.set.unlocked = savedUnl;
+
+    const failed = checks.filter(function(c){ return !c.ok; });
+    return {total: checks.length, passed: checks.length - failed.length, failed: failed, checks: checks};
+  },
+  show: function(){
+    const res = PT.selftest.run();
+    const h = PT.ui.h;
+    const list = h('div.stack2');
+    res.checks.forEach(function(c){
+      list.appendChild(h('div.small', (c.ok ? '✅ ' : '❌ ') + c.name + (c.detail ? ' — ' + c.detail : '')));
+    });
+    PT.ui.sheet({title: 'Автотест: ' + res.passed + ' / ' + res.total, body: list, actions: [{label: 'Закрыть', kind: 'primary'}]});
+    return res;
+  }
 };
 
 if (!window.PT_NOBOOT) {
