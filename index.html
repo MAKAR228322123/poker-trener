@@ -421,6 +421,10 @@ button.row:active{background:var(--s2)}
 .rg-leg i.g1{background:#C8902A}.rg-leg i.g2{background:#2F6FB8}.rg-leg i.g3{background:#C23F43}.rg-leg i.g4{background:#2D9A62}
 .rg-leg i.me{background:#05080A;outline:2px solid #fff;outline-offset:-2px}
 .rg-leg i.sp-p{background:#7B35B5}.rg-leg i.sp-r{background:#C93B3F}.rg-leg i.sp-c{background:#1D8E9E}.rg-leg i.sp-f{background:#232C29}
+.rg-leg i.rf-p{background:#7B35B5}.rg-leg i.rf-r{background:#2D9A62}.rg-leg i.rf-a{background:#D9822B}.rg-leg i.rf-f{background:#232C29}
+.cr-rfi-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:var(--sp2)}
+.cr-rfi-btn{min-height:34px;padding:0 10px;border-radius:var(--r1);font-size:12.5px;font-weight:700;color:var(--muted);background:var(--s2);box-shadow:inset 0 0 0 1px var(--line)}
+.cr-rfi-btn.on{color:var(--gold);background:var(--gold-a);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .rc.spr{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75);font-weight:800}
 .rc.spr.sp-fold{color:#7B8883;text-shadow:none;font-weight:700}
 .rc.spr.me{z-index:3;outline:2.5px solid #fff;outline-offset:-2px;box-shadow:0 0 0 1px #000,0 2px 8px rgba(0,0,0,.6)}
@@ -1418,7 +1422,7 @@ button.row:active{background:var(--s2)}
 (function(PT){
 "use strict";
 
-PT.VERSION = '8.3.0';
+PT.VERSION = '8.4.0';
 
 /* ---- настройки из адреса: ?noanim=1&nosfx=1&test=1&seed=123 ---- */
 function readCfg(){
@@ -2116,6 +2120,92 @@ PT.sprOrder = SPR_ORDER;
 PT.sprCell = sprCell;
 PT.sprSummary = sprSummary;
 PT.sprExplain = sprExplain;
+
+
+/* ---- префлоп-чарты открытия первым словом (RFI: UTG, MP, HJ, CO, BTN — 40 чартов из видео курса) ---- */
+var RFI_SPECS = [{"id":"UTG_40_def","pos":"UTG","st":40,"chip":"40 ББ · Дефолт","setup":"Обычный стол (ChipEV, ранняя/средняя стадия)","pko":false,"r":"55+,A2s+,K9s+,Q9s+,J9s+,T9s,98s,ATo+,KQo","note":"Базовый диапазон UTG на 40 ББ (~16%). Если у всего стола за спиной стеки по ~20 ББ, убираем 98s, 55, T9s и A2s–A4s."},{"id":"UTG_40_fish","pos":"UTG","st":40,"chip":"40 ББ · Мягкое поле","setup":"За спиной 3–4 любителя (мягкий стол, ChipEV)","pko":false,"r":"55+,A2s+,K9s+,Q9s+,J9s+,T9s,98s,ATo+,KQo","a":"44,KJo,87s,76s","note":"Расширяемся до ~18% не под одного любителя, а под 3–4 слабых игрока за спиной. Оранжевым отмечены добавки (44, KJo, 87s, 76s; при глубоких 40+ ББ у любителей допустимы 33/22)."},{"id":"UTG_40_reg","pos":"UTG","st":40,"chip":"40 ББ · Агро-реги","setup":"За спиной сильные и неприятные реги (ChipEV)","pko":false,"r":"66+,A2s+,KTs+,QTs+,JTs,ATo+,KQo","note":"Слегка сужаемся (~14%), убирая 55, K9s–J9s, T9s, 98s. Сильнее резать смысла нет: компетентные реги уважают узкий диапазон UTG."},{"id":"UTG_20_def","pos":"UTG","st":20,"chip":"20 ББ · Дефолт","setup":"Обычный стол, стек 20 ББ (ChipEV)","pko":false,"r":"77+,A4s+,KTs+,QTs+,JTs,ATo+,KQo","note":"База UTG на 20 ББ (~13%): фокус на блокеры и готовые средние/старшие пары. Сужаться против регов автор здесь не рекомендует."},{"id":"UTG_20_fish","pos":"UTG","st":20,"chip":"20 ББ · Мягкое поле","setup":"Очень мягкое поле за спиной, стек 20 ББ","pko":false,"r":"77+,A4s+,KTs+,QTs+,JTs,ATo+,KQo","a":"A3s,A2s,K9s,Q9s,J9s,T9s,98s","note":"Если за спиной очень мягкий стол, добавляем одномастные руки A3s, A2s, K9s, Q9s, J9s, T9s, 98s (~15%)."},{"id":"UTG_14_def","pos":"UTG","st":14,"chip":"14 ББ · Обычный","setup":"Обычный турнир (НЕ нокаут), 14 ББ","pko":false,"r":"77+,A8s+,A5s,KTs+,QTs+,JTs,ATo+,KQo","note":"В обычном турнире на 14 ББ с UTG пушей НЕТ (~12%): всё открываем минрейзом. Пуш вроде AJo почти не получит коллов хуже, а на минрейз ББ защищается шире и нас редко блеф-3бетят."},{"id":"UTG_14_pko","pos":"UTG","st":14,"chip":"14 ББ · PKO","setup":"Нокаут-турнир (PKO), ранняя/средняя стадия (стек ≤ стартового)","pko":true,"r":"A9s,A8s,A5s,KQs-KTs,QJs-QTs,JTs,ATo,KQo","p":"JJ-88,AKs-ATs,AKo-AJo","pr":"AA,KK,QQ,77","note":"В PKO за нашу голову коллируют шире, поэтому JJ–88, AK–ATs, AKo–AJo уходят в чистый Open Push. AA, KK, QQ, 77 — микс: чем крупнее нокаут за нас, тем чаще пушим сразу."},{"id":"UTG_10_pko","pos":"UTG","st":10,"chip":"10 ББ · PKO Пуш","setup":"Нокаут-турнир (PKO), большой нокаут за нашу голову, 10 ББ","pko":true,"p":"77+,A8s+,KQs,KJs,AKo,AQo,AJo,KQo","note":"Чистый Open Push (~9,7%). Важная ловушка PKO: НЕ пушим QJs, QTs, JTs, KTs — фолд-эквити слишком мало. 66/55 допустимы как слабоплюсовый пуш."},{"id":"MP_40_def","pos":"MP","st":40,"chip":"40 ББ · Дефолт","setup":"Обычный стол, эффективный стек 40 ББ (ChipEV)","pko":false,"r":"33+,A2s+,K7s+,Q8s+,J8s+,T9s,98s,87s,76s,65s,ATo+,KTo+,QJo","note":"Дефолт MP на 40 ББ (~22%). 33 и 44 плюсуют в 40 ББ, но если у игроков за спиной короткие стеки (~10 ББ), выкидываем 33, 44 и даже 55."},{"id":"MP_40_fish","pos":"MP","st":40,"chip":"40 ББ · Мягкое поле","setup":"Спокойные игроки и 2+ любителя за спиной (ChipEV)","pko":false,"r":"33+,A2s+,K7s+,Q8s+,J8s+,T9s,98s,87s,76s,65s,ATo+,KTo+,QJo","a":"22,QTo,JTo,T8s,T7s,86s,75s,54s","note":"Расширяемся (~25,5%), только если за спиной в целом мягкий стол (пара спокойных регов + любители). Под одного любителя среди сильных регов остаёмся в дефолте."},{"id":"MP_40_reg","pos":"MP","st":40,"chip":"40 ББ · Агро-реги","setup":"Сильные и агрессивные реги за спиной (ChipEV)","pko":false,"r":"55+,A8s+,A5s-A2s,K9s+,Q9s+,J9s+,T9s,98s,87s,76s,ATo+,KJo+","note":"Сжимаемся до ~17%, выкидывая низ диапазона (44, 33, K8s–K7s, Q8s, J8s, 65s, KTo, QJo), который зарабатывал в основном на фолд-эквити."},{"id":"MP_20_def","pos":"MP","st":20,"chip":"20 ББ · Дефолт","setup":"Обычный стол, стек 20 ББ (ChipEV)","pko":false,"r":"55+,A2s+,K9s+,Q9s+,J9s+,T9s,ATo+,KQo","note":"Дефолт MP на 20 ББ (~16%): приоритет блокерам на рестил (A, K). 44–22 и 98s/87s уходят: в 20 ББ не хватит глубины окупить мелкие коннекторы."},{"id":"MP_20_fish","pos":"MP","st":20,"chip":"20 ББ · Мягкий стол","setup":"2–3 любителя и спокойные игроки за спиной, 20 ББ","pko":false,"r":"55+,A2s+,K9s+,Q9s+,J9s+,T9s,ATo+,KQo","a":"K8s,Q8s,J8s,T8s,98s,KJo,QJo,KTo","note":"Добавляем оранжевые руки (~20%), если за спиной несколько любителей. Если любитель всего один — играй дефолт, максимум добавляя KJo."},{"id":"MP_20_reg","pos":"MP","st":20,"chip":"20 ББ · Агро-реги","setup":"Агрессивные рестилящие реги за спиной, 20 ББ","pko":false,"r":"66+,A8s+,A5s,A4s,KTs+,QTs+,JTs,ATo+,KQo","note":"Сжимаемся до ~13–14%: в 20 ББ агрессивные реги часто пушат в ответ и не дают увидеть флоп."},{"id":"MP_14_def","pos":"MP","st":14,"chip":"14 ББ · Дефолт","setup":"Обычный турнир (НЕ нокаут), 14 ББ (ChipEV)","pko":false,"r":"AA-TT,AKs-ATs,A4s,KQs,K9s,Q9s,AKo,KQo,ATo","p":"99-66,A9s-A5s,KJs,KTs,QJs,QTs,JTs,AQo,AJo","note":"Тройная стратегия 14 ББ (~14%): фиолетовые руки — прямой Open Push, зелёные — Open Raise (рейз-колл / рейз-фолд). В PKO с большим баунти в пуш добираем ATo, AKo, AJs–A9s."},{"id":"MP_14_fish","pos":"MP","st":14,"chip":"14 ББ · Любители","setup":"1–2+ любителя за спиной, 14 ББ","pko":false,"r":"AA-TT,AKs,AQs,KQs,A8s,A5s,A4s,KJs,KTs,K9s,QJs,QTs,Q9s,JTs,J9s,T9s,KQo","p":"99-66,AJs-A9s,AKo-ATo","note":"Фолд-эквити против любителей падает, поэтому переносим в Open Push сильное вэлью (99–66, AJs–A9s, AKo–ATo), а средние руки вроде KJs/QJs/KQo переводим в рейз-фолд."},{"id":"MP_14_reg","pos":"MP","st":14,"chip":"14 ББ · Агро-реги","setup":"Душные агрессивные реги за спиной, 14 ББ","pko":false,"r":"AA-99,AKs,AQs,KQs,AKo,AQo,KQo,KTs,A8s","p":"88-66,AJs-A9s,KJs,QJs,AJo","note":"Почти вырезаем рейз-фолды (остаются только KQo, KTs, A8s): сильные руки играем рейз-коллом, а неудобные для рейз-колла — прямым пушем (~11%)."},{"id":"MP_10_pko","pos":"MP","st":10,"chip":"10 ББ · PKO Пуш","setup":"Нокаут-турнир (PKO), большой нокаут за нашу голову, 10 ББ","pko":true,"p":"66+,A8s+,KTs+,QTs+,JTs,ATo+,KQo","note":"Чистый Open Push (~12,2%) без ветки рейза, пока за нас дают большой нокаут в ранней/средней стадии."},{"id":"HJ_40_def","pos":"HJ","st":40,"chip":"40 ББ · Дефолт","setup":"Обычный стол, 40 ББ (ChipEV, ранняя/средняя стадия)","pko":false,"r":"22+,A2s+,K5s+,Q8s+,J8s+,T8s+,98s,87s,76s,65s,54s,ATo+,KTo+,QTo+,JTo","note":"Базовое открытие HJ на 40 ББ (~25–27%). ЧипEV формат — на финалке под ICM диапазон будет сужаться."},{"id":"HJ_40_fish","pos":"HJ","st":40,"chip":"40 ББ · Любитель ББ","setup":"Любитель на ББ (или два любителя за спиной), 40 ББ","pko":false,"r":"22+,A2s+,K5s+,Q8s+,J8s+,T8s+,98s,87s,76s,65s,54s,ATo+,KTo+,QTo+,JTo","a":"J7s,T7s,85s,75s,74s,64s,A5o,A4o","note":"Оранжевым отмечены добавки под любителя (~29–32%): руки со стрит- и флеш-потенциалом (A5o лучше A7o из-за нижнего стрита). Против совсем лузового можно до A2o."},{"id":"HJ_40_reg","pos":"HJ","st":40,"chip":"40 ББ · Агро-реги","setup":"Агрессивные реги на BTN и BB без любителей, 40 ББ","pko":false,"r":"22+,A2s+,K9s+,Q9s+,J9s+,T9s,98s,87s,76s,65s,ATo+,KJo+","note":"Отказываемся от низа (K8s–K5s, Q8s, J8s, T8s, 54s, KTo, QJo–JTo): их винрейт ~2–3 ББ/100 держится на краже блайндов и в турнирах не стоит риска."},{"id":"HJ_20_def","pos":"HJ","st":20,"chip":"20 ББ · Дефолт","setup":"Обычный стол, стек 20 ББ (ChipEV)","pko":false,"r":"44+,A2s+,K8s+,Q9s+,J9s+,T9s,98s,87s,A8o+,KTo+,QJo,QTo","note":"На 20 ББ (~22,5%) убираем руки без блокера на рестил (33, 22, 76s–54s, JTo), добавляем A9o–A8o (блокер на AK), но оставляем T9s–87s для постфлопа против колла ББ."},{"id":"HJ_20_fish","pos":"HJ","st":20,"chip":"20 ББ · Любитель ББ","setup":"Любитель на ББ (или за спиной), стек 20 ББ","pko":false,"r":"44+,A2s+,K8s+,Q9s+,J9s+,T9s,98s,87s,A8o+,KTo+,QJo,QTo","a":"K7s-K4s,Q8s,J8s,T8s,97s,76s,65s,JTo,A5o,A4o","note":"Под любителя на HJ в 20 ББ расширяемся почти до уровня 40 ББ (~28%): полустилящая позиция отлично реализуется против слабого игрока."},{"id":"HJ_20_reg","pos":"HJ","st":20,"chip":"20 ББ · Агро-реги","setup":"Очень агрессивные рестилящие реги за спиной, 20 ББ","pko":false,"r":"66+,A2s+,K9s+,QTs+,JTs,T9s,ATo+,KJo+,QJo","note":"Сильно режем низ (~16–18%), чтобы не дарить фишки рестил-пушам. Но не переоценивай агрессию по 2 раздачам — сопернику могло просто дважды зайти AK."},{"id":"HJ_14_def","pos":"HJ","st":14,"chip":"14 ББ · Дефолт","setup":"Обычный турнир (НЕ нокаут), 14 ББ (ChipEV)","pko":false,"r":"AA-88,AKs-ATs,A3s-A2s,KQs,K9s,Q9s,J9s,T9s,AKo,ATo,A8o,KJo,KTo,QJo","p":"77-44,A9s-A4s,KJs-KTs,QJs-QTs,JTs,AQo,AJo,KQo,A9o","note":"Появляется Open Push (фиолетовый): руки вроде QTs выбивают руки лучше (QJo/KQo на BTN) и имеют хорошее эквити при колле. Остальное — Open Raise."},{"id":"HJ_14_fish","pos":"HJ","st":14,"chip":"14 ББ · Любитель ББ","setup":"Любитель на ББ, стек 14 ББ","pko":false,"r":"AA-QQ,55-44,AKs,A7s-A2s,KTs,K9s,QJs-Q9s,JTs,J9s,T9s,98s,87s,AKo,A9o,A8o,KQo-KTo,QJo,QTo","p":"JJ-66,AQs-A8s,KQs,KJs,AQo-ATo","note":"Наполнение пуша переворачивается: пушим сильное вэлью (JJ–66, AQs–A8s, KQs, KJs, AQo–ATo), т.к. любитель перекалывает пуши (условно с A5). На его рестил-пуш смело фолдим даже QJs/KTs/KQo."},{"id":"HJ_14_reg","pos":"HJ","st":14,"chip":"14 ББ · Агро-реги","setup":"Мега-агрессивные рестилящие реги без любителей (крайний случай), 14 ББ","pko":false,"r":"AA-88,AKs-AJs,KQs,AKo,AQo,KJo","p":"77-44,ATs-A4s,KJs-KTs,QJs-QTs,JTs,AJo,ATo,KQo","note":"Крайний случай (~15%): почти убираем рейз-фолды (открываем рейз на колл + немного блефа вроде KJo), всё плюсовое для олл-ина сразу пушим."},{"id":"HJ_10_pko","pos":"HJ","st":10,"chip":"10 ББ · PKO Пуш","setup":"Нокаут-турнир (PKO), солидный нокаут за нашу голову, 10 ББ","pko":true,"p":"55+,A2s+,K9s+,Q9s+,J9s+,T9s,A9o+,KTo+,QJo","note":"Чистый Open Push (~19,3%) при солидном нокауте за голову. Если нокаут несолидный — возвращаем ветки рейз-колл / рейз-фолд."},{"id":"CO_40_def","pos":"CO","st":40,"chip":"40 ББ · Дефолт","setup":"Обычный стол, стек 40 ББ (ChipEV)","pko":false,"r":"22+,A2s+,K4s+,Q6s+,J7s+,T7s+,96s+,86s+,75s+,64s+,54s,43s,A7o+,A5o,A4o,A2o,K9o+,Q9o+,JTo","note":"Базовое открытие с Катоффа на 40 ББ (~36%): стилинговая позиция с широким одномастным низом и колёсными тузами."},{"id":"CO_40_fish","pos":"CO","st":40,"chip":"40 ББ · Любитель ББ","setup":"Любитель на ББ, стек 40 ББ","pko":false,"r":"22+,A2s+,K4s+,Q6s+,J7s+,T7s+,96s+,86s+,75s+,64s+,54s,43s,A7o+,A5o,A4o,A2o,K9o+,Q9o+,JTo","a":"K3s,K2s,Q5s-Q3s,J6s,85s,74s,53s,J9o,T9o,T8o,98o","note":"Оранжевые добавки поднимают открытие до ~42%: добираем всех одномастных королей, Q5s–Q3s, J6s и связные разномастные руки."},{"id":"CO_40_reg","pos":"CO","st":40,"chip":"40 ББ · Агро-реги","setup":"Агрессивные сильные реги на BTN, SB и BB, 40 ББ","pko":false,"r":"22+,A2s+,K9s+,Q8s+,J8s+,T8s+,97s+,87s,76s,65s,54s,A9o+,KTo+,QTo+,JTo","note":"Сжимаемся до ~25–27% (по одномастным королям можно чуть шире K9s+), убирая самый слабый низ открытия."},{"id":"CO_20_def","pos":"CO","st":20,"chip":"20 ББ · Дефолт","setup":"Обычный стол, стек 20 ББ (ChipEV)","pko":false,"r":"33+,A2s+,K6s+,Q7s+,J8s+,T8s+,98s,A8o+,A5o,A4o,K9o+,Q9o+,JTo","note":"На 20 ББ (~29–30%) урезаем мелкие коннекторы и 22: при рестил-пуше с блайндов мы фолдим и получаем 0% реализации эквити."},{"id":"CO_20_fish","pos":"CO","st":20,"chip":"20 ББ · Любитель ББ","setup":"Любитель на ББ, стек 20 ББ","pko":false,"r":"33+,A2s+,K6s+,Q7s+,J8s+,T8s+,98s,A8o+,A5o,A4o,K9o+,Q9o+,JTo","a":"22,K5s-K3s,Q6s,J7s,T7s,97s,87s,76s,65s,54s,A3o,A2o","note":"Под любителя на ББ в 20 ББ смело добираем оранжевые руки (~35–36%) — любитель редко пушит в ответ и отдаёт постфлоп."},{"id":"CO_20_reg","pos":"CO","st":20,"chip":"20 ББ · Супер-агро","setup":"Супер-агрессивные рестилящие реги (пушат до K6s с ББ), 20 ББ","pko":false,"r":"55+,A2s+,K9s+,Q9s+,J9s+,T9s,A9o+,KTo+,QJo","note":"Сжимаемся до ~19–20%, но только если реги действительно широко рестилят олл-ином (не каждый агрессивный рег широко пушит)."},{"id":"CO_14_def","pos":"CO","st":14,"chip":"14 ББ · Дефолт","setup":"Обычный турнир (НЕ нокаут), 14 ББ (тройная стратегия)","pko":false,"r":"AA-77,AKs-A8s,KQs,KJs,K8s-K6s,Q8s,Q7s,J8s,T8s,98s,AKo,A4o,KTo,K9o,QTo,Q9o,JTo","p":"66-22,A7s-A2s,KTs,K9s,QJs-Q9s,JTs,J9s,T9s,AQo-A7o,A5o,KQo,KJo,QJo","note":"Тройная стратегия 14 ББ (~30%): ~15,5% прямой Open Push (фиолетовый) и ~14,8% Open Raise (рейз-колл / рейз-фолд). Если не уверен на постфлопе, можно перенести в пуш ещё 88, 77, ATs–A8s, KQs, KJs."},{"id":"CO_14_fish","pos":"CO","st":14,"chip":"14 ББ · Любитель ББ","setup":"Любитель на ББ, стек 14 ББ (в PKO пуш ещё шире)","pko":false,"r":"AA-77,AKs-AJs,A7s-A2s,KQs-K3s,QJs-Q6s,JTs-J7s,T9s-T7s,98s,97s,87s,76s,65s,54s,AKo,A8o,A5o-A2o,KQo-K9o,QJo-Q9o,JTo","p":"66-22,ATs-A8s,AQo-A9o","note":"Отменяем пуши с красивыми одномастными (QJs–T9s, KTs, A7s–A2s) и переводим их в рейз-фолд: любитель редко рестилит. В пуш оставляем чистое вэлью (добираем с его A4o). В PKO добавляем в пуш ещё 88, 77, AKs–AJs, A8o."},{"id":"CO_10_pko","pos":"CO","st":10,"chip":"10 ББ · PKO Пуш","setup":"Нокаут-турнир (PKO), ранняя/средняя стадия, большой нокаут за нас, 10 ББ","pko":true,"p":"22+,A2s+,K6s+,Q8s+,J8s+,T9s,A2o+,KTo+,QTo+,JTo","note":"Чистый Open Push (~30,3%) без ветки рейза — на 10 ББ в PKO пуш KTo примут даже на K4. На поздних стадиях под ICM чистый пуш уже неоптимален."},{"id":"BTN_40_gto","pos":"BTN","st":40,"chip":"40 ББ · GTO (52%)","setup":"40 ББ, базовый GTO расчёт (опен-рейз 2 ББ)","pko":false,"r":"22+,A2s+,K2s+,Q2s+,J3s+,T5s+,95s+,84s+,74s+,63s+,53s+,43s,A2o+,K7o+,Q8o+,J8o+,T8o+,98o","rf":"J2s,K6o,Q7o,87o","note":"Базовый GTO на 40 ББ (~52%): даже против идеальных блайндов (SB 3-бет 16%, BB фолд 11% и 3-бет 17%) Баттон плюсово открывает половину колоды. Сужать ниже 50% стоит только против реального маньяка."},{"id":"BTN_40_exp","pos":"BTN","st":40,"chip":"40 ББ · Поле (66–68%)","setup":"40 ББ против реального поля (SB/BB недо-3бетят или любитель на BB)","pko":false,"r":"22+,A2s+,K2s+,Q2s+,J3s+,T5s+,95s+,84s+,74s+,63s+,53s+,43s,A2o+,K7o+,Q8o+,J8o+,T8o+,98o","a":"J2s,T4s-T2s,94s,83s-82s,73s-72s,62s,52s,42s,32s,K6o-K3o,Q7o-Q5o,J7o-J6o,T7o,97o,87o,76o","note":"Эксплойт поля (~66–68%): если SB/BB фолдят чаще и 3-бетят реже GTO — или на ББ любитель без 3-бета (~5%) — мы НЕ боимся колла и открываем почти все одномастные и широкий разномастный бродвей/коннекторы."},{"id":"BTN_25_gto","pos":"BTN","st":25,"chip":"25 ББ · GTO (45%)","setup":"25–30 ББ, появляются рестил-пуши блайндов (SB ~11%, BB ~11%)","pko":false,"r":"22+,A2s+,K2s+,Q2s+,J5s+,T6s+,96s+,86s+,75s+,64s+,53s+,A2o+,K8o+,Q9o+,J9o+,T9o","rf":"K7o,Q8o,J8o,T8o,98o","note":"В стеках 25–30 ББ открытие сужается до ~45%: против рестил-пуша мы не можем заколлировать с рукой вроде QTs и получаем 0% реализации эквити."}];
+var RFI_CHARTS = {};
+var RFI_BY_POS = {UTG: [], MP: [], HJ: [], CO: [], BTN: []};
+var RFI_POS_ORDER = ['UTG', 'MP', 'HJ', 'CO', 'BTN'];
+var RFI_ACT_NAME = {p: 'Open Push', r: 'Опен-рейз', a: 'Опен-рейз (под любителя)', f: 'Фолд'};
+
+(function(){
+  RFI_SPECS.forEach(function(sp){
+    var cells = {};
+    if (sp.r) rng(sp.r).forEach(function(cd){ cells[cd] = {r: 100}; });
+    if (sp.a) rng(sp.a).forEach(function(cd){ cells[cd] = {a: 100}; });
+    if (sp.p) rng(sp.p).forEach(function(cd){ cells[cd] = {p: 100}; });
+    if (sp.pr) rng(sp.pr).forEach(function(cd){ cells[cd] = {p: 50, r: 50}; });
+    if (sp.rf) rng(sp.rf).forEach(function(cd){ cells[cd] = {r: 50, f: 50}; });
+    var wp = 0, wr = 0, wa = 0, hasPush = false, hasRaise = false, hasAdd = false;
+    Object.keys(cells).forEach(function(cd){
+      var f = cells[cd], cm = C.combos(cd);
+      if (f.p) { hasPush = true; wp += cm * f.p / 100; }
+      if (f.r) { hasRaise = true; wr += cm * f.r / 100; }
+      if (f.a) { hasRaise = true; hasAdd = true; wa += cm * f.a / 100; }
+    });
+    var obj = {
+      id: sp.id, pos: sp.pos, st: sp.st, chip: sp.chip,
+      title: sp.pos + ' · ' + sp.chip,
+      setup: sp.setup, pko: !!sp.pko, note: sp.note,
+      hasPush: hasPush, hasRaise: hasRaise, hasAdd: hasAdd,
+      pct: {
+        p: Math.round(wp / 13.26 * 10) / 10,
+        r: Math.round(wr / 13.26 * 10) / 10,
+        a: Math.round(wa / 13.26 * 10) / 10,
+        tot: Math.round((wp + wr + wa) / 13.26 * 10) / 10
+      },
+      cells: cells
+    };
+    RFI_CHARTS[sp.id] = obj;
+    RFI_BY_POS[sp.pos].push(sp.id);
+  });
+})();
+
+function rfiCell(chartId, code){
+  var ch = RFI_CHARTS[chartId];
+  if (!ch) return {f: 100};
+  return ch.cells[code] || {f: 100};
+}
+function rfiSummary(freqs){
+  var order = ['p', 'r', 'a', 'f'], parts = [];
+  order.forEach(function(k){ if (freqs[k]) parts.push(RFI_ACT_NAME[k] + (freqs[k] < 100 ? ' ' + freqs[k] + '%' : '')); });
+  return parts.join(' / ');
+}
+function rfiExplain(chartId, code){
+  var ch = RFI_CHARTS[chartId];
+  if (!ch) return '';
+  var freqs = rfiCell(chartId, code);
+  var keys = Object.keys(freqs).sort(function(a, b){ return freqs[b] - freqs[a]; });
+  var topK = keys[0] || 'f';
+  var eq = EQR[code] ? Math.round(EQR[code] * 100) + '%' : '';
+  var roleMap = {p: 'jam', r: 'val', a: 'val', f: 'fold'};
+  var head = code + ' (' + ch.title + '): ' + rfiSummary(freqs) + (eq ? ' · эквити vs случ. ' + eq : '') + '. ';
+  if (topK === 'a') {
+    return head + 'Эксплойт-добавка под мягкий стол / любителя (в дефолте эту руку не открываем). Цель — чаще заходить в раздачу против слабого соперника и забирать его стек на постфлопе.';
+  }
+  if (topK === 'p' && freqs.r) {
+    return head + 'Микс Open Push / Минрейз: чем крупнее нокаут за нашу голову (например 2–2,5 стартовых баунти), тем чаще пушим сразу; при стартовом баунти играем минрейз.';
+  }
+  if (topK === 'r' && freqs.f) {
+    return head + 'Граница диапазона открытия (микс 50/50 Опен-рейз / Фолд): против тайтовых блайндов открываем всегда, против агрессивных рестилящих — чаще фолдим.';
+  }
+  if (topK === 'p') {
+    return head + (ch.pko
+      ? 'В PKO за нашу голову коллируют заметно шире, поэтому эта рука плюсово идёт сразу в Open Push на вэлью без сложного постфлопа.'
+      : 'На 14 ББ эта рука лучше всего играет через прямой Open Push: выбивает руки сильнее/доминирующие и хорошо стоит в олл-ине при колле.');
+  }
+  var base = handRole(code, {role: roleMap[topK] || 'fold'});
+  var dot = base.indexOf('. ');
+  return head + (dot >= 0 ? base.slice(dot + 2) : base);
+}
+
+PT.rfiCharts = RFI_CHARTS;
+PT.rfiByPos = RFI_BY_POS;
+PT.rfiPosOrder = RFI_POS_ORDER;
+PT.rfiCell = rfiCell;
+PT.rfiSummary = rfiSummary;
+PT.rfiExplain = rfiExplain;
 
 PT.ranges = {
   expand: expand, rng: rng, setOf: setOf, comboList: comboList, pct: pct,
@@ -5260,7 +5350,7 @@ var RESERVED = {'__proto__': 1, 'constructor': 1, 'prototype': 1};
 var SETTINGS = {sound: true, haptic: true, speed: 'normal', deck4: false, coachMode: 'instant', hideTypes: false,
   level: '', payoutMode: 'prize', unlocked: []};   /* level: '' значит не выбран (первый запуск) */
 var PLAYER_LEVELS = ['new', 'mid', 'pro'];
-var PATH = {new: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'], mid: ['B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ'], pro: ['R', 'D', 'F', 'EV', 'C', 'B', 'O', 'T', 'L', 'X', 'U']};   /* 3 блока MTT: Теория -> Префлоп (BTN/CO) -> Постфлоп */
+var PATH = {new: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'], mid: ['R_UTG', 'R_MP', 'R_HJ', 'R_CO', 'R_BTN', 'B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ'], pro: ['R', 'D', 'F', 'EV', 'C', 'B', 'O', 'T', 'L', 'X', 'U']};   /* 3 блока MTT: Теория -> Префлоп (RFI + 30bb) -> Постфлоп */
 var UNLOCK_KEEP = 40;
 /* настраиваемые числа: интервалы повторов (оценка, SPEC п. 8.3), предел очереди, окно заморозки серии дней */
 var CFG = {reviewIntervals: [1, 2, 4, 8, 16], reviewMax: 60, freezeDays: 7};
@@ -7185,6 +7275,44 @@ ui.sprGrid = function(chartId, o){
   return s + '</div>';
 };
 
+
+/* ui.rfiGrid(chartId, {me, pick, title, note}) -> HTML: матрица 13x13 для чартов открытия (RFI) из видео */
+ui.rfiGrid = function(chartId, o){
+  o = o || {};
+  const ch = PT.rfiCharts && PT.rfiCharts[chartId];
+  if (!ch) return '';
+  const COL = {p: '#7B35B5', r: '#2D9A62', a: '#D9822B', f: '#232C29'};
+  const ORD = ['p', 'r', 'a', 'f'];
+  let s = '<div class="rg-w">' + (o.title !== false ? '<div class="rg-t">' + esc(o.title || ch.title) + '</div>' : '') + '<div class="rg" role="grid">';
+  for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) {
+    const code = gridCode(i, j);
+    const freqs = PT.rfiCell(chartId, code);
+    const isFoldOnly = freqs.f === 100 && Object.keys(freqs).length === 1;
+    let bg = COL.f;
+    if (!isFoldOnly) {
+      let stops = [], acc = 0;
+      ORD.forEach(function(k){
+        const v = freqs[k] || 0;
+        if (v > 0) {
+          stops.push(COL[k] + ' ' + acc + '% ' + (acc + v) + '%');
+          acc += v;
+        }
+      });
+      bg = stops.length === 1 ? stops[0].split(' ')[0] : 'linear-gradient(to bottom,' + stops.join(',') + ')';
+    }
+    s += '<div class="rc spr' + (isFoldOnly ? ' sp-fold' : '') + (code === o.me ? ' me' : '') + (o.pick ? ' pick' : '') + '" style="background:' + bg + '" data-code="' + code + '">' + gridLabel(i, j) + '</div>';
+  }
+  s += '</div><div class="rg-leg">';
+  if (ch.hasPush) s += '<span><i class="rf-p"></i>Open Push (' + PT.fmt.n(ch.pct.p) + '%)</span>';
+  if (ch.hasRaise) s += '<span><i class="rf-r"></i>Опен-рейз (' + PT.fmt.n(ch.pct.r) + '%)</span>';
+  if (ch.hasAdd) s += '<span><i class="rf-a"></i>+Под любителя (' + PT.fmt.n(ch.pct.a) + '%)</span>';
+  s += '<span><i class="rf-f"></i>Фолд</span>';
+  if (o.me) s += '<span><i class="me"></i>твоя рука</span>';
+  s += '</div>';
+  if (o.note !== false) s += '<div class="rg-note">' + esc(typeof o.note === 'string' ? o.note : ch.note) + '</div>';
+  return s + '</div>';
+};
+
 /* ---------- выбор карт ---------- */
 /* cardPicker({title, count, min, taken: [Card], preset: [Card]}) -> Promise<[Card] | null> */
 ui.cardPicker = function(o){
@@ -7408,7 +7536,7 @@ ui.playLayout = function(o){
 /* ---------- публичная версия: три уровня игрока ---------- */
 ui.LEVELS = [
   {id: 'novice', title: 'Блок 1 · Теория MTT', sub: 'Терминология, блайнды, улицы, математика и ставки', icon: 'book', tone: 'green', unlock: ''},
-  {id: 'amateur', title: 'Блок 2 · Префлоп MTT', sub: 'Чарты 30 ББ (MTICM): Баттон (4 спота) и Катофф (4 спота)', icon: 'target', tone: 'blue', unlock: 'Откроется в Блоке 2 (Префлоп)'},
+  {id: 'amateur', title: 'Блок 2 · Префлоп MTT', sub: 'Открытие RFI (UTG→BTN · 40 чартов) + Защита 30 ББ (BTN, CO)', icon: 'target', tone: 'blue', unlock: 'Откроется в Блоке 2 (Префлоп)'},
   {id: 'strong', title: 'Блок 3 · Постфлоп MTT', sub: 'Доски, дро, контбеты, +EV, баббл ICM и соперники', icon: 'trophy', tone: 'gold', unlock: 'Откроется в Блоке 3 (Постфлоп)'}
 ];
 ui.levelById = function(id){ return ui.LEVELS.filter(function(l){ return l.id === id; })[0] || null; };
@@ -8051,6 +8179,11 @@ home.TOPICS = [
   {id: 'T5', name: 'Математика MTT и VPIP', lv: 'new', why: 'Эквити, шансы банка, EV и расчёт VPIP в HUD'},
   {id: 'T6', name: 'Донкбет и Пробет', lv: 'new', why: 'Отличие контбета, донкбета и пробета на реальных раздачах'},
   {id: 'K', name: 'Комбинации', lv: 'new', why: 'Какая комбинация из 5 карт сильнее и кто забирает банк'},
+  {id: 'R_UTG', name: 'Открытие с UTG (RFI)', lv: 'mid', why: 'Ранняя позиция: 40/20/14/10 ББ PKO, 8 чартов'},
+  {id: 'R_MP', name: 'Открытие с MP (RFI)', lv: 'mid', why: 'Средняя позиция: 40/20/14/10 ББ PKO, 10 чартов'},
+  {id: 'R_HJ', name: 'Открытие с HJ (RFI)', lv: 'mid', why: 'Хайджек: 40/20/14/10 ББ PKO и подстройки, 10 чартов'},
+  {id: 'R_CO', name: 'Открытие с CO (RFI)', lv: 'mid', why: 'Катофф: 40/20/14/10 ББ PKO и тройная стратегия, 9 чартов'},
+  {id: 'R_BTN', name: 'Открытие с BTN (RFI)', lv: 'mid', why: 'Баттон: GTO 52%, эксплойт поля 66%, 25 ББ (45%) и 4 мифа'},
   {id: 'B_EP', name: 'BTN vs EP (30 ББ)', lv: 'mid', why: 'Баттон против ранней позиции: 3-бет 7,6%, колл 8,8%'},
   {id: 'B_LJ', name: 'BTN vs LJ (30 ББ)', lv: 'mid', why: 'Баттон против лоуджека: расширяем колл до 22 и 87s'},
   {id: 'B_HJ', name: 'BTN vs HJ (30 ББ)', lv: 'mid', why: 'Баттон против хайджека: появляется Пуш 30 ББ (KJs, QJs)'},
@@ -9487,7 +9620,12 @@ const TOPICS = [
   {id: 'T5', name: 'Математика MTT и VPIP', desc: 'Эквити, шансы банка, EV и расчёт VPIP в HUD', icon: 'brain', tone: 'green', lv: 'new', block: 'Блок 1 · Теория MTT'},
   {id: 'T6', name: 'Донкбет и Пробет', desc: 'Отличие контбета, донкбета и пробета на примерах', icon: 'bolt', tone: 'red', lv: 'new', block: 'Блок 1 · Теория MTT'},
   {id: 'K', name: 'Комбинации', desc: 'Какая рука сильнее и кто выиграл банк', icon: 'cards', tone: 'blue', lv: 'new', block: 'База'},
-  {id: 'B_EP', name: 'BTN vs EP (30 ББ)', desc: 'Баттон против ранней позиции (MTICM): 3-бет, колл или фолд', icon: 'target', tone: 'blue', lv: 'mid', block: 'Блок 2 · Префлоп (Баттон)'},
+  {id: 'R_UTG', name: 'Открытие с UTG (RFI)', desc: 'Ранняя позиция (EP): 40 / 20 / 14 / 10 ББ PKO (8 чартов)', icon: 'shield', tone: 'green', lv: 'mid', block: 'Блок 2 · Открытие (RFI)'},
+  {id: 'R_MP', name: 'Открытие с MP (RFI)', desc: 'Средняя позиция: 40 / 20 / 14 / 10 ББ PKO и подстройки (10 чартов)', icon: 'shield', tone: 'green', lv: 'mid', block: 'Блок 2 · Открытие (RFI)'},
+  {id: 'R_HJ', name: 'Открытие с HJ (RFI)', desc: 'Хайджек: 40 / 20 / 14 / 10 ББ PKO, любители и реги (10 чартов)', icon: 'target', tone: 'gold', lv: 'mid', block: 'Блок 2 · Открытие (RFI)'},
+  {id: 'R_CO', name: 'Открытие с CO (RFI)', desc: 'Катофф: 40 / 20 / 14 / 10 ББ PKO, тройная стратегия (9 чартов)', icon: 'target', tone: 'gold', lv: 'mid', block: 'Блок 2 · Открытие (RFI)'},
+  {id: 'R_BTN', name: 'Открытие с BTN (RFI)', desc: 'Баттон: GTO 52%, эксплойт поля 66%, 25 ББ 45% (3 чарта)', icon: 'bolt', tone: 'violet', lv: 'mid', block: 'Блок 2 · Открытие (RFI)'},
+  {id: 'B_EP', name: 'BTN vs EP (30 ББ)', desc: 'Баттон против ранней позиции (MTICM): 3-бет, колл или фолд', icon: 'target', tone: 'blue', lv: 'mid', block: 'Блок 2 · Защита 30 ББ (Баттон)'},
   {id: 'B_LJ', name: 'BTN vs LJ (30 ББ)', desc: 'Баттон против лоуджека (MTICM): защита 19,1% рук', icon: 'target', tone: 'blue', lv: 'mid', block: 'Блок 2 · Префлоп (Баттон)'},
   {id: 'B_HJ', name: 'BTN vs HJ (30 ББ)', desc: 'Баттон против хайджека (MTICM): 3-бет, Пуш 30 ББ, колл', icon: 'bolt', tone: 'violet', lv: 'mid', block: 'Блок 2 · Префлоп (Баттон)'},
   {id: 'B_CO', name: 'BTN vs CO (30 ББ)', desc: 'Баттон против катоффа (MTICM): широкий 3-бет и пуши 30 ББ', icon: 'bolt', tone: 'red', lv: 'mid', block: 'Блок 2 · Префлоп (Баттон)'},
@@ -9514,7 +9652,7 @@ const TOPICS = [
 const TOPIC = {};
 TOPICS.forEach(function(t){ TOPIC[t.id] = t; });
 /* путь MTT: Блок 1 (T1..T6) -> Блок 2 (Префлоп) -> Блок 3 (Постфлоп) */
-const PATH = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ', 'R', 'D', 'F', 'EV', 'C', 'B', 'O', 'T', 'L', 'X', 'U'];
+const PATH = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'R_UTG', 'R_MP', 'R_HJ', 'R_CO', 'R_BTN', 'B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ', 'R', 'D', 'F', 'EV', 'C', 'B', 'O', 'T', 'L', 'X', 'U'];
 const EXAM = {total: 30, need: 24, pool: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'K', 'P', 'S', 'M', '3B', 'R', 'D', 'F', 'EV', 'B', 'O']};
 const CFG = D.cfg = {lesson: 10, passPct: 0.8, stars: [5, 7, 9], dailyN: 10, dailyXp: 50, maxRetry: 2};
 D.TOPICS = TOPICS; D.TOPIC = TOPIC; D.PATH = PATH; D.EXAM = EXAM;
@@ -11373,7 +11511,93 @@ function genC_MP(rnd, seed){ return makeSprDrill('C_MP', rnd, seed); }
 function genC_LJ(rnd, seed){ return makeSprDrill('C_LJ', rnd, seed); }
 function genC_HJ(rnd, seed){ return makeSprDrill('C_HJ', rnd, seed); }
 
-const GEN = {T1: genT1, T2: genT2, T3: genT3, T4: genT4, T5: genT5, T6: genT6, B_EP: genB_EP, B_LJ: genB_LJ, B_HJ: genB_HJ, B_CO: genB_CO, C_EP: genC_EP, C_MP: genC_MP, C_LJ: genC_LJ, C_HJ: genC_HJ, P: genP, M: genM, S: genS, F: genF, D: genD, R: genR, B: genB, T: genT, U: genU, O: genO, C: genC, L: genL, X: genX, K: genK, '3B': gen3B, EV: genEV};
+
+/* ------------------------------------------------------------------ Блок 2: Открытие первым (RFI: UTG, MP, HJ, CO, BTN — 40 чартов) ------------------------------------------------------------------ */
+const RFI_POS_RU = {UTG: 'ранней позиции (UTG / EP)', MP: 'средней позиции (MP)', HJ: 'хайджека (HJ)', CO: 'катоффа (CO)', BTN: 'баттона (BTN)'};
+const RFI_BORDER_POOL = [
+  '66', '55', '44', '33', '22',
+  'A9o', 'A8o', 'A7o', 'A6o', 'A5o', 'A4o', 'A3o', 'A2o',
+  'KJo', 'KTo', 'K9o', 'K8o', 'K7o', 'K6o', 'K5o', 'K4o', 'K3o', 'K2o',
+  'QJo', 'QTo', 'Q9o', 'Q8o', 'Q7o', 'Q6o', 'Q5o', 'Q4o',
+  'JTo', 'J9o', 'J8o', 'J7o', 'J6o', 'J5o', 'T9o', 'T8o', 'T7o', 'T6o', '98o', '97o', '87o', '76o',
+  'A7s', 'A6s', 'A4s', 'A3s', 'A2s',
+  'K9s', 'K8s', 'K7s', 'K6s', 'K5s', 'K4s', 'K3s', 'K2s',
+  'Q9s', 'Q8s', 'Q7s', 'Q6s', 'Q5s', 'Q4s', 'Q3s', 'Q2s',
+  'J9s', 'J8s', 'J7s', 'J6s', 'J5s', 'J4s', 'J3s', 'J2s',
+  'T9s', 'T8s', 'T7s', 'T6s', 'T5s', 'T4s', 'T3s', 'T2s',
+  '98s', '97s', '96s', '95s', '94s', '93s', '87s', '86s', '85s', '84s', '83s', '82s',
+  '76s', '75s', '74s', '73s', '65s', '64s', '63s', '62s', '54s', '53s', '52s', '43s', '42s', '32s'
+];
+
+function makeRfiDrill(pos, rnd, seed){
+  const tid = 'R_' + pos;
+  const ids = PT.rfiByPos[pos];
+  const chartId = PT.pick(ids, rnd);
+  const ch = PT.rfiCharts[chartId];
+  const cells = ch.cells;
+  const purePush = [], pureRaise = [], pureAdd = [], mixed = [];
+  Object.keys(cells).forEach(function(cd){
+    const f = cells[cd];
+    if (Object.keys(f).length > 1) mixed.push(cd);
+    else if (f.p === 100) purePush.push(cd);
+    else if (f.a === 100) pureAdd.push(cd);
+    else if (f.r === 100) pureRaise.push(cd);
+  });
+  let pureFold = RFI_BORDER_POOL.filter(function(cd){ return !cells[cd]; });
+  if (!pureFold.length) pureFold = C.ALL169.filter(function(cd){ return !cells[cd]; });
+
+  const buckets = [];
+  if (purePush.length) buckets.push([purePush, ch.hasRaise ? 2.5 : 3.0]);
+  if (pureRaise.length) buckets.push([pureRaise, 2.5]);
+  if (pureAdd.length) buckets.push([pureAdd, 2.2]);
+  if (mixed.length) buckets.push([mixed, 1.5]);
+  if (pureFold.length) buckets.push([pureFold, 2.8]);
+
+  const pool = pickW(rnd, buckets);
+  const code = PT.pick(pool, rnd);
+  const hero = C.cardsOf(code, rnd);
+  const freqs = PT.rfiCell(chartId, code);
+  const mapAct = {p: 'allin', r: 'raise', a: 'raise', f: 'fold'};
+  const sortedK = Object.keys(freqs).sort(function(a, b){ return freqs[b] - freqs[a]; });
+  const bestK = sortedK[0] || 'f';
+  const best = mapAct[bestK];
+  const ok = [];
+  sortedK.forEach(function(k){
+    if (k === bestK || freqs[k] >= 25) {
+      const m = mapAct[k];
+      if (ok.indexOf(m) < 0) ok.push(m);
+    }
+  });
+
+  const opts = [{id: 'fold', label: 'Фолд', sub: 'Пас', kind: 'fold'}];
+  if (ch.hasRaise) opts.push({id: 'raise', label: 'Опен-рейз', sub: '2–2,2 ББ', kind: 'aggr'});
+  if (ch.hasPush) opts.push({id: 'allin', label: 'Open Push', sub: ch.st + ' ББ олл-ин', kind: 'allin'});
+
+  const fmtTag = ch.pko ? 'PKO (НОКАУТ)' : 'ChipEV · ОТКРЫТИЕ ПЕРВЫМ';
+  const scene = '<div class="dr-pair"><div class="dr-pair-l">' + fmtTag + ' • ' + ch.pos + ' • ' + ch.st + ' ББ</div><div class="dr-pair-two"><div><span class="dr-pair-l">ТВОИ КАРТЫ</span>' + PT.art.cards(hero, {size: 'md'}) + '</div><div style="justify-content:center"><span class="dr-pair-l">УСЛОВИЯ СТОЛА</span><div style="font-size:14.5px;font-weight:800;color:#fff">' + ch.chip + '</div><div style="font-size:12px;color:rgba(255,255,255,.8);margin-top:2px">' + ch.setup + '</div></div></div></div>';
+  const isMix = Object.keys(freqs).length > 1;
+  const why = 'По чарту ' + ch.title + ': ' + PT.rfiSummary(freqs) + '.' + (isMix ? ' Это смешанная клетка — оба варианта допустимы.' : '') + ' ' + ch.note;
+  const more = PT.rfiExplain(chartId, code);
+  return {
+    id: tid, seed: seed, topic: TOPIC[tid], level: currentLevel(),
+    q: 'Все до тебя сбросили. Ты на ' + RFI_POS_RU[pos] + ', стек ' + ch.st + ' ББ (' + ch.setup + '). Твоё действие?',
+    ctx: PT.ui.ctxChips({players: 8, stackBB: ch.st, situation: ch.pos + ' RFI · ' + (ch.pko ? 'PKO' : 'ChipEV')}),
+    scene: scene,
+    opts: opts,
+    ok: ok, best: best,
+    why: why, more: more,
+    title: ch.title, tagLabel: 'Чарт открытия (RFI)', block: 'pre', src: 'rule', cls: null,
+    rfiChartId: chartId,
+    chartOf: function(){ return null; }, hero: hero, board: [], spot: null, extra: {}
+  };
+}
+function genR_UTG(rnd, seed){ return makeRfiDrill('UTG', rnd, seed); }
+function genR_MP(rnd, seed){ return makeRfiDrill('MP', rnd, seed); }
+function genR_HJ(rnd, seed){ return makeRfiDrill('HJ', rnd, seed); }
+function genR_CO(rnd, seed){ return makeRfiDrill('CO', rnd, seed); }
+function genR_BTN(rnd, seed){ return makeRfiDrill('BTN', rnd, seed); }
+
+const GEN = {T1: genT1, T2: genT2, T3: genT3, T4: genT4, T5: genT5, T6: genT6, R_UTG: genR_UTG, R_MP: genR_MP, R_HJ: genR_HJ, R_CO: genR_CO, R_BTN: genR_BTN, B_EP: genB_EP, B_LJ: genB_LJ, B_HJ: genB_HJ, B_CO: genB_CO, C_EP: genC_EP, C_MP: genC_MP, C_LJ: genC_LJ, C_HJ: genC_HJ, P: genP, M: genM, S: genS, F: genF, D: genD, R: genR, B: genB, T: genT, U: genU, O: genO, C: genC, L: genL, X: genX, K: genK, '3B': gen3B, EV: genEV};
 /* вопрос по теме и seed; level необязателен (по умолчанию уровень игрока) */
 D.make = function(id, seed, o){
   const g = GEN[id];
@@ -11562,7 +11786,9 @@ function feedback(Q, grade, guided){
   }
   /* сетка рук с подсвеченной клеткой: показываем и в курсе, чтобы игрок сразу видел границы диапазона */
   try {
-    if (Q.sprChartId && Q.hero && Q.hero.length === 2 && ui.sprGrid) {
+    if (Q.rfiChartId && Q.hero && Q.hero.length === 2 && ui.rfiGrid) {
+      box.appendChild(h('div.dr-chart', {html: ui.rfiGrid(Q.rfiChartId, {me: codeOf(Q.hero)})}));
+    } else if (Q.sprChartId && Q.hero && Q.hero.length === 2 && ui.sprGrid) {
       box.appendChild(h('div.dr-chart', {html: ui.sprGrid(Q.sprChartId, {me: codeOf(Q.hero)})}));
     } else if (Q.spot && Q.hero && Q.hero.length === 2 && (Q.block === 'pre' || Q.block === 'short' || Q.block === 'tour')) {
       const ch = Q.chartOf();
@@ -11860,7 +12086,7 @@ const SV = PT.solve = PT.solve || {};
 /* ====================================================================================================
    уровень игрока и замки
    ==================================================================================================== */
-const MID_TOPICS = ['B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ', 'P', 'S', 'M', '3B'];
+const MID_TOPICS = ['R_UTG', 'R_MP', 'R_HJ', 'R_CO', 'R_BTN', 'B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ', 'P', 'S', 'M', '3B'];
 function lvl(){ try { return (PT.store && PT.store.get('level')) || 'new'; } catch (e) { return 'new'; } }
 function allows(id){ try { return PT.store ? !!PT.store.levelAllows(id) : true; } catch (e) { return true; } }
 function nums(){ return lvl() !== 'new'; }
@@ -12636,13 +12862,14 @@ ui.screen('solve-odds', {title: 'Шансы', tab: 'solve', render: function(roo
 /* ====================================================================================================
    «Таблицы»: семь таблиц; числа берутся из модулей, не вписаны руками
    ==================================================================================================== */
-const TS = {t: 'spr', sprPos: 'BTN', sprId: 'B_EP', depth: '30bb', open: 'BTN', vs: 'LATE', bb: false, d4: '40bb', p4: 'LATE', ante: 1, jStack: 10, jPos: 2, cStack: 10, cPush: 2, cHero: 0, street: 'flop', dStreet: 'flop', type: 'rg', mode: null};
+const TS = {t: 'rfi', rfiPos: 'UTG', rfiId: 'UTG_40_def', sprPos: 'BTN', sprId: 'B_EP', depth: '30bb', open: 'BTN', vs: 'LATE', bb: false, d4: '40bb', p4: 'LATE', ante: 1, jStack: 10, jPos: 2, cStack: 10, cPush: 2, cHero: 0, street: 'flop', dStreet: 'flop', type: 'rg', mode: null};
 const T_OPEN = [{k: 'EP', l: 'UTG'}, {k: 'MP', l: 'UTG+1, MP'}, {k: 'HJ', l: 'HJ'}, {k: 'CO', l: 'CO'}, {k: 'BTN', l: 'BTN'}, {k: 'SB', l: 'SB'}];
 const T_VS = [{k: 'EP', l: 'UTG'}, {k: 'MP', l: 'MP, HJ'}, {k: 'LATE', l: 'CO, BTN, SB'}];
 const T_DEPTH = [{v: '20bb', l: '20 BB'}, {v: '30bb', l: '30 BB'}, {v: '40bb', l: '40+ BB'}];
 const T_ANTE = [{v: 0, l: 'Без анте'}, {v: 0.8, l: 'Анте 10%'}, {v: 1, l: 'BB Ante (1 BB)'}];
 const TABLES = [
-  {id: 'spr', t: 'Чарты курса (30 ББ)', gate: 'B_EP'},
+  {id: 'rfi', t: 'Открытие курса (RFI)', gate: 'R_UTG'},
+  {id: 'spr', t: 'Защита курса (30 ББ)', gate: 'B_EP'},
   {id: 'open', t: 'Первым в банк', gate: 'P'},
   {id: 'vsraise', t: 'Против рейза / 3-бет', gate: '3B'},
   {id: 'vs3bet', t: '4-бет / vs 3-бет', gate: '3B'},
@@ -12929,7 +13156,40 @@ function tSpr(redraw){
     tableNote(ch.sub + '. Две полосы цвета в одной клетке означают смешанную стратегию (например, 50% 3-бет / 50% колл).'));
 }
 
-SV.tableBuilders = {spr: tSpr, open: tOpen, vsraise: tVs, vs3bet: tVs3, jam: tJam, calljam: tCallJam, draw: tDraw, post: tPost, stages: tStages};
+
+function tRfi(redraw){
+  const pos = PT.rfiByPos[TS.rfiPos] ? TS.rfiPos : 'UTG';
+  const ids = PT.rfiByPos[pos];
+  if (ids.indexOf(TS.rfiId) < 0) TS.rfiId = ids[0];
+  const ch = PT.rfiCharts[TS.rfiId];
+  const wrap = h('div.sv-gridw');
+  wrap.innerHTML = ui.rfiGrid(TS.rfiId, {pick: true, note: false});
+  const info = h('div.sv-cellinfo', 'Нажми на любую клетку матрицы: увидишь действие, логику и эквити руки для выбранного стека и состава стола.');
+  wrap.appendChild(info);
+  wrap.addEventListener('click', function(e){
+    const c = e.target.closest ? e.target.closest('.rc') : null;
+    if (c && c.getAttribute('data-code')) {
+      const prev = wrap.querySelector('.rc.sel-cell');
+      if (prev) prev.classList.remove('sel-cell');
+      c.classList.add('sel-cell');
+      const txt = PT.rfiExplain(TS.rfiId, c.getAttribute('data-code'));
+      info.innerHTML = PT.gloss && PT.gloss.highlightHtml ? PT.gloss.highlightHtml(txt) : PT.esc(txt);
+    }
+  });
+  const pills = h('div.sv-pills');
+  if (ch.hasPush) pills.appendChild(h('span.pill.violet', 'Open Push ' + PT.fmt.n(ch.pct.p) + '%'));
+  if (ch.hasRaise) pills.appendChild(h('span.pill.green', 'Опен-рейз ' + PT.fmt.n(ch.pct.r) + '%'));
+  if (ch.hasAdd) pills.appendChild(h('span.pill.gold', '+Любитель ' + PT.fmt.n(ch.pct.a) + '%'));
+  pills.appendChild(h('span.pill', 'Всего ' + PT.fmt.n(ch.pct.tot) + '%'));
+  return h('div.stack2',
+    field('Позиция открытия (RFI)', chips(PT.rfiPosOrder.map(function(p){ return {v: p, l: p}; }), pos, function(v){ TS.rfiPos = v; TS.rfiId = PT.rfiByPos[v][0]; redraw(); }, 'tight')),
+    field('Стек и состав стола (' + ids.length + ' вар.)', chips(ids.map(function(id){ return {v: id, l: PT.rfiCharts[id].chip}; }), TS.rfiId, function(v){ TS.rfiId = v; redraw(); }, 'c2')),
+    pills,
+    wrap,
+    tableNote(ch.setup + '. ' + ch.note));
+}
+
+SV.tableBuilders = {rfi: tRfi, spr: tSpr, open: tOpen, vsraise: tVs, vs3bet: tVs3, jam: tJam, calljam: tCallJam, draw: tDraw, post: tPost, stages: tStages};
 
 ui.screen('solve-tables', {title: 'Таблицы', tab: 'solve', render: function(root, params){
   if (params && params.t) {
@@ -13785,14 +14045,14 @@ const ui = PT.ui, A = PT.art, h = ui.h;
 const C = PT.course = {};
 const LEVEL_TOPICS = {
   new: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'],
-  mid: ['B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ'],
+  mid: ['R_UTG', 'R_MP', 'R_HJ', 'R_CO', 'R_BTN', 'B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ'],
   pro: ['R', 'D', 'F', 'EV', 'C', 'B', 'O', 'T', 'L', 'X', 'U']
 };
 const LEVEL_NAME = {new: 'Блок 1 · Теория MTT', mid: 'Блок 2 · Префлоп MTT', pro: 'Блок 3 · Постфлоп MTT'};
 const BLOCK_SHORT = {new: 'Теория', mid: 'Префлоп', pro: 'Постфлоп'};
 const BLOCK_DESC = {
   new: 'База по твоему PDF «Покерная терминология: с нуля до профи» — 6 уроков и 60 практических задач.',
-  mid: 'Твои префлоп-чарты 30 ББ (MTICM): 4 спота на Баттоне и 4 на Катоффе. Точные матрицы 13×13 и практика по каждой позиции.',
+  mid: 'Полный префлоп по позициям: сначала 5 уроков открытия первым словом (RFI: UTG→BTN, 40 чартов по стекам и оппонентам), затем 8 уроков защиты 30 ББ (BTN и CO из PDF).',
   pro: 'Постфлоп и стадии MTT: сила руки, дро, +EV, текстуры, баббл ICM и соперники. Обновим твоими PDF по постфлопу.'
 };
 const NEXT_LEVEL = {new: 'mid', mid: 'pro'};
@@ -13958,7 +14218,140 @@ const THEORY = {
   ],
 
 
-  /* ==================== БЛОК 2: ПРЕФЛОП 30 ББ MTICM (БАТТОН И КАТОФФ ПО ТВОИМ PDF) ==================== */
+
+  /* ==================== БЛОК 2 (ЧАСТЬ 1): ОТКРЫТИЕ ПЕРВЫМ — RFI (UTG → MP → HJ → CO → BTN) ==================== */
+  R_UTG: [
+    {
+      title: 'UTG / EP (ранняя позиция): узко и без резких качелей',
+      text: 'Главная цель открытия — украсть блайнды. С ранней позиции (UTG) за спиной максимум игроков, поэтому нас чаще 3-бетят и сквизят. В отличие от Баттона, на UTG мы слабо расширяемся под любителей и слабо сужаемся под сильных регов (компетентные реги уважают наш узкий спектр).',
+      example: '• 40 ББ Дефолт (~16%): 55+, A2s+, K9s+, Q9s+, J9s+, T9s, 98s, ATo+, KQo.\n• Если у всего стола за спиной стеки по ~20 ББ: убираем 98s, 55, T9s и A2s–A4s.\n• Мягкое поле (3–4 любителя, ~18%): + 44, KJo, 87s, 76s (при глубоких стеках 40+ ББ — 33/22).\n• Агро-реги (~14%): 66+, A2s+, KTs+, QTs+, JTs, ATo+, KQo.',
+      remember: 'На UTG расширяемся не под одного любителя, а когда за спиной 3–4 слабых игрока.'
+    },
+    {
+      title: '20 ББ и 14 ББ (обычный турнир): почему на UTG нет пушей',
+      text: '• 20 ББ Дефолт (~13%): 77+, A4s+, KTs+, QTs+, JTs, ATo+, KQo — фокус на блокеры и готовые средние пары. Под очень мягкое поле добавляем A3s, A2s, K9s–J9s, T9s, 98s (~15%). Сужаться против регов здесь не нужно.\n• 14 ББ Обычный турнир (~12%): Open Push НЕТ — всё играем минрейзом (77+, A8s+, A5s, KTs+, QTs+, JTs, ATo+, KQo).',
+      example: 'Почему не пушим AJo на 14 ББ с UTG в обычном турнире? Руки хуже почти никогда не заколлируют, а на наш минрейз ББ защитится шире, и оппоненты не будут широко блеф-3бетить наш узкий спектр.',
+      remember: 'В обычном (не нокаут) турнире на 14 ББ с UTG играй только минрейз — без прямых пушей.'
+    },
+    {
+      title: '14 ББ и 10 ББ в PKO (нокаут-турниры)',
+      text: 'В ранней/средней стадии PKO (когда твой стек в фишках ≤ стартового) у стола появляется мотивация коллировать пуши гораздо шире — на любых Axs, A9o/ATo и одномастном бродвее.\n• 14 ББ PKO: чистый пуш JJ–88, AKs–ATs, AKo–AJo; микс Пуш/Рейз — AA, KK, QQ, 77 (чем больше нокаут за нас, тем чаще пуш); рейз — A9s, A8s, A5s, KQs–KTs, QJs–QTs, JTs, ATo, KQo.\n• 10 ББ PKO (~9,7%): чистый Open Push 77+, A8s+, KQs, KJs, AKo, AQo, AJo, KQo.',
+      example: 'Критическая ловушка 10 ББ PKO: в отличие от обычных чартов пуш-фолда из интернета, НЕ пушь QJs, QTs, JTs, KTs — в нокауте фолд-эквити слишком мало, и они минусуют.',
+      remember: 'В 10 ББ PKO с UTG пушим блокеры и готовые пары (77+, A8s+, KQs/KJs, AJo+, KQo), а не мелкий бродвей.'
+    },
+    {
+      title: 'Интерактивные чарты: все 8 матриц UTG (RFI)',
+      text: 'Переключай стек и состав стола ниже и нажимай на любые клетки перед практикой:',
+      rfiPos: 'UTG',
+      remember: 'Дальше — 10 задач по всем 8 чартам UTG. Внимательно смотри в шапке стек, PKO и состав стола!'
+    }
+  ],
+  R_MP: [
+    {
+      title: 'MP (средняя позиция): 40 ББ и оценка всего стола за спиной',
+      text: 'С каждой более ранней позицией растёт шанс, что за спиной раздадут AA/KK. На MP подстройки под любителей уже скромнее, чем на поздних позициях — смотреть нужно не только на ББ, а на всех игроков за спиной.',
+      example: '• 40 ББ Дефолт (~22%): 33+, A2s+, K7s+, Q8s+, J8s+, T9s–65s, ATo+, KTo+, QJo.\n• Условие для 33 и 44: за спиной не должно быть коротких стеков (~10 ББ), иначе выкидываем 33, 44 и даже 55.\n• Мягкий стол (~25,5%): + 22, QTo, JTo, T8s, T7s, 86s, 75s, 54s.\n• Агро-реги (~17%): 55+, A8s+, A5s–A2s, K9s+, Q9s+, J9s+, T9s–76s, ATo+, KJo+.',
+      remember: 'Если за спиной сильные активные реги и всего один любитель — НЕ расширяйся, играй дефолт.'
+    },
+    {
+      title: '20 ББ на MP: почему уходят 98s, 87s и 44–22',
+      text: 'На 20 ББ открываем ~16% (55+, A2s+, K9s+, Q9s+, J9s+, T9s, ATo+, KQo) — фокус на блокеры к рестилу (A, K). Руки вроде 98s проигрывают много мелких банков ради одного большого (стрит/флеш/две пары): чтобы окупить их, нужна глубина от 40 ББ, в 20 ББ больше стека соперника не выиграешь.',
+      example: '• Мягкий стол (2–3 любителя, ~20%): добавляем K8s, Q8s, J8s, T8s, 98s, KJo, QJo, KTo (под одного любителя — максимум KJo).\n• Агрессивные рестилящие реги (~13–14%): 66+, A8s+, A5s, A4s, KTs+, QTs+, JTs, ATo+, KQo.',
+      remember: 'В 20 ББ с MP одномастные коннекторы (98s/87s) и мелкие пары (44–22) убираем — не хватает глубины стека.'
+    },
+    {
+      title: '14 ББ (тройная стратегия) и 10 ББ PKO на MP',
+      text: 'На 14 ББ делим открытие на Open Push (фиолетовый) и Open Raise (рейз-колл / рейз-фолд):\n• Дефолт (не PKO): пуш 99–66, A9s–A5s, KJs, KTs, QJs, QTs, JTs, AQo, AJo; рейз — AA–TT, AKs–ATs, A4s, KQs, K9s, Q9s, AKo, KQo, ATo.\n• Против любителей (1–2+ за спиной): фолд-эквити падает — пушим сильное вэлью (99–66, AJs–A9s, AKo–ATo), а средние KJs/QJs/KQo переводим в рейз-фолд!\n• Против агро-регов (~11%): почти убираем рейз-фолды (остаются KQo, KTs, A8s).\n• 10 ББ PKO (большой нокаут): чистый Open Push 66+, A8s+, KTs+, QTs+, JTs, ATo+, KQo.',
+      example: 'Главный вывод автора: чарты нельзя зубрить вслепую — важно понимать, почему против регов KJs уходит в Open Push, а против любителей — в рейз-фолд.',
+      remember: 'Против любителей на 14 ББ пушь чистое вэлью, а красивые одномастные переводи в рейз-фолд.'
+    },
+    {
+      title: 'Интерактивные чарты: все 10 матриц MP (RFI)',
+      text: 'Сравни дефолт, мягкий стол, агро-регов и 10 ББ PKO на матрицах ниже:',
+      rfiPos: 'MP',
+      remember: 'Переходи к 10 практическим вопросам по средней позиции.'
+    }
+  ],
+  R_HJ: [
+    {
+      title: 'HJ (хайджек): полустилящая позиция на 40 ББ',
+      text: 'Хайджек — первая позиция, с которой уже комфортно красть блайнды и широко изолировать любителей (особенно на ББ или когда за спиной два любителя). Все чарты — ChipEV для ранней и средней стадий (на финалке под ICM игра меняется).',
+      example: '• 40 ББ Дефолт (~25–27%): 22+, A2s+, K5s+, Q8s+, J8s+, T8s+, 98s–54s, ATo+, KTo+, QTo+, JTo.\n• Любитель на ББ (~29–32%): + J7s, T7s, 85s, 75s, 74s, 64s, A5o, A4o (у A5o перед A7o бонус нижнего стрита; против мега-любителя — до A2o).\n• Агро-реги без любителей (~19–22%): режем низ (K8s–K5s, Q8s, J8s, T8s, 54s, KTo, QJo–JTo) — их ~2–3 ББ/100 не стоят риска.',
+      remember: 'Запоминай чарты линиями: например, «9-я сьютовая линия» = K9s, Q9s, J9s.'
+    },
+    {
+      title: '20 ББ на HJ: баланс блокеров и играбельности',
+      text: '• Дефолт (~22,5%): 44+, A2s+, K8s+, Q9s+, J9s+, T9s, 98s, 87s, A8o+, KTo+, QJo, QTo. Убираем руки без блокера на рестил (33, 22, 76s–54s, JTo), добавляем A9o–A8o (блокер на AK), но оставляем T9s–87s — ББ часто коллирует, и нам нужна играбельность на постфлопе.\n• Под любителя (~28%): расширяемся почти до 40 ББ (+ K7s–K4s, Q8s, J8s, T8s, 97s, 76s, 65s, JTo, A5o, A4o).\n• Против очень агро-регов (~16–18%): 66+, A2s+, K9s+, QTs+, JTs, T9s, ATo+, KJo+, QJo.',
+      example: 'Не переоценивай агрессию по малой выборке: если тебя дважды перекрутили — это не маньяк, сопернику просто два раза могло зайти AK.',
+      remember: 'На 20 ББ против регов береги блокеры (A, K), а против любителя снова открывайся широко.'
+    },
+    {
+      title: '14 ББ (Open Push) и 10 ББ PKO на HJ',
+      text: '• 14 ББ Дефолт (~21%): Open Push — 77–44, A9s–A4s, KJs–KTs, QJs–QTs, JTs, AQo, AJo, KQo, A9o (например, пуш QTs выбивает QJo/KQo на BTN и хорошо стоит в олл-ине). Остальное — Open Raise.\n• 14 ББ Любитель на ББ (~22–24%): пушим сильное вэлью (JJ–66, AQs–A8s, KQs, KJs, AQo–ATo), чтобы добирать с его лузовых коллов вроде A5; на его редкий рестил-пуш смело фолдим даже QJs, KJs, KTs, KQo, A9o, 55!\n• 14 ББ Мега-агро реги (~15%): почти без рейз-фолдов (открываем рейзом на колл + чуть KJo, всё остальное сразу пушим).\n• 10 ББ PKO (солидный нокаут): чистый Open Push 55+, A2s+, K9s+, Q9s+, J9s+, T9s, A9o+, KTo+, QJo.',
+      example: 'Почему против любителя на 14 ББ убираем QTs из пуша? Любитель реже фолдит — падает фолд-эквити, и пуш средних рук теряет смысл.',
+      remember: 'Средний любитель рестилит слишком тайтово: на его пуш в ответ на твой рейз смело фолди даже KQo и QJs.'
+    },
+    {
+      title: 'Интерактивные чарты: все 10 матриц HJ (RFI)',
+      text: 'Посмотри переходы между дефолтом, любителем, регами и PKO на всех 10 матрицах:',
+      rfiPos: 'HJ',
+      remember: 'Закрепи Хайджек в 10 практических задачах.'
+    }
+  ],
+  R_CO: [
+    {
+      title: 'CO (катофф): широкая кража блайндов на 40 ББ и 20 ББ',
+      text: 'Катофф — одна из самых прибыльных позиций за столом: за спиной только BTN, SB и BB, поэтому базовое открытие вырастает до ~36% на 40 ББ и ~29–30% на 20 ББ.',
+      example: '• 40 ББ Дефолт (~36%): 22+, A2s+, K4s+, Q6s+, J7s+, T7s+, 96s+, 86s+, 75s+, 64s+, 54s, 43s, A7o+, A5o, A4o, A2o, K9o+, Q9o+, JTo.\n• 40 ББ Любитель на ББ (~42%): + K3s, K2s, Q5s–Q3s, J6s, 85s, 74s, 53s, J9o, T9o, T8o, 98o.\n• 40 ББ Агро-реги (~25–27%): 22+, A2s+, K9s+, Q8s+, J8s+, T8s+, 97s+, 87s–54s, A9o+, KTo+, QTo+, JTo.\n• 20 ББ: Дефолт ~29% → Любитель ~35% → Супер-агро (пушат до K6s с ББ) ~19–20%.',
+      remember: 'На 20 ББ сужаемся только против тех регов, кто реально широко рестилит пушем (не каждый агро-рег так делает).'
+    },
+    {
+      title: '14 ББ на CO: тройная стратегия (Open Push / Рейз-колл / Рейз-фолд)',
+      text: 'В 14 ББ диапазон делится на 3 ветки:\n1. Open Push (фиолетовый): пушим сразу (в дефолте 66–22, A7s–A2s, KTs, K9s, QJs–Q9s, JTs, J9s, T9s, AQo–A7o, A5o, KQo, KJo, QJo).\n2. Рейз-колл: открываем 2 ББ и коллируем пуш (AA–77, AKs–A8s, KQs, KJs, AKo).\n3. Рейз-фолд: открываем 2 ББ и фолдим на пуш (K8s–K6s, Q8s, Q7s, J8s, T8s, 98s, A4o, KTo, K9o, QTo, Q9o, JTo).',
+      example: 'Упрощение для старта: если некомфортно играть постфлоп в 14 ББ, можно перенести в прямой Open Push ещё 88, 77, ATs–A8s, KQs, KJs — неоптимально, но просто и плюсово.',
+      remember: 'Рейз-фолд — это не «выкинуть деньги»: против фолдов и коллов на ББ эти руки стабильно плюсуют.'
+    },
+    {
+      title: '14 ББ против любителя и 10 ББ PKO на CO',
+      text: '• 14 ББ Любитель на ББ (~35%): отменяем пуши красивых одномастных (QJs–T9s, KTs, A7s–A2s) — с ними выгоднее играть рейз-фолд и забирать постфлоп. В Open Push оставляем чистое вэлью (66–22, ATs–A8s, AQo–A9o), чтобы добирать с коллов вроде A4o. В PKO против любителя переносим в пуш ещё 88, 77, AKs–AJs, A8o.\n• 10 ББ PKO (ранняя/средняя стадия, большой нокаут): чистый Open Push (~30,3%) — 22+, A2s+, K6s+, Q8s+, J8s+, T9s, A2o+, KTo+, QTo+, JTo.',
+      example: 'В 10 ББ PKO на ранней/средней стадии твой пуш с KTo примут даже на K4. Но в поздних стадиях под ICM оппоненты могут отказываться от нокаута — там чистый пуш уже неоптимален.',
+      remember: 'На 10 ББ в PKO с большим нокаутом за голову играй чистый Open Push без ветки рейза.'
+    },
+    {
+      title: 'Интерактивные чарты: все 9 матриц CO (RFI)',
+      text: 'Переключай стек и оппонентов, чтобы увидеть точные границы пуша и оранжевых добавок:',
+      rfiPos: 'CO',
+      remember: 'Отработай Катофф на 10 задачах и переходи к Баттону.'
+    }
+  ],
+  R_BTN: [
+    {
+      title: 'BTN (баттон): база GTO 52% и разбор мифов новичков',
+      text: 'Баттон — главная машина по зарабатыванию фишек в MTT. Даже против идеальных блайндов по GTO (где SB 3-бетит 16% и коллирует 17%, а BB фолдит всего 11% и 3-бетит 17%) Баттон на 40 ББ плюсово открывает **52% рук**!',
+      example: '• Миф 1 («Меня слишком часто 3-бетят»): «слишком часто» — это чаще 16–17% GTO. Реальные реги на BB фолдят >20% и 3-бетят сильно реже. Сужать ниже 50% стоит только против маньяка.\n• Миф 2 («Не знаю, что делать на постфлопе»): соперник без позиции и без инициативы ошибается в 2 раза чаще (например, SB в 3-вее обязан донкать 20%, а реги донкают 1–5%, сами режа своё эквити).',
+      remember: 'Никогда не бойся открывать 50%+ с Баттона на 40 ББ: в позиции ты всегда ошибаешься реже блайндов.'
+    },
+    {
+      title: 'Эксплойт поля (66–68%) и главная ошибка против любителей',
+      text: 'Частое заблуждение: «На ББ любитель, который не фолдит — надо открываться уже». Это **ошибка**!\nНа Баттоне мы **не боимся колла** — мы **боимся 3-бета**. Колл даёт нам бесплатно увидеть флоп в позиции и реализовать эквити против слабого игрока. Если любитель защищает 100%, но 3-бетит всего 5%, либо если блайнды оверфолдят (SB 74%, BB 30%), солвер расширяет открытие до **66–68%** (почти все одномастные и разномастный низ до K3o+, Q5o+, J6o+, 76o).',
+      example: 'Даже у 72o есть эквити против AA, но реализовать его можно только увидев флоп. Пока нас не 3-бетят — мы реализуем эквити в позиции на максимум.',
+      remember: 'На Баттоне мы боимся 3-бета, а НЕ колла: против пассивного любителя на ББ открывайся максимально широко (~66–70%).'
+    },
+    {
+      title: 'Стеки 25–30 ББ на BTN: почему диапазон сжимается до 45%',
+      text: 'Когда эффективный стек падает до 25–30 ББ, у блайндов появляются широкие **рестил-пуши** (у SB ~11% пуша и у BB ~11% пуша).\nПротив обычного 3-бета рука вроде QTs может заколлировать и реализовать часть эквити на флопе. Против рестил-пуша мы вынуждены её выкинуть — реализация падает до **0%**. Поэтому базовое открытие с Баттона сужается до **40–45%**.',
+      example: '• 25 ББ GTO (~45%): 22+, A2s+, K2s+, Q2s+, J5s+, T6s+, 96s+, 86s+, 75s+, 64s+, 53s+, A2o+, K8o+, Q9o+, J9o+, T9o (и микс K7o, Q8o, J8o, T8o, 98o).',
+      remember: 'В стеках ≤30 ББ открывай с BTN ~40–45% в зависимости от агрессии блайндов.'
+    },
+    {
+      title: 'Интерактивные чарты: все 3 матрицы BTN (RFI)',
+      text: 'Сравни GTO 40 ББ (52%), Эксплойт поля (66%) и 25 ББ (45%) прямо в матрице:',
+      rfiPos: 'BTN',
+      remember: 'После этого теста перейдёшь ко второй половине Блока 2 — 8 PDF-чартам защиты 30 ББ (BTN и CO)!'
+    }
+  ],
+
+  /* ==================== БЛОК 2 (ЧАСТЬ 2): ЗАЩИТА 30 ББ MTICM (БАТТОН И КАТОФФ ПО ТВОИМ PDF) ==================== */
   B_EP: [
     {
       title: 'Баттон против ранней позиции (EP) в 30 ББ',
@@ -14511,6 +14904,41 @@ ui.screen('course-lesson', {title: function(p){ const t = topic(p && p.id); retu
     body.appendChild(h('p.cr-text', {style: 'white-space:pre-line'}, card.text));
     if (card.example) body.appendChild(h('div.cr-ex', h('b', 'Конкретный пример'), h('p', card.example)));
     if (card.fix) body.appendChild(h('div.cr-fix', h('b', 'Важная правка: '), card.fix));
+    if (card.rfiPos && PT.rfiByPos && ui.rfiGrid) {
+      const ids = PT.rfiByPos[card.rfiPos] || [];
+      let curRfi = ids[0];
+      const box = h('div.cr-spr-wrap.stack2');
+      const bar = h('div.cr-rfi-chips');
+      const gw = h('div.sv-gridw');
+      function drawRfi(){
+        bar.textContent = '';
+        ids.forEach(function(id){
+          const cObj = PT.rfiCharts[id];
+          bar.appendChild(h('button.cr-rfi-btn' + (id === curRfi ? '.on' : ''), {type: 'button', onClick: function(){ curRfi = id; drawRfi(); }}, cObj.chip));
+        });
+        gw.textContent = '';
+        const chObj = PT.rfiCharts[curRfi];
+        gw.innerHTML = ui.rfiGrid(curRfi, {pick: true, note: false});
+        const ci = h('div.sv-cellinfo', chObj.setup + '. ' + chObj.note + ' Нажми на клетку для разбора руки.');
+        gw.appendChild(ci);
+      }
+      gw.addEventListener('click', function(e){
+        const el = e.target.closest ? e.target.closest('.rc') : null;
+        if (el && el.getAttribute('data-code')) {
+          const prev = gw.querySelector('.rc.sel-cell');
+          if (prev) prev.classList.remove('sel-cell');
+          el.classList.add('sel-cell');
+          const ci = gw.querySelector('.sv-cellinfo');
+          if (ci) {
+            const txt = PT.rfiExplain(curRfi, el.getAttribute('data-code'));
+            ci.innerHTML = PT.gloss && PT.gloss.highlightHtml ? PT.gloss.highlightHtml(txt) : PT.esc(txt);
+          }
+        }
+      });
+      drawRfi();
+      box.appendChild(bar); box.appendChild(gw);
+      body.appendChild(box);
+    }
     if (card.chartId && ui.sprGrid) {
       const cw = h('div.cr-spr-wrap.sv-gridw');
       cw.innerHTML = ui.sprGrid(card.chartId, {pick: true, note: false});
