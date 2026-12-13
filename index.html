@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0A0E0D">
 <meta name="color-scheme" content="dark">
-<title>Покер Тренер — Курс, Турниры, +EV</title>
+<title>MTT Покер Тренер — Теория, Префлоп, Постфлоп</title>
 <meta property="og:title" content="Покер Тренер 8">
 <meta property="og:description" content="Турниры против соперников, разбор каждого решения и простые правила. Без регистрации.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -420,6 +420,11 @@ button.row:active{background:var(--s2)}
 .rg-leg i{display:inline-block;width:12px;height:12px;border-radius:4px;background:#1B2421}
 .rg-leg i.g1{background:#C8902A}.rg-leg i.g2{background:#2F6FB8}.rg-leg i.g3{background:#C23F43}.rg-leg i.g4{background:#2D9A62}
 .rg-leg i.me{background:#05080A;outline:2px solid #fff;outline-offset:-2px}
+.rg-leg i.sp-p{background:#7B35B5}.rg-leg i.sp-r{background:#C93B3F}.rg-leg i.sp-c{background:#1D8E9E}.rg-leg i.sp-f{background:#232C29}
+.rc.spr{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75);font-weight:800}
+.rc.spr.sp-fold{color:#7B8883;text-shadow:none;font-weight:700}
+.rc.spr.me{z-index:3;outline:2.5px solid #fff;outline-offset:-2px;box-shadow:0 0 0 1px #000,0 2px 8px rgba(0,0,0,.6)}
+.cr-spr-wrap{margin-top:var(--sp1)}
 .rg-note{font-size:12px;color:var(--faint);line-height:1.4}
 
 /* ===================== выбор карт ===================== */
@@ -1280,6 +1285,16 @@ button.row:active{background:var(--s2)}
 .cr-ex b{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--green)}
 .cr-ex p{white-space:pre-line;color:var(--muted)}
 .cr-ex strong{color:var(--ink)}
+.cr-fix{padding:var(--sp2) var(--sp3);border-radius:var(--r1);background:var(--blue-a);font-size:13px;line-height:1.45;color:var(--ink)}
+.cr-fix b{color:var(--blue)}
+.cr-vid-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cr-vid{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 10px;border-radius:var(--r1);background:var(--s2);box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink);font-size:13.5px;font-weight:700}
+.cr-vid:active{background:var(--s3)}
+.cr-blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cr-blk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:var(--r1);background:var(--s2);box-shadow:inset 0 0 0 1px var(--line);font-size:12px;font-weight:700;color:var(--muted)}
+.cr-blk b{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
+.cr-blk.on{background:var(--gold-a);box-shadow:inset 0 0 0 1.5px var(--gold);color:var(--gold)}
+.cr-blk.on b{color:var(--gold)}
 .cr-plain{font-size:13px;line-height:1.45;color:var(--muted)}
 .cr-foot{flex:none;display:flex;flex-direction:column;gap:var(--sp2);padding:var(--sp3) var(--sp4) calc(var(--sp3) + var(--safe-b));background:var(--bg);box-shadow:0 -1px 0 var(--line)}
 .hm-course{padding:var(--sp5) var(--sp4);border-color:rgba(230,180,76,.28);background:linear-gradient(145deg,var(--s2),var(--s1))}
@@ -1403,7 +1418,7 @@ button.row:active{background:var(--s2)}
 (function(PT){
 "use strict";
 
-PT.VERSION = '8.1.0';
+PT.VERSION = '8.3.0';
 
 /* ---- настройки из адреса: ?noanim=1&nosfx=1&test=1&seed=123 ---- */
 function readCfg(){
@@ -2053,6 +2068,54 @@ function handRole(code, ctx){
   var actMap = {val: 'ВЭЛЬЮ / РЕЙЗ', bluff: 'БЛЕФ С БЛОКЕРОМ', call: 'КОЛЛ / ЗАЩИТА', jam: 'ОЛ-ИН (ПУШ)', fold: 'ФОЛД'};
   return code + ' → ' + (actMap[role] || role.toUpperCase()) + (eq ? ' (эквити vs случ.: ' + eq + ')' : '') + '. ' + reason;
 }
+
+
+/* ---- префлоп-чарты курса (SPR 30bb MTICM: Баттон и Катофф, оцифрованы по PDF с точными частотами) ---- */
+var SPR_CHARTS = {"B_EP":{"id":"B_EP","pos":"BTN","vs":"EP","title":"BTN vs EP (30 ББ)","sub":"30bb MTICM · против открытия с ранней (EP)","hasPush":false,"pct":{"p":0.0,"r":7.5,"c":8.8,"tot":16.3},"cells":{"AA":{"r":100},"AKs":{"r":100},"AQs":{"c":100},"AJs":{"c":100},"ATs":{"c":100},"A9s":{"c":100},"A8s":{"r":50,"c":50},"A7s":{"r":75,"f":25},"A6s":{"r":75,"f":25},"A5s":{"r":50,"c":50},"A4s":{"r":100},"A3s":{"r":75,"f":25},"A2s":{"r":75,"f":25},"AKo":{"r":100},"KK":{"r":100},"KQs":{"c":100},"KJs":{"c":100},"KTs":{"c":100},"K9s":{"c":100},"K8s":{"r":50,"f":50},"K7s":{"r":25,"f":75},"AQo":{"r":25,"c":75},"KQo":{"r":50,"c":50},"QQ":{"r":100},"QJs":{"c":100},"QTs":{"c":100},"Q9s":{"r":75,"f":25},"AJo":{"r":75,"c":25},"JJ":{"r":100},"JTs":{"c":100},"J9s":{"r":75,"f":25},"ATo":{"r":75,"f":25},"TT":{"r":50,"c":50},"T9s":{"c":100},"99":{"c":100},"98s":{"c":75,"f":25},"88":{"c":100},"77":{"c":100},"66":{"c":100},"55":{"c":100},"44":{"c":100},"33":{"c":50,"f":50},"22":{"c":25,"f":75}}},"B_LJ":{"id":"B_LJ","pos":"BTN","vs":"LJ","title":"BTN vs LJ (30 ББ)","sub":"30bb MTICM · против открытия с лоуджека (LJ)","hasPush":false,"pct":{"p":0.0,"r":8.1,"c":11.0,"tot":19.1},"cells":{"AA":{"r":100},"AKs":{"r":100},"AQs":{"r":50,"c":50},"AJs":{"c":100},"ATs":{"c":100},"A9s":{"c":100},"A8s":{"c":100},"A7s":{"r":50,"c":50},"A6s":{"r":50,"c":50},"A5s":{"r":50,"c":50},"A4s":{"r":50,"c":50},"A3s":{"r":100},"A2s":{"r":100},"AKo":{"r":100},"KK":{"r":100},"KQs":{"c":100},"KJs":{"c":100},"KTs":{"c":100},"K9s":{"c":100},"K8s":{"r":75,"f":25},"K7s":{"r":50,"f":50},"K6s":{"r":25,"f":75},"AQo":{"r":50,"c":50},"KQo":{"c":100},"QQ":{"r":100},"QJs":{"c":100},"QTs":{"c":100},"Q9s":{"r":10,"c":90},"Q8s":{"r":50,"f":50},"AJo":{"r":50,"c":50},"KJo":{"r":75,"f":25},"JJ":{"r":100},"JTs":{"c":100},"J9s":{"r":10,"c":90},"J8s":{"r":50,"f":50},"ATo":{"r":75,"c":25},"TT":{"r":100},"T9s":{"c":100},"99":{"r":50,"c":50},"98s":{"c":100},"88":{"c":100},"87s":{"c":100},"77":{"c":100},"66":{"c":100},"55":{"c":100},"44":{"c":100},"33":{"c":100},"22":{"c":100}}},"B_HJ":{"id":"B_HJ","pos":"BTN","vs":"HJ","title":"BTN vs HJ (30 ББ)","sub":"30bb MTICM · против хайджека (HJ), появляется Пуш","hasPush":true,"pct":{"p":1.5,"r":8.7,"c":11.6,"tot":21.8},"cells":{"AA":{"r":100},"AKs":{"r":100},"AQs":{"r":100},"AJs":{"c":100},"ATs":{"c":100},"A9s":{"c":100},"A8s":{"c":100},"A7s":{"c":100},"A6s":{"r":50,"c":50},"A5s":{"r":50,"c":50},"A4s":{"r":50,"c":50},"A3s":{"r":50,"c":50},"A2s":{"r":100},"AKo":{"r":100},"KK":{"r":100},"KQs":{"c":100},"KJs":{"p":100},"KTs":{"c":100},"K9s":{"c":100},"K8s":{"r":100},"K7s":{"r":100},"K6s":{"r":50,"f":50},"AQo":{"p":50,"r":50},"KQo":{"c":100},"QQ":{"r":100},"QJs":{"p":100},"QTs":{"c":100},"Q9s":{"c":100},"Q8s":{"r":50,"f":50},"AJo":{"r":25,"c":75},"KJo":{"r":25,"c":75},"QJo":{"r":75,"f":25},"JJ":{"r":100},"JTs":{"c":100},"J9s":{"c":100},"J8s":{"r":50,"f":50},"ATo":{"r":25,"c":75},"KTo":{"r":50,"f":50},"TT":{"r":100},"T9s":{"c":100},"T8s":{"c":100},"A9o":{"r":50,"f":50},"99":{"p":50,"r":50},"98s":{"c":100},"88":{"p":50,"c":50},"87s":{"c":100},"77":{"c":100},"76s":{"c":100},"66":{"c":100},"55":{"c":100},"44":{"c":100},"33":{"c":100},"22":{"c":100}}},"B_CO":{"id":"B_CO","pos":"BTN","vs":"CO","title":"BTN vs CO (30 ББ)","sub":"30bb MTICM · против катоффа (CO), широкий 3-бет и Пуш","hasPush":true,"pct":{"p":2.7,"r":9.1,"c":11.7,"tot":23.5},"cells":{"AA":{"r":100},"AKs":{"r":100},"AQs":{"r":100},"AJs":{"r":50,"c":50},"ATs":{"c":100},"A9s":{"c":100},"A8s":{"c":100},"A7s":{"c":100},"A6s":{"c":100},"A5s":{"r":50,"c":50},"A4s":{"r":50,"c":50},"A3s":{"r":50,"c":50},"A2s":{"r":50,"c":50},"AKo":{"r":100},"KK":{"r":100},"KQs":{"c":100},"KJs":{"c":100},"KTs":{"p":100},"K9s":{"c":100},"K8s":{"r":50,"c":50},"K7s":{"r":100},"K6s":{"r":100},"K5s":{"r":50,"f":50},"AQo":{"p":50,"r":50},"KQo":{"c":100},"QQ":{"r":100},"QJs":{"c":100},"QTs":{"p":100},"Q9s":{"c":100},"Q8s":{"r":50,"c":50},"AJo":{"p":50,"r":50},"KJo":{"c":100},"QJo":{"r":50,"c":50},"JJ":{"r":100},"JTs":{"p":100},"J9s":{"c":100},"J8s":{"r":50,"c":50},"ATo":{"c":100},"KTo":{"r":50,"f":50},"QTo":{"r":25,"f":75},"JTo":{"r":25,"f":75},"TT":{"r":100},"T9s":{"c":100},"T8s":{"c":100},"A9o":{"r":50,"f":50},"99":{"p":50,"r":50},"98s":{"c":100},"88":{"p":100},"87s":{"c":100},"77":{"p":50,"c":50},"76s":{"c":100},"66":{"c":100},"A5o":{"r":50,"f":50},"55":{"c":100},"44":{"c":100},"33":{"c":100},"22":{"c":100}}},"C_EP":{"id":"C_EP","pos":"CO","vs":"EP","title":"CO vs EP (30 ББ)","sub":"30bb MTICM (vs 2bb) · против ранней (EP)","hasPush":false,"pct":{"p":0.0,"r":5.7,"c":7.0,"tot":12.7},"cells":{"AA":{"r":100},"AKs":{"r":100},"AQs":{"c":100},"AJs":{"c":100},"ATs":{"c":100},"A9s":{"c":100},"A8s":{"r":50,"f":50},"A7s":{"r":50,"f":50},"A6s":{"r":50,"f":50},"A5s":{"r":75,"c":25},"A4s":{"r":100},"A3s":{"r":25,"f":75},"A2s":{"r":25,"f":75},"AKo":{"r":100},"KK":{"r":100},"KQs":{"c":100},"KJs":{"c":100},"KTs":{"c":100},"AQo":{"c":100},"KQo":{"r":50,"c":50},"QQ":{"r":100},"QJs":{"c":100},"QTs":{"c":100},"AJo":{"r":75,"c":25},"JJ":{"r":100},"JTs":{"c":100},"ATo":{"r":25,"f":75},"TT":{"r":50,"c":50},"T9s":{"c":50,"f":50},"99":{"c":100},"88":{"c":100},"77":{"c":100},"66":{"c":100},"55":{"c":25,"f":75}}},"C_MP":{"id":"C_MP","pos":"CO","vs":"MP","title":"CO vs MP (30 ББ)","sub":"30bb MTICM (vs 2bb) · против средней (MP)","hasPush":false,"pct":{"p":0.0,"r":6.4,"c":7.5,"tot":13.8},"cells":{"AA":{"r":100},"AKs":{"r":100},"AQs":{"c":100},"AJs":{"c":100},"ATs":{"c":100},"A9s":{"c":100},"A8s":{"r":75,"c":25},"A7s":{"r":75,"f":25},"A6s":{"r":75,"f":25},"A5s":{"r":25,"c":75},"A4s":{"r":75,"f":25},"A3s":{"r":50,"f":50},"A2s":{"r":25,"f":75},"AKo":{"r":100},"KK":{"r":100},"KQs":{"c":100},"KJs":{"c":100},"KTs":{"c":100},"K9s":{"r":75,"f":25},"AQo":{"r":25,"c":75},"KQo":{"r":50,"c":50},"QQ":{"r":100},"QJs":{"c":100},"QTs":{"c":100},"AJo":{"r":25,"c":75},"JJ":{"r":100},"JTs":{"c":100},"ATo":{"r":50,"f":50},"TT":{"r":100},"T9s":{"c":100},"99":{"r":25,"c":75},"88":{"c":100},"77":{"c":100},"66":{"c":100},"55":{"c":75,"f":25}}},"C_LJ":{"id":"C_LJ","pos":"CO","vs":"LJ","title":"CO vs LJ (30 ББ)","sub":"30bb MTICM (vs 2bb) · против лоуджека (LJ)","hasPush":false,"pct":{"p":0.0,"r":7.9,"c":7.9,"tot":15.8},"cells":{"AA":{"r":100},"AKs":{"r":100},"AQs":{"r":25,"c":75},"AJs":{"c":100},"ATs":{"c":100},"A9s":{"c":100},"A8s":{"r":25,"c":75},"A7s":{"r":100},"A6s":{"r":100},"A5s":{"r":25,"c":75},"A4s":{"r":50,"c":50},"A3s":{"r":75,"f":25},"A2s":{"r":50,"f":50},"AKo":{"r":100},"KK":{"r":100},"KQs":{"c":100},"KJs":{"c":100},"KTs":{"c":100},"K9s":{"r":50,"c":50},"K8s":{"r":50,"f":50},"K7s":{"r":25,"f":75},"AQo":{"r":25,"c":75},"KQo":{"r":50,"c":50},"QQ":{"r":100},"QJs":{"c":100},"QTs":{"c":100},"Q9s":{"r":50,"f":50},"AJo":{"r":50,"c":50},"KJo":{"r":25,"f":75},"JJ":{"r":100},"JTs":{"c":100},"J9s":{"r":50,"f":50},"ATo":{"r":75,"c":25},"TT":{"r":100},"T9s":{"c":100},"99":{"r":75,"c":25},"98s":{"c":50,"f":50},"88":{"c":100},"77":{"c":100},"66":{"c":100},"55":{"c":100}}},"C_HJ":{"id":"C_HJ","pos":"CO","vs":"HJ","title":"CO vs HJ (30 ББ)","sub":"30bb MTICM (vs 2bb) · против хайджека (HJ)","hasPush":false,"pct":{"p":0.0,"r":8.5,"c":9.5,"tot":18.0},"cells":{"AA":{"r":100},"AKs":{"r":100},"AQs":{"r":50,"c":50},"AJs":{"c":100},"ATs":{"c":100},"A9s":{"c":100},"A8s":{"c":100},"A7s":{"r":75,"c":25},"A6s":{"r":75,"c":25},"A5s":{"r":25,"c":75},"A4s":{"r":25,"c":75},"A3s":{"r":100},"A2s":{"r":100},"AKo":{"r":100},"KK":{"r":100},"KQs":{"c":100},"KJs":{"c":100},"KTs":{"c":100},"K9s":{"r":25,"c":75},"K8s":{"r":100},"K7s":{"r":75,"f":25},"K6s":{"r":25,"f":75},"AQo":{"r":100},"KQo":{"c":100},"QQ":{"r":100},"QJs":{"c":100},"QTs":{"c":100},"Q9s":{"r":50,"c":50},"AJo":{"r":25,"c":75},"KJo":{"r":75,"f":25},"JJ":{"r":100},"JTs":{"c":100},"J9s":{"r":50,"c":50},"ATo":{"r":50,"c":50},"TT":{"r":100},"T9s":{"c":100},"99":{"r":100},"98s":{"c":100},"88":{"c":100},"87s":{"c":100},"77":{"c":100},"66":{"c":100},"55":{"c":100},"44":{"c":100}}}};
+var SPR_ORDER = ['B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ'];
+var SPR_ACT_NAME = {p: 'Пуш (30 ББ)', r: '3-бет', c: 'Колл', f: 'Фолд'};
+
+function sprCell(chartId, code){
+  var ch = SPR_CHARTS[chartId];
+  if (!ch) return {f: 100};
+  return ch.cells[code] || {f: 100};
+}
+function sprSummary(freqs){
+  var order = ['p', 'r', 'c', 'f'], parts = [];
+  order.forEach(function(k){ if (freqs[k]) parts.push(SPR_ACT_NAME[k] + ' ' + freqs[k] + '%'); });
+  return parts.join(' / ');
+}
+function sprExplain(chartId, code){
+  var ch = SPR_CHARTS[chartId];
+  if (!ch) return '';
+  var freqs = sprCell(chartId, code);
+  var keys = Object.keys(freqs).sort(function(a, b){ return freqs[b] - freqs[a]; });
+  var topK = keys[0] || 'f';
+  var eq = EQR[code] ? Math.round(EQR[code] * 100) + '%' : '';
+  var roleMap = {p: 'jam', r: (EQR[code] && EQR[code] >= 0.64 ? 'val' : 'bluff'), c: 'call', f: 'fold'};
+  var head = code + ' (' + ch.title + '): ' + sprSummary(freqs) + (eq ? ' · эквити vs случ. ' + eq : '') + '. ';
+  if (topK === 'p') {
+    return head + 'В стеках 30 ББ против ' + ch.vs + ' эта рука отлично работает как 3-бет пуш: забирает мёртвые деньги сразу за счёт фолд-эквити и имеет сильное эквити + блокеры при колле (а играть постфлоп без позиции или в 3-бет поте сложнее).';
+  }
+  if (topK === 'r' && freqs.c) {
+    return head + 'Пограничная рука — микс между 3-бетом и коллом. В позиции на ' + ch.pos + ' она хорошо реализует эквити коллом, но часть времени идёт в 3-бет для баланса и давления.';
+  }
+  if (topK === 'r' && freqs.f) {
+    return head + 'Рука-блокер на границе диапазона (микс 3-бет блеф / фолд): коллировать её минусово из-за доминации, поэтому либо 3-бетим ради блокеров и фолд-эквити, либо фолдим.';
+  }
+  if (topK === 'c' && freqs.f) {
+    return head + 'Нижняя граница защиты (микс колл / фолд): против более тайтового оппонента фолд, против стандартного или более широкого открытия — плюсовый колл в позиции.';
+  }
+  var base = handRole(code, {role: roleMap[topK] || 'fold'});
+  var dot = base.indexOf('. ');
+  return head + (dot >= 0 ? base.slice(dot + 2) : base);
+}
+
+PT.sprCharts = SPR_CHARTS;
+PT.sprOrder = SPR_ORDER;
+PT.sprCell = sprCell;
+PT.sprSummary = sprSummary;
+PT.sprExplain = sprExplain;
 
 PT.ranges = {
   expand: expand, rng: rng, setOf: setOf, comboList: comboList, pct: pct,
@@ -5197,7 +5260,7 @@ var RESERVED = {'__proto__': 1, 'constructor': 1, 'prototype': 1};
 var SETTINGS = {sound: true, haptic: true, speed: 'normal', deck4: false, coachMode: 'instant', hideTypes: false,
   level: '', payoutMode: 'prize', unlocked: []};   /* level: '' значит не выбран (первый запуск) */
 var PLAYER_LEVELS = ['new', 'mid', 'pro'];
-var PATH = {new: ['K', 'P', 'R', 'D', 'F'], mid: ['S', 'M', 'EV', 'B', 'O', 'T'], pro: ['3B', 'C', 'L', 'X', 'U']};   /* единый реестр тем по уровням */
+var PATH = {new: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'], mid: ['B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ'], pro: ['R', 'D', 'F', 'EV', 'C', 'B', 'O', 'T', 'L', 'X', 'U']};   /* 3 блока MTT: Теория -> Префлоп (BTN/CO) -> Постфлоп */
 var UNLOCK_KEEP = 40;
 /* настраиваемые числа: интервалы повторов (оценка, SPEC п. 8.3), предел очереди, окно заморозки серии дней */
 var CFG = {reviewIntervals: [1, 2, 4, 8, 16], reviewMax: 60, freezeDays: 7};
@@ -5818,11 +5881,12 @@ function setLevel(lv){
 /* открыт ли раздел (id темы: K, P, ...): по уровню или открыт вручную; уровень не выбран: как new */
 function levelAllows(id){
   if (typeof id !== 'string' || !goodKey(id)) return false;
+  if (id === 'K') return true;   /* Комбинации доступны в свободной практике всегда */
   if (s.set.unlocked.indexOf(id) >= 0) return true;
   var lv = s.set.level || 'new';
   if (lv === 'pro') return true;
   if (PATH.new.indexOf(id) >= 0) return true;
-  return lv === 'mid' && PATH.mid.indexOf(id) >= 0;
+  return lv === 'mid' && (PATH.mid.indexOf(id) >= 0 || ['P', 'S', 'M', '3B'].indexOf(id) >= 0);
 }
 /* открыть (on не false) или закрыть раздел вручную; true, если список изменился */
 function unlock(id, on){
@@ -7083,6 +7147,44 @@ ui.rangeGrid = function(o){
   return s + '</div>';
 };
 
+
+/* ui.sprGrid(chartId, {me, pick, title, note}) -> HTML: матрица 13x13 с точным делением цветов по частотам PDF */
+ui.sprGrid = function(chartId, o){
+  o = o || {};
+  const ch = PT.sprCharts && PT.sprCharts[chartId];
+  if (!ch) return '';
+  const COL = {p: '#7B35B5', r: '#C93B3F', c: '#1D8E9E', f: '#232C29'};
+  const ORD = ['p', 'r', 'c', 'f'];
+  let s = '<div class="rg-w">' + (o.title !== false ? '<div class="rg-t">' + esc(o.title || ch.title) + '</div>' : '') + '<div class="rg" role="grid">';
+  for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) {
+    const code = gridCode(i, j);
+    const freqs = PT.sprCell(chartId, code);
+    const isFoldOnly = freqs.f === 100 && Object.keys(freqs).length === 1;
+    let bg = COL.f;
+    if (!isFoldOnly) {
+      let stops = [], acc = 0;
+      ORD.forEach(function(k){
+        const v = freqs[k] || 0;
+        if (v > 0) {
+          stops.push(COL[k] + ' ' + acc + '% ' + (acc + v) + '%');
+          acc += v;
+        }
+      });
+      bg = stops.length === 1 ? stops[0].split(' ')[0] : 'linear-gradient(to bottom,' + stops.join(',') + ')';
+    }
+    s += '<div class="rc spr' + (isFoldOnly ? ' sp-fold' : '') + (code === o.me ? ' me' : '') + (o.pick ? ' pick' : '') + '" style="background:' + bg + '" data-code="' + code + '">' + gridLabel(i, j) + '</div>';
+  }
+  s += '</div><div class="rg-leg">';
+  if (ch.hasPush) s += '<span><i class="sp-p"></i>Пуш (' + PT.fmt.n(ch.pct.p) + '%)</span>';
+  s += '<span><i class="sp-r"></i>3-бет (' + PT.fmt.n(ch.pct.r) + '%)</span>';
+  s += '<span><i class="sp-c"></i>Колл (' + PT.fmt.n(ch.pct.c) + '%)</span>';
+  s += '<span><i class="sp-f"></i>Фолд</span>';
+  if (o.me) s += '<span><i class="me"></i>твоя рука</span>';
+  s += '</div>';
+  if (o.note !== false) s += '<div class="rg-note">' + esc(typeof o.note === 'string' ? o.note : 'Два цвета в клетке = смешанная стратегия (например 50% / 50%). Нажми на клетку для точных процентов.') + '</div>';
+  return s + '</div>';
+};
+
 /* ---------- выбор карт ---------- */
 /* cardPicker({title, count, min, taken: [Card], preset: [Card]}) -> Promise<[Card] | null> */
 ui.cardPicker = function(o){
@@ -7305,9 +7407,9 @@ ui.playLayout = function(o){
 
 /* ---------- публичная версия: три уровня игрока ---------- */
 ui.LEVELS = [
-  {id: 'novice', title: 'Новичок', sub: 'Знаю правила или учу их', icon: 'sprout', tone: 'green', unlock: ''},
-  {id: 'amateur', title: 'Любитель', sub: 'Играю, хочу систему', icon: 'target', tone: 'blue', unlock: 'Откроется на уровне Любитель'},
-  {id: 'strong', title: 'Сильный', sub: 'Знаю диапазоны', icon: 'trophy', tone: 'gold', unlock: 'Откроется на уровне Сильный'}
+  {id: 'novice', title: 'Блок 1 · Теория MTT', sub: 'Терминология, блайнды, улицы, математика и ставки', icon: 'book', tone: 'green', unlock: ''},
+  {id: 'amateur', title: 'Блок 2 · Префлоп MTT', sub: 'Чарты 30 ББ (MTICM): Баттон (4 спота) и Катофф (4 спота)', icon: 'target', tone: 'blue', unlock: 'Откроется в Блоке 2 (Префлоп)'},
+  {id: 'strong', title: 'Блок 3 · Постфлоп MTT', sub: 'Доски, дро, контбеты, +EV, баббл ICM и соперники', icon: 'trophy', tone: 'gold', unlock: 'Откроется в Блоке 3 (Постфлоп)'}
 ];
 ui.levelById = function(id){ return ui.LEVELS.filter(function(l){ return l.id === id; })[0] || null; };
 /* levelPicker(onPick, {current, title}) -> Element: вопрос «Как ты играешь?» и три крупные карточки; onPick получает id: 'novice' | 'amateur' | 'strong' */
@@ -7936,31 +8038,45 @@ home.ymd = ymd; home.addDays = addDays; home.dateLabel = dateLabel; home.WD = WD
 const P2U = {new: 'novice', mid: 'amateur', pro: 'strong'};
 const U2P = {novice: 'new', amateur: 'mid', strong: 'pro'};
 home.P2U = P2U; home.U2P = U2P;
-home.LEVEL_NAME = {new: 'Новичок', mid: 'Любитель', pro: 'Сильный'};
+home.LEVEL_NAME = {new: 'Блок 1 · Теория', mid: 'Блок 2 · Префлоп', pro: 'Блок 3 · Постфлоп'};
 home.NEXT_LEVEL = {new: 'mid', mid: 'pro'};
 
 /* ================= темы тренировок ================= */
 /* порядок пути: K P R D F (новичок), S M B O T (любитель), C L X U (сильный) */
 home.TOPICS = [
-  {id: 'K', name: 'Комбинации', lv: 'new', why: 'Сколько разных рук получается из двух карт'},
-  {id: 'P', name: 'До флопа', lv: 'new', why: 'Какие руки играть с каждого места'},
-  {id: 'R', name: 'Сила руки', lv: 'new', why: 'Насколько сильна твоя рука на этой доске'},
-  {id: 'D', name: 'Дро', lv: 'new', why: 'Когда дро стоит своей цены'},
-  {id: 'F', name: 'После флопа', lv: 'new', why: 'Что делать с рукой после флопа'},
-  {id: 'S', name: 'Короткий стек', lv: 'mid', why: 'Ставишь все фишки или сбрасываешь, когда их мало'},
-  {id: 'M', name: 'Средний стек', lv: 'mid', why: 'Рейз или ол-ин со средним стеком'},
-  {id: 'B', name: 'Пузырь', lv: 'mid', why: 'Как играть, когда до очков один вылет'},
-  {id: 'O', name: 'Соперники', lv: 'mid', why: 'Как играть против разных типов игроков'},
-  {id: 'T', name: 'Стадии', lv: 'mid', why: 'Как менять игру по ходу турнира'},
-  {id: 'C', name: 'Текстуры и контбет', lv: 'pro', why: '6 текстур доски: спаренная, монотонная, 6-5-4, сухая'},
-  {id: '3B', name: '3-бет, 4-бет и рестил', lv: 'pro', why: 'Почему K6s/A5s — блеф 3-бет, а K8o — фолд'},
-  {id: 'EV', name: 'Математика +EV', lv: 'mid', why: 'Шансы банка, эквити и колл на дистанции'},
-  {id: 'L', name: 'Поляризация', lv: 'pro', why: 'Сильные руки и блефы в одной ставке'},
-  {id: 'X', name: 'Блокеры', lv: 'pro', why: 'Как твои карты влияют на выбор блефа'},
-  {id: 'U', name: 'Хедз-ап', lv: 'pro', why: 'Ставишь все фишки или сбрасываешь, один на один'}
+  {id: 'T1', name: 'Торговля и действия', lv: 'new', why: 'Бэт, овербэт, потбэт, рейз, 3-бет, колд-колл, лимп, пуш'},
+  {id: 'T2', name: 'Блайнды, ББ, Анте и ABI', lv: 'new', why: 'Рассадка СБ/ББ, перевод фишек в ББ, анте и расчёт ABI'},
+  {id: 'T3', name: 'Улицы и виды игроков', lv: 'new', why: 'Префлоп–шоудаун и типы: Регуляр, Акула, Fish, VIP'},
+  {id: 'T4', name: 'Карты, дро, ИТМ и Баббл', lv: 'new', why: 'Поккет, коннектор, OESD (8 аутов), гатшот (4), кулер, баббл'},
+  {id: 'T5', name: 'Математика MTT и VPIP', lv: 'new', why: 'Эквити, шансы банка, EV и расчёт VPIP в HUD'},
+  {id: 'T6', name: 'Донкбет и Пробет', lv: 'new', why: 'Отличие контбета, донкбета и пробета на реальных раздачах'},
+  {id: 'K', name: 'Комбинации', lv: 'new', why: 'Какая комбинация из 5 карт сильнее и кто забирает банк'},
+  {id: 'B_EP', name: 'BTN vs EP (30 ББ)', lv: 'mid', why: 'Баттон против ранней позиции: 3-бет 7,6%, колл 8,8%'},
+  {id: 'B_LJ', name: 'BTN vs LJ (30 ББ)', lv: 'mid', why: 'Баттон против лоуджека: расширяем колл до 22 и 87s'},
+  {id: 'B_HJ', name: 'BTN vs HJ (30 ББ)', lv: 'mid', why: 'Баттон против хайджека: появляется Пуш 30 ББ (KJs, QJs)'},
+  {id: 'B_CO', name: 'BTN vs CO (30 ББ)', lv: 'mid', why: 'Баттон против катоффа: пуши KTs/QTs/JTs/88 и широкий 3-бет'},
+  {id: 'C_EP', name: 'CO vs EP (30 ББ)', lv: 'mid', why: 'Катофф против ранней (2 ББ): самый узкий диапазон (12,7%)'},
+  {id: 'C_MP', name: 'CO vs MP (30 ББ)', lv: 'mid', why: 'Катофф против средней (2 ББ): подключаем K9s, ATo, 55'},
+  {id: 'C_LJ', name: 'CO vs LJ (30 ББ)', lv: 'mid', why: 'Катофф против лоуджека (2 ББ): 3-бет 7,9%, колл 7,9%'},
+  {id: 'C_HJ', name: 'CO vs HJ (30 ББ)', lv: 'mid', why: 'Катофф против хайджека (2 ББ): 99/AQo в чистый 3-бет, 44 в колл'},
+  {id: 'P', name: 'До флопа (открытие)', lv: 'mid', why: 'Какие руки играть с каждой позиции в MTT'},
+  {id: 'S', name: 'Короткий стек (Пуш-фолд)', lv: 'mid', why: 'Олл-ин или фолд при коротком стеке ≤ 12 ББ'},
+  {id: 'M', name: 'Средний стек (12–22 ББ)', lv: 'mid', why: 'Мини-рейз, рестил-пуш и защита Большого блайнда'},
+  {id: '3B', name: '3-бет, 4-бет и рестил', lv: 'mid', why: 'Вэлью, колл и блефы с блокерами (A5s, K6s vs K8o)'},
+  {id: 'R', name: 'Сила руки на доске', lv: 'pro', why: 'Категории рук после флопа с учётом опасности доски'},
+  {id: 'D', name: 'Игра с дро', lv: 'pro', why: 'Ауты, правило 4 и 2, колл или фолд против ставки'},
+  {id: 'F', name: 'Базовый постфлоп', lv: 'pro', why: 'Добор с сильными руками, пот-контроль со средними'},
+  {id: 'EV', name: 'Математика +EV', lv: 'pro', why: 'Шансы банка, эквити и матожидание колла на дистанции'},
+  {id: 'C', name: 'Текстуры и контбет', lv: 'pro', why: '6 текстур доски: сухая, спаренная, монотонная, 6-5-4'},
+  {id: 'B', name: 'Баббл (Пузырь) и ICM', lv: 'pro', why: 'Давление чиплидера и защита среднего стека перед ИТМ'},
+  {id: 'O', name: 'Подстройка под соперников', lv: 'pro', why: 'Эксплойт станции, скалы, маньяка и регуляра'},
+  {id: 'T', name: 'Стадии турнира MTT', lv: 'pro', why: 'Смена стратегии от старта до призов и финалки'},
+  {id: 'L', name: 'Поляризация на ривере', lv: 'pro', why: 'Вэлью и блефы в крупном сайзинге'},
+  {id: 'X', name: 'Блокеры', lv: 'pro', why: 'Как твои карты сокращают натсы соперника'},
+  {id: 'U', name: 'Хедз-ап (1 на 1)', lv: 'pro', why: 'Финальная дуэль: широкие диапазоны и позиция SB/BTN'}
 ];
 home.topic = function(id){ return home.TOPICS.filter(function(t){ return t.id === id; })[0] || null; };
-home.lockLabel = function(topicLv){ return topicLv === 'pro' ? 'Сильный' : 'Любитель'; };
+home.lockLabel = function(topicLv){ return topicLv === 'pro' ? 'Блок 3 · Постфлоп' : 'Блок 2 · Префлоп'; };
 
 /* ================= реестр экранов и маршруты ================= */
 /* PT.ui.screen оборачивается один раз: все экраны с номером выше 70 попадают в реестр, так можно проверить, есть ли экран */
@@ -8246,13 +8362,13 @@ home.focus = function(){
 ui.screen('welcome', {render: function(root){
   root.classList.add('wl');
   root.appendChild(h('div.wl-brand', {html: A.logo(60)}));
-  root.appendChild(h('div.wl-name', 'Покер Тренер'));
-  root.appendChild(h('p.wl-pitch', 'Турниры Sit&Go против соперников разных типов, тренер рядом и короткие уроки. Без регистрации.'));
+  root.appendChild(h('div.wl-name', 'MTT Покер Тренер'));
+  root.appendChild(h('p.wl-pitch', 'Пошаговая подготовка к турнирам MTT: Теория → Префлоп → Постфлоп и практика за столом.'));
   root.appendChild(ui.levelPicker(function(uid){
     const lv = U2P[uid];
     if (!lv || !PT.store.setLevel(lv)) return;
     ui.go('course', null, {reset: true, dir: 'fade'});
-  }, {title: 'Как ты играешь?'}));
+  }, {title: 'С какого блока начнём?'}));
 }});
 
 /* ================= главная ================= */
@@ -8290,14 +8406,14 @@ ui.screen('home', {tab: 'home', render: function(root){
   const lvPill = h('button.pill.gold.v8-lvbtn', {type: 'button', onClick: function(){
     let sh = null;
     sh = ui.sheet({
-      title: 'Уровень обучения',
+      title: 'Блок обучения MTT',
       body: ui.levelPicker(function(uid){
         const lv = U2P[uid];
         if (!lv || !S.setLevel(lv)) return;
         if (sh && sh.close) sh.close();
-        ui.toast('Уровень: ' + home.LEVEL_NAME[lv], 'gold');
+        ui.toast('Выбран: ' + home.LEVEL_NAME[lv], 'gold');
         ui.go('home', null, {replace: true, dir: 'fade'});
-      }, {current: P2U[pl], title: 'Выбери свой уровень'}),
+      }, {current: P2U[pl], title: 'Переключить блок курса'}),
       actions: [{label: 'Закрыть', kind: 'ghost'}]
     });
   }}, home.LEVEL_NAME[pl] || 'Новичок');
@@ -8342,9 +8458,9 @@ ui.screen('home', {tab: 'home', render: function(root){
   body.appendChild(h('div.card.felt.v8-hero',
     h('div.v8-hero-top',
       h('div.v8-hero-b',
-        h('span.v8-kicker', 'ПРАКТИКА ЗА СТОЛОМ'),
-        h('h2', saved ? 'Турнир на паузе' : 'Турнир Sit&Go'),
-        h('p', 'Игра против 5 типов соперников с подсказками тренера на каждом ходе.')),
+        h('span.v8-kicker', 'ТУРНИРНАЯ ПРАКТИКА MTT'),
+        h('h2', saved ? 'Турнир на паузе' : 'Турнирный стол 8-max'),
+        h('p', 'Отработка решений против 5 типов соперников с подсказками тренера.')),
       h('span.v8-hero-ring', {html: ringHtml})),
     h('div.v8-hero-acts',
       h('button.btn.primary.lg', {type: 'button', onClick: function(){ if (saved) home.launch.resume(); else home.launch.tour(); }},
@@ -9364,28 +9480,42 @@ const D = PT.drills = PT.drills || {};
 /* ------------------------------------------------------------------ каталог тем ------------------------------------------------------------------ */
 /* lv: с какого уровня тема открыта (как PT.store.levelAllows): new | mid | pro */
 const TOPICS = [
-  {id: 'K', name: 'Комбинации', desc: 'Какая рука сильнее и кто выиграл', icon: 'cards', tone: 'blue', lv: 'new', block: 'Комбинации'},
-  {id: 'P', name: 'До флопа', desc: 'Рейз, колл или фолд с учётом места', icon: 'target', tone: 'green', lv: 'new'},
-  {id: 'R', name: 'Сила руки', desc: 'Что у тебя на этой доске', icon: 'shield', tone: 'gold', lv: 'new', block: 'Сила руки'},
-  {id: 'D', name: 'С дро', desc: 'Ждёшь карту: колл или фолд', icon: 'bolt', tone: 'violet', lv: 'new'},
-  {id: 'F', name: 'После флопа', desc: 'Ставка, чек, колл или фолд', icon: 'chip', tone: 'green', lv: 'new'},
-  {id: 'S', name: 'Короткий стек', desc: 'Ол-ин или фолд, когда фишек мало', icon: 'bolt', tone: 'red', lv: 'mid'},
-  {id: 'M', name: 'Средний стек', desc: 'Рейз, ол-ин или фолд, без колла', icon: 'chart', tone: 'blue', lv: 'mid'},
-  {id: 'B', name: 'Пузырь', desc: 'Один шаг до призов: кто давит, кто бережётся', icon: 'trophy', tone: 'gold', lv: 'mid'},
-  {id: 'O', name: 'Тип соперника', desc: 'Станция, скала, маньяк: разные ходы', icon: 'profile', tone: 'blue', lv: 'mid'},
-  {id: 'T', name: 'Стадии турнира', desc: 'Начало, пузырь, призы', icon: 'calendar', tone: 'violet', lv: 'mid'},
-  {id: 'U', name: 'Хедз-ап', desc: 'Один на один: играй шире', icon: 'medal', tone: 'red', lv: 'pro'},
-  {id: 'C', name: 'Текстуры и контбет', desc: '6 текстур доски: спаренная, монотонная, 6-5-4, сухая', icon: 'grid', tone: 'violet', lv: 'pro'},
-  {id: '3B', name: '3-бет, 4-бет и рестил', desc: 'Почему K6s/A5s — блеф 3-бет, а K8o — фолд', icon: 'bolt', tone: 'red', lv: 'pro'},
-  {id: 'EV', name: 'Математика +EV', desc: 'Шансы банка, эквити и колл на дистанции', icon: 'chart', tone: 'green', lv: 'mid'},
-  {id: 'L', name: 'Поляризация', desc: 'Сколько ставить на ривере', icon: 'chart', tone: 'gold', lv: 'pro'},
-  {id: 'X', name: 'Блокеры', desc: 'Блеф, когда нужная карта у тебя', icon: 'brain', tone: 'green', lv: 'pro'}
+  {id: 'T1', name: 'Торговля и действия', desc: 'Бэт, овербэт, потбэт, рейз, 3-бет, колд-колл, чек, лимп, пуш', icon: 'chip', tone: 'green', lv: 'new', block: 'Блок 1 · Теория MTT'},
+  {id: 'T2', name: 'Блайнды, ББ, Анте и ABI', desc: 'Рассадка СБ и ББ, перевод стека в ББ, анте и расчёт ABI', icon: 'chart', tone: 'blue', lv: 'new', block: 'Блок 1 · Теория MTT'},
+  {id: 'T3', name: 'Улицы и виды игроков', desc: 'Префлоп, флоп, тёрн, ривер, шоудаун и типы соперников', icon: 'profile', tone: 'gold', lv: 'new', block: 'Блок 1 · Теория MTT'},
+  {id: 'T4', name: 'Карты, дро, ИТМ и Баббл', desc: 'Поккет, коннектор, OESD (8 аутов), гатшот (4), кулер, баббл', icon: 'cards', tone: 'violet', lv: 'new', block: 'Блок 1 · Теория MTT'},
+  {id: 'T5', name: 'Математика MTT и VPIP', desc: 'Эквити, шансы банка, EV и расчёт VPIP в HUD', icon: 'brain', tone: 'green', lv: 'new', block: 'Блок 1 · Теория MTT'},
+  {id: 'T6', name: 'Донкбет и Пробет', desc: 'Отличие контбета, донкбета и пробета на примерах', icon: 'bolt', tone: 'red', lv: 'new', block: 'Блок 1 · Теория MTT'},
+  {id: 'K', name: 'Комбинации', desc: 'Какая рука сильнее и кто выиграл банк', icon: 'cards', tone: 'blue', lv: 'new', block: 'База'},
+  {id: 'B_EP', name: 'BTN vs EP (30 ББ)', desc: 'Баттон против ранней позиции (MTICM): 3-бет, колл или фолд', icon: 'target', tone: 'blue', lv: 'mid', block: 'Блок 2 · Префлоп (Баттон)'},
+  {id: 'B_LJ', name: 'BTN vs LJ (30 ББ)', desc: 'Баттон против лоуджека (MTICM): защита 19,1% рук', icon: 'target', tone: 'blue', lv: 'mid', block: 'Блок 2 · Префлоп (Баттон)'},
+  {id: 'B_HJ', name: 'BTN vs HJ (30 ББ)', desc: 'Баттон против хайджека (MTICM): 3-бет, Пуш 30 ББ, колл', icon: 'bolt', tone: 'violet', lv: 'mid', block: 'Блок 2 · Префлоп (Баттон)'},
+  {id: 'B_CO', name: 'BTN vs CO (30 ББ)', desc: 'Баттон против катоффа (MTICM): широкий 3-бет и пуши 30 ББ', icon: 'bolt', tone: 'red', lv: 'mid', block: 'Блок 2 · Префлоп (Баттон)'},
+  {id: 'C_EP', name: 'CO vs EP (30 ББ)', desc: 'Катофф против ранней (2 ББ MTICM): узкая защита 12,7%', icon: 'shield', tone: 'green', lv: 'mid', block: 'Блок 2 · Префлоп (Катофф)'},
+  {id: 'C_MP', name: 'CO vs MP (30 ББ)', desc: 'Катофф против средней (2 ББ MTICM): защита 13,9% рук', icon: 'shield', tone: 'green', lv: 'mid', block: 'Блок 2 · Префлоп (Катофф)'},
+  {id: 'C_LJ', name: 'CO vs LJ (30 ББ)', desc: 'Катофф против лоуджека (2 ББ MTICM): 3-бет 7,9% / колл 7,9%', icon: 'chart', tone: 'gold', lv: 'mid', block: 'Блок 2 · Префлоп (Катофф)'},
+  {id: 'C_HJ', name: 'CO vs HJ (30 ББ)', desc: 'Катофф против хайджека (2 ББ MTICM): активный 3-бет 8,6%', icon: 'chart', tone: 'gold', lv: 'mid', block: 'Блок 2 · Префлоп (Катофф)'},
+  {id: 'P', name: 'До флопа (открытие)', desc: 'Рейз, колл или фолд с учётом позиции', icon: 'target', tone: 'green', lv: 'mid'},
+  {id: 'S', name: 'Короткий стек (Пуш-фолд)', desc: 'Олл-ин или фолд, когда фишек мало (≤ 12 ББ)', icon: 'bolt', tone: 'red', lv: 'mid'},
+  {id: 'M', name: 'Средний стек (12–22 ББ)', desc: 'Мини-рейз, рестил-пуш и защита ББ', icon: 'chart', tone: 'blue', lv: 'mid'},
+  {id: '3B', name: '3-бет, 4-бет и рестил', desc: 'Почему A5s/K6s — 3-бет блеф, а K8o — фолд', icon: 'bolt', tone: 'red', lv: 'mid'},
+  {id: 'R', name: 'Сила руки на доске', desc: 'Оценка руки после флопа с учётом доски', icon: 'shield', tone: 'gold', lv: 'pro', block: 'Сила руки'},
+  {id: 'D', name: 'Игра с дро', desc: 'Ждёшь карту: колл или фолд по шансам', icon: 'bolt', tone: 'violet', lv: 'pro'},
+  {id: 'F', name: 'Базовый постфлоп', desc: 'Ставка, чек, колл или фолд по улицам', icon: 'chip', tone: 'green', lv: 'pro'},
+  {id: 'EV', name: 'Математика +EV', desc: 'Шансы банка, эквити и колл на дистанции', icon: 'chart', tone: 'green', lv: 'pro'},
+  {id: 'C', name: 'Текстуры и контбет', desc: '6 текстур доски: сухая, спаренная, монотонная, 6-5-4', icon: 'grid', tone: 'violet', lv: 'pro'},
+  {id: 'B', name: 'Баббл (Пузырь) и ICM', desc: 'Давление перед призами и защита среднего стека', icon: 'trophy', tone: 'gold', lv: 'pro'},
+  {id: 'O', name: 'Подстройка под соперников', desc: 'Станция, скала, маньяк, регуляр: разные ходы', icon: 'profile', tone: 'blue', lv: 'pro'},
+  {id: 'T', name: 'Стадии турнира MTT', desc: 'Начало, средняя, баббл, ИТМ', icon: 'calendar', tone: 'violet', lv: 'pro'},
+  {id: 'L', name: 'Поляризация на ривере', desc: 'Вэлью и блефы в крупной ставке', icon: 'chart', tone: 'gold', lv: 'pro'},
+  {id: 'X', name: 'Блокеры', desc: 'Выбор блефа, когда нужная карта у тебя', icon: 'brain', tone: 'green', lv: 'pro'},
+  {id: 'U', name: 'Хедз-ап (1 на 1)', desc: 'Один на один: широкие диапазоны и позиция SB', icon: 'medal', tone: 'red', lv: 'pro'}
 ];
 const TOPIC = {};
 TOPICS.forEach(function(t){ TOPIC[t.id] = t; });
-/* путь из 12 шагов (SPEC 8.3) и экзамен любителя */
-const PATH = ['K', 'P', 'R', 'D', 'F', 'S', 'M', 'EV', 'B', 'O', 'T', '3B', 'C', 'L', 'X', 'U'];
-const EXAM = {total: 30, need: 24, pool: ['K', 'P', 'R', 'D', 'F', 'S', 'M', 'B', 'O', 'T']};
+/* путь MTT: Блок 1 (T1..T6) -> Блок 2 (Префлоп) -> Блок 3 (Постфлоп) */
+const PATH = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ', 'R', 'D', 'F', 'EV', 'C', 'B', 'O', 'T', 'L', 'X', 'U'];
+const EXAM = {total: 30, need: 24, pool: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'K', 'P', 'S', 'M', '3B', 'R', 'D', 'F', 'EV', 'B', 'O']};
 const CFG = D.cfg = {lesson: 10, passPct: 0.8, stars: [5, 7, 9], dailyN: 10, dailyXp: 50, maxRetry: 2};
 D.TOPICS = TOPICS; D.TOPIC = TOPIC; D.PATH = PATH; D.EXAM = EXAM;
 
@@ -10217,7 +10347,1033 @@ function genK(rnd, seed){
   };
 }
 
-const GEN = {P: genP, M: genM, S: genS, F: genF, D: genD, R: genR, B: genB, T: genT, U: genU, O: genO, C: genC, L: genL, X: genX, K: genK, '3B': gen3B, EV: genEV};
+
+/* ------------------------------------------------------------------ Блок 1: Теория MTT (6 уроков по PDF, 60 уникальных практических задач) ------------------------------------------------------------------ */
+const THEORY_BANK = {
+  T1: [
+    {
+      sit: 'Торговля · префлоп',
+      banner: 'РАЗДАЧА • ПРЕФЛОП',
+      headline: 'Оппонент сделал рейз 2 ББ, а ты повышаешь до 6 ББ',
+      q: 'Как называется твой ререйз до 6 ББ в ответ на чужой опен-рейз?',
+      opts: [
+        {id: 'a', label: '3-бет (Трибет)', sub: 'Повышение чужого рейза', kind: 'aggr'},
+        {id: 'b', label: 'Лимп', sub: 'Вход коллом ББ', kind: 'passive'},
+        {id: 'c', label: 'Колд-колл', sub: 'Уравнивание рейза', kind: 'passive'},
+        {id: 'd', label: 'Овербэт', sub: 'Ставка больше банка', kind: 'allin'}
+      ],
+      best: 'a',
+      why: 'Повышение ставки в ответ на чужой рейз называется трибетом (3-бет). На префлопе 1-я ставка — это Большой блайнд, 2-я — опен-рейз, 3-я — твой ререйз (3-бет).',
+      more: 'Пример из курса: оппонент открылся 2 ББ, ты делаешь ререйз 5–6 ББ — это 3-бет.'
+    },
+    {
+      sit: 'Торговля · ривер',
+      banner: 'РАЗДАЧА • РИВЕР • БАНК 12 ББ',
+      headline: 'В банке 12 ББ. Ты ставишь 18 ББ (150% банка)',
+      q: 'Как называется ставка размером больше текущего банка?',
+      opts: [
+        {id: 'a', label: 'Потбэт (PotBet)', sub: 'Ровно размер банка', kind: 'aggr'},
+        {id: 'b', label: 'Овербэт (OverBet)', sub: 'Больше размера банка', kind: 'allin'},
+        {id: 'c', label: '3-бет', sub: 'Повышение рейза', kind: 'aggr'},
+        {id: 'd', label: 'Лимп', sub: 'Колл большого блайнда', kind: 'passive'}
+      ],
+      best: 'b',
+      why: 'Овербэт (OverBet) — это ставка, превышающая размер текущего банка (в нашем примере 18 ББ в банк 12 ББ).',
+      more: 'Потбэт (PotBet) — ставка ровно в размер банка (12 ББ в банк 12 ББ).'
+    },
+    {
+      sit: 'Торговля · тёрн',
+      banner: 'РАЗДАЧА • ТЁРН • БАНК 10 ББ',
+      headline: 'В банке 10 ББ. Соперник ставит ровно 10 ББ',
+      q: 'Как называется ставка, точно равная размеру банка?',
+      opts: [
+        {id: 'a', label: 'Потбэт (PotBet)', sub: '100% от банка', kind: 'aggr'},
+        {id: 'b', label: 'Овербэт (OverBet)', sub: 'Больше банка', kind: 'allin'},
+        {id: 'c', label: 'Колд-колл', sub: 'Уравнивание', kind: 'passive'},
+        {id: 'd', label: 'Рейз', sub: 'Повышение чужой ставки', kind: 'aggr'}
+      ],
+      best: 'a',
+      why: 'Потбэт (PotBet) — ставка размером ровно 100% текущего банка (10 ББ в банк 10 ББ).',
+      more: 'Чтобы заколлировать потбэт, сопернику нужно минимум 33% эквити.'
+    },
+    {
+      sit: 'Торговля · префлоп',
+      banner: 'РАЗДАЧА • ПРЕФЛОП',
+      headline: 'До тебя все сбросили. Ты просто подкладываешь 1 ББ вместо рейза',
+      q: 'Как называется вход в раздачу обычным коллом Большого блайнда без повышения?',
+      opts: [
+        {id: 'a', label: 'Чек (Check)', sub: 'Пропуск хода', kind: 'passive'},
+        {id: 'b', label: 'Лимп (Limp)', sub: 'Колл ББ вместо рейза', kind: 'passive'},
+        {id: 'c', label: '3-бет', sub: 'Ререйз', kind: 'aggr'},
+        {id: 'd', label: 'Фолд (Fold)', sub: 'Сброс карт', kind: 'fold'}
+      ],
+      best: 'b',
+      why: 'Лимп (Limp) — это пассивный вход в игру через обычный колл размера Большого блайнда вместо повышения (рейза).',
+      more: 'Чек на префлопе доступен только Большому блайнду, если никто не повышал. Первым с других позиций зайти чеком нельзя.'
+    },
+    {
+      sit: 'Торговля · префлоп',
+      banner: 'РАЗДАЧА • ПРЕФЛОП',
+      headline: 'Игрок на CO сделал рейз 2,5 ББ. Ты на BTN (фишки ещё не вкладывал) и просто уравниваешь 2,5 ББ',
+      q: 'Как называется такое действие?',
+      opts: [
+        {id: 'a', label: 'Колд-колл (Cold call)', sub: 'Колл чужого рейза', kind: 'passive'},
+        {id: 'b', label: 'Лимп', sub: 'Колл ББ', kind: 'passive'},
+        {id: 'c', label: '3-бет', sub: 'Повышение рейза', kind: 'aggr'},
+        {id: 'd', label: 'Чек', sub: 'Пропуск хода', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Колд-колл (Cold call / «колл по холодной») — уравнивание чужого рейза, когда ты ещё не вкладывал фишки в этот круг торговли.',
+      more: 'Термин «флэт-колл» (Flat call) шире: так называют любой пассивный колл в ситуации, где можно было сыграть рейз/3-бет.'
+    },
+    {
+      sit: 'Торговля · флоп',
+      banner: 'РАЗДАЧА • ФЛОП',
+      headline: 'На флопе соперник поставил 4 ББ. Можешь ли ты нажать «Чек»?',
+      q: 'Когда за столом разрешено действие Чек (Check)?',
+      opts: [
+        {id: 'a', label: 'Только если до тебя не было ставок', sub: 'В этом круге торговли', kind: 'passive'},
+        {id: 'b', label: 'В любой момент один раз за раздачу', sub: 'Даже против ставки', kind: 'fold'},
+        {id: 'c', label: 'Только на префлопе с любой позиции', sub: 'До выхода флопа', kind: 'fold'},
+        {id: 'd', label: 'Только на ривере', sub: 'Перед вскрытием', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Чек (Check) — пропуск хода — возможен ТОЛЬКО если в текущем раунде торговли до тебя ещё никто не сделал ставку (или на ББ на префлопе, если никто не рейзил).',
+      more: 'Против ставки 4 ББ доступны только Фолд, Колл или Рейз (Олл-ин).'
+    },
+    {
+      sit: 'Торговля · флоп',
+      banner: 'РАЗДАЧА • ФЛОП',
+      headline: 'На флопе первый игрок ставит 3 ББ, а ты увеличиваешь ставку до 9 ББ',
+      q: 'Как называется увеличение ставки, сделанной предыдущим игроком?',
+      opts: [
+        {id: 'a', label: 'Бэт (Bet)', sub: 'Первая ставка на улице', kind: 'passive'},
+        {id: 'b', label: 'Рейз (Raise)', sub: 'Повышение чужой ставки', kind: 'aggr'},
+        {id: 'c', label: 'Лимп (Limp)', sub: 'Уравнивание ББ', kind: 'fold'},
+        {id: 'd', label: 'Фолд (Fold)', sub: 'Сброс карт', kind: 'fold'}
+      ],
+      best: 'b',
+      why: 'Первая ставка на улице — это Бэт (Bet). Повышение уже сделанной кем-то ставки называется Рейз (Raise).',
+      more: 'Если кто-то переповысит твой рейз — это будет уже 3-бет.'
+    },
+    {
+      sit: 'Торговля · олл-ин',
+      banner: 'ТУРНИР MTT • 3 ИГРОКА В БАНКЕ',
+      headline: 'У тебя 10 ББ, у двоих соперников по 30 ББ. Ты идёшь Олл-ин 10 ББ, оба коллируют и дальше торгуются между собой',
+      q: 'На какую часть фишек ты претендуешь, когда поставил Олл-ин самым коротким стеком?',
+      opts: [
+        {id: 'a', label: 'Только на основной банк (30 ББ + блайнды)', sub: 'Сверх твоего стека идёт побочный банк', kind: 'allin'},
+        {id: 'b', label: 'На все фишки, которые они ещё поставят', sub: 'Даже если у тебя 0 фишек', kind: 'fold'},
+        {id: 'c', label: 'Ни на что — при олл-ине карты сбрасываются', sub: 'Выход из раздачи', kind: 'fold'},
+        {id: 'd', label: 'Ровно на половину общего банка', sub: 'Делёж поровну', kind: 'passive'}
+      ],
+      best: 'a',
+      why: 'После олл-ина ты больше не участвуешь в торгах и претендуешь на основной банк (в который вложился ты и каждый соперник по 10 ББ). Всё, что двое глубоких поставят сверху, уходит в побочный банк между ними.',
+      more: 'Важное уточнение: если ты идёшь олл-ин один на один или со стеком больше соперника — ты претендуешь на весь банк целиком.'
+    },
+    {
+      sit: 'Торговля · префлоп',
+      banner: 'ТУРНИР MTT • СТЕК 9 ББ',
+      headline: 'У тебя 9 ББ, ты двигаешь все фишки в центр стола до флопа',
+      q: 'Каким термином чаще всего называют олл-ин первым словом или ререйзом в турнирах?',
+      opts: [
+        {id: 'a', label: 'Пуш (Push) / Олл-ин', sub: 'Ставка всех фишек', kind: 'allin'},
+        {id: 'b', label: 'Чек (Check)', sub: 'Пропуск хода', kind: 'passive'},
+        {id: 'c', label: 'Лимп (Limp)', sub: 'Колл 1 ББ', kind: 'passive'},
+        {id: 'd', label: 'Колд-колл', sub: 'Уравнивание рейза', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Олл-ин (All-in) и Пуш (Push) означают ставку «на все» оставшиеся фишки. Пушем обычно называют активный олл-ин (не колл чужого олл-ина).',
+      more: 'Когда фишек мало (до ~12 ББ), стратегия в турнире сводится к выбору Пуш или Фолд.'
+    },
+    {
+      sit: 'Торговля · дисциплина',
+      banner: 'РАЗДАЧА • ПРЕФЛОП',
+      headline: 'У тебя 7♣ 2♦ на ранней позиции. Ты сбрасываешь карты в пас',
+      q: 'Как называется сброс карт и отказ от дальнейшего участия в раздаче?',
+      opts: [
+        {id: 'a', label: 'Фолд (Fold)', sub: 'Пас, выход из раздачи', kind: 'fold'},
+        {id: 'b', label: 'Чек (Check)', sub: 'Остаться бесплатно', kind: 'passive'},
+        {id: 'c', label: 'Лимп (Limp)', sub: 'Зайти за 1 ББ', kind: 'passive'},
+        {id: 'd', label: 'Бэт (Bet)', sub: 'Сделать ставку', kind: 'aggr'}
+      ],
+      best: 'a',
+      why: 'Фолд (Fold) — пас, сброс карт и выход из текущей раздачи. Вы теряете только те фишки, которые уже вложили ранее.',
+      more: 'В MTT умение спокойно фолдить слабые руки — основа сохранения стека.'
+    }
+  ],
+  T2: [
+    {
+      sit: 'Блайнды · рассадка',
+      banner: 'ПОЗИЦИИ ЗА СТОЛОМ (ПО ЧАСОВОЙ СТРЕЛКЕ)',
+      headline: 'Баттон (кнопка дилера) сидит перед тобой. Слева от Баттона — Малый блайнд (СБ)',
+      q: 'Где сидит Большой блайнд (ББ) относительно Малого блайнда (СБ)?',
+      opts: [
+        {id: 'a', label: 'СЛЕВА от Малого блайнда (СБ)', sub: 'По часовой стрелке: BTN → SB → BB', kind: 'aggr'},
+        {id: 'b', label: 'Справа от Малого блайнда (СБ)', sub: 'На месте Баттона', kind: 'fold'},
+        {id: 'c', label: 'Напротив дилера через 3 места', sub: 'На средней позиции', kind: 'fold'},
+        {id: 'd', label: 'Места блайндов выбираются случайно', sub: 'Без порядка', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Игра всегда идёт по часовой стрелке: Баттон (BTN) → слева Малый блайнд (SB) → ещё левее Большой блайнд (BB). То есть ББ сидит СЛЕВА от СБ!',
+      more: 'Обрати внимание: в исходном PDF была опечатка («справа от СБ»). Мы её исправили — справа от СБ всегда сидит Баттон.'
+    },
+    {
+      sit: 'Блайнды · размер',
+      banner: 'ТУРНИР MTT • УРОВЕНЬ 100 / 200',
+      headline: 'Большой блайнд (ББ) равен 200 фишек',
+      q: 'Чему равен Малый блайнд (СБ) и кто его ставит?',
+      opts: [
+        {id: 'a', label: '100 фишек (0,5 ББ), ставит игрок слева от Баттона', sub: 'Обязательная ставка до сдачи карт', kind: 'passive'},
+        {id: 'b', label: '200 фишек (1 ББ), ставит Баттон', sub: 'Полный блайнд', kind: 'fold'},
+        {id: 'c', label: '20 фишек (10% ББ), ставят все игроки', sub: 'Это определение Анте', kind: 'fold'},
+        {id: 'd', label: '400 фишек (2 ББ), ставит первый игрок', sub: 'Двойная ставка', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Малый блайнд (SB) всегда равен половине Большого блайнда (0,5 ББ = 100 фишек) и ставится «вслепую» игроком слева от Баттона до раздачи карт.',
+      more: 'Обязательная ставка со всех игроков (~10% ББ) называется Анте, а не Малый блайнд.'
+    },
+    {
+      sit: 'Стек в ББ · расчёт',
+      banner: 'ТУРНИР MTT • БЛАЙНДЫ 100 / 200',
+      headline: 'У тебя 5 000 фишек, а Большой блайнд (ББ) = 200 фишек',
+      q: 'Сколько больших блайндов (ББ) составляет твой стек?',
+      opts: [
+        {id: 'a', label: '25 ББ', sub: '5 000 ÷ 200', kind: 'aggr'},
+        {id: 'b', label: '50 ББ', sub: '5 000 ÷ 100', kind: 'fold'},
+        {id: 'c', label: '20 ББ', sub: '5 000 ÷ 250', kind: 'fold'},
+        {id: 'd', label: '10 ББ', sub: '5 000 ÷ 500', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Стек всегда делим на размер БОЛЬШОГО блайнда (не малого!): 5 000 ÷ 200 = 25 ББ.',
+      more: 'Измерение в ББ позволяет сразу понимать глубину игры независимо от того, на каком уровне блайндов ты находишься.'
+    },
+    {
+      sit: 'Стек в ББ · расчёт',
+      banner: 'ТУРНИР MTT • БЛАЙНДЫ 300 / 600',
+      headline: 'У тебя 7 200 фишек при блайндах 300 / 600',
+      q: 'Какова глубина твоего стека в больших блайндах?',
+      opts: [
+        {id: 'a', label: '12 ББ', sub: '7 200 ÷ 600', kind: 'allin'},
+        {id: 'b', label: '24 ББ', sub: '7 200 ÷ 300', kind: 'fold'},
+        {id: 'c', label: '8 ББ', sub: '7 200 ÷ 900', kind: 'fold'},
+        {id: 'd', label: '15 ББ', sub: '7 200 ÷ 480', kind: 'fold'}
+      ],
+      best: 'a',
+      why: '7 200 ÷ 600 = 12 ББ. Это уже короткий стек — пора переходить к турнирной стратегии пуш-фолда.',
+      more: 'Частая ошибка новичков — смотреть на «большую цифру 7 200» и думать, что фишек много, хотя это всего 12 ББ.'
+    },
+    {
+      sit: 'Стек в ББ · расчёт',
+      banner: 'ТУРНИР MTT • БЛАЙНДЫ 500 / 1 000',
+      headline: 'У тебя 40 000 фишек, блайнды 500 / 1 000',
+      q: 'Сколько ББ у тебя в стеке?',
+      opts: [
+        {id: 'a', label: '40 ББ', sub: '40 000 ÷ 1 000', kind: 'passive'},
+        {id: 'b', label: '80 ББ', sub: '40 000 ÷ 500', kind: 'fold'},
+        {id: 'c', label: '20 ББ', sub: '40 000 ÷ 2 000', kind: 'fold'},
+        {id: 'd', label: '4 ББ', sub: '40 000 ÷ 10 000', kind: 'fold'}
+      ],
+      best: 'a',
+      why: '40 000 ÷ 1 000 = 40 ББ — комфортный глубокий турнирный стек для полноценной игры префлоп и постфлоп.',
+      more: 'В MTT при росте блайндов твой стек в ББ падает, даже если количество фишек не изменилось.'
+    },
+    {
+      sit: 'Анте · MTT',
+      banner: 'ТУРНИР MTT • СРЕДНЯЯ СТАДИЯ',
+      headline: 'Перед началом каждой раздачи в банк уходит дополнительный взнос помимо СБ и ББ',
+      q: 'Что такое Анте (Ante) в турнирном покере?',
+      opts: [
+        {id: 'a', label: 'Обязательный взнос до раздачи (~10% ББ со всех или 1 ББ от ББ)', sub: 'Увеличивает стартовый банк', kind: 'aggr'},
+        {id: 'b', label: 'Штраф за фолд на префлопе', sub: 'Платит тот, кто сбросил', kind: 'fold'},
+        {id: 'c', label: 'Комиссия покер-рума за вход', sub: 'Рейк турнира', kind: 'fold'},
+        {id: 'd', label: 'Добровольная ставка втёмную (страддл)', sub: 'По желанию игрока', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Анте (Ante) — небольшая обязательная ставка перед началом раздачи (~10% от ББ с каждого игрока, либо современный формат ББ-анте: 1 ББ за весь стол вносит Большой блайнд).',
+      more: 'Анте делает стартовый банк больше (~2,3–2,5 ББ вместо 1,5 ББ), поэтому в MTT с анте нужно активнее воровать блайнды.'
+    },
+    {
+      sit: 'ABI · расчёт',
+      banner: 'БАНКРОЛЛ MTT • СЕССИЯ',
+      headline: 'Ты сыграл два турнира: один за $10 и один за $5',
+      q: 'Чему равен твой ABI (Average Buy-In)?',
+      opts: [
+        {id: 'a', label: '$7,5', sub: '(10 + 5) ÷ 2', kind: 'aggr'},
+        {id: 'b', label: '$15', sub: 'Сумма входов', kind: 'fold'},
+        {id: 'c', label: '$5', sub: 'Минимальный бай-ин', kind: 'fold'},
+        {id: 'd', label: '$10', sub: 'Максимальный бай-ин', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'ABI (Average Buy-In) — средний бай-ин игрока. Складываем все входы и делим на число турниров: ($10 + $5) ÷ 2 = $7,5.',
+      more: 'Пример прямо из твоего PDF: ABI показывает средний лимит, который ты играешь.'
+    },
+    {
+      sit: 'ABI · расчёт',
+      banner: 'БАНКРОЛЛ MTT • 4 ТУРНИРА',
+      headline: 'За вечер ты загрузил 4 турнира: $2, $5, $5 и $8',
+      q: 'Какой у тебя ABI за эту сессию?',
+      opts: [
+        {id: 'a', label: '$5', sub: '(2 + 5 + 5 + 8) ÷ 4 = 20 ÷ 4', kind: 'aggr'},
+        {id: 'b', label: '$20', sub: 'Общая сумма загрузки', kind: 'fold'},
+        {id: 'c', label: '$6', sub: 'Ошибочный расчёт', kind: 'fold'},
+        {id: 'd', label: '$4', sub: 'Число турниров', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Общая загрузка = $2 + $5 + $5 + $8 = $20. Делим на 4 турнира → ABI = $5.',
+      more: 'В MTT банкролл обычно считают именно в количестве ABI (например, запас 100 ABI = $500 для ABI $5).'
+    },
+    {
+      sit: 'Блайнды · смысл',
+      banner: 'БАЗОВЫЕ ПРАВИЛА ПОКЕРА',
+      headline: 'Почему блайнды (SB и BB) называются «слепыми» ставками?',
+      q: 'Когда игроки вносят блайнды?',
+      opts: [
+        {id: 'a', label: 'До раздачи карт (вслепую)', sub: 'Чтобы в каждой раздаче был стимул бороться', kind: 'passive'},
+        {id: 'b', label: 'После того как посмотрели карты, но до флопа', sub: 'По силе руки', kind: 'fold'},
+        {id: 'c', label: 'Только если на флопе никто не поставил', sub: 'После чеков', kind: 'fold'},
+        {id: 'd', label: 'Только на финальном столе', sub: 'В призовой зоне', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Блайнд (Blind — «слепой») вносится двумя игроками принудительно ДО сдачи карт. Без блайндов все просто сидели бы и ждали пару тузов.',
+      more: 'Кнопка дилера (BTN) каждый раз сдвигается на 1 место по часовой стрелке, поэтому блайнды платят все по очереди.'
+    },
+    {
+      sit: 'Стек в ББ · сравнение',
+      banner: 'ТУРНИР MTT • ДВА СТОЛА',
+      headline: 'В турнире А у тебя 15 000 фишек при ББ 1 000. В турнире Б — 4 000 фишек при ББ 100',
+      q: 'В каком турнире у тебя на самом деле БОЛЬШЕ пространства для игры?',
+      opts: [
+        {id: 'a', label: 'В турнире Б (40 ББ против 15 ББ)', sub: 'Считаем в ББ, а не в фишках', kind: 'aggr'},
+        {id: 'b', label: 'В турнире А (15 000 > 4 000 фишек)', sub: 'Больше абсолютное число', kind: 'fold'},
+        {id: 'c', label: 'Одинаково, разницы нет', sub: 'Стек не важен', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'В турнире А у тебя 15 000 ÷ 1 000 = 15 ББ (уже средний/короткий стек). В турнире Б: 4 000 ÷ 100 = 40 ББ (глубокий стек). Абсолютное число фишек без ББ ничего не значит!',
+      more: 'В покер-румах удобно сразу включить в настройках отображение стеков в ББ.'
+    }
+  ],
+  T3: [
+    {
+      sit: 'Улицы раздачи',
+      banner: 'СТАДИИ РАЗДАЧИ',
+      headline: 'Игрокам раздали по 2 закрытые карты, на столе ещё пусто',
+      q: 'Как называется этот первый этап торговли?',
+      opts: [
+        {id: 'a', label: 'Префлоп (Preflop)', sub: 'До открытия общих карт', kind: 'passive'},
+        {id: 'b', label: 'Флоп (Flop)', sub: 'Первые 3 карты', kind: 'fold'},
+        {id: 'c', label: 'Тёрн (Turn)', sub: '4-я карта', kind: 'fold'},
+        {id: 'd', label: 'Шоудаун (Showdown)', sub: 'Вскрытие карт', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Префлоп (Preflop) — самый первый раунд торговли, когда на руках уже есть по 2 карманные карты, а общих карт на столе ещё нет.',
+      more: 'Порядок улиц: Префлоп → Флоп (3) → Тёрн (4-я) → Ривер (5-я) → Шоудаун.'
+    },
+    {
+      sit: 'Улицы раздачи',
+      banner: 'СТАДИИ РАЗДАЧИ',
+      headline: 'Торги до флопа завершились, и дилер открывает первые 3 общие карты на столе',
+      q: 'Как называется эта улица?',
+      opts: [
+        {id: 'a', label: 'Флоп (Flop)', sub: 'Первые 3 общие карты', kind: 'aggr'},
+        {id: 'b', label: 'Префлоп (Preflop)', sub: '0 карт на столе', kind: 'fold'},
+        {id: 'c', label: 'Тёрн (Turn)', sub: '4-я карта', kind: 'fold'},
+        {id: 'd', label: 'Ривер (River)', sub: '5-я карта', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Флоп (Flop) — второй раунд торговли, на котором выкладываются сразу 3 общие карты.',
+      more: 'После флопа впереди ещё 2 карты (тёрн и ривер), поэтому дро здесь имеют максимальные шансы доехать.'
+    },
+    {
+      sit: 'Улицы раздачи',
+      banner: 'СТАДИИ РАЗДАЧИ',
+      headline: 'На столе уже лежит 3 карты, и дилер выкладывает 4-ю общую карту',
+      q: 'Как называется этот третий раунд торговли?',
+      opts: [
+        {id: 'a', label: 'Тёрн (Turn)', sub: '4-я общая карта', kind: 'aggr'},
+        {id: 'b', label: 'Флоп (Flop)', sub: 'Первые 3 карты', kind: 'fold'},
+        {id: 'c', label: 'Ривер (River)', sub: '5-я общая карта', kind: 'fold'},
+        {id: 'd', label: 'Шоудаун (Showdown)', sub: 'Вскрытие', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Тёрн (Turn) — третий раунд торговли и появление 4-й общей карты на столе.',
+      more: 'На тёрне остаётся всего 1 карта впереди (ривер), поэтому цена колла с дро становится строже.'
+    },
+    {
+      sit: 'Улицы раздачи',
+      banner: 'СТАДИИ РАЗДАЧИ',
+      headline: 'Дилер выкладывает 5-ю, последнюю общую карту на стол',
+      q: 'Как называется заключительный раунд торговли?',
+      opts: [
+        {id: 'a', label: 'Ривер (River)', sub: '5-я и последняя карта', kind: 'aggr'},
+        {id: 'b', label: 'Тёрн (Turn)', sub: '4-я карта', kind: 'fold'},
+        {id: 'c', label: 'Шоудаун (Showdown)', sub: 'Само вскрытие после торгов', kind: 'passive'},
+        {id: 'd', label: 'Флоп (Flop)', sub: 'Первые 3 карты', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Ривер (River) — заключительный раунд торговли с выходом 5-й общей карты. На ривере дро уже либо закрылись, либо превратились в пустоту.',
+      more: 'Не путай Ривер и Шоудаун: на ривере ещё идут торги, а шоудаун наступает после них.'
+    },
+    {
+      sit: 'Улицы раздачи',
+      banner: 'СТАДИИ РАЗДАЧИ • РИВЕР',
+      headline: 'На ривере ты поставил 5 ББ, оппонент нажал колл — игроки открывают карты для определения победителя',
+      q: 'Как называется этот финал раздачи?',
+      opts: [
+        {id: 'a', label: 'Шоудаун (Showdown)', sub: 'Вскрытие карт и определение победителя', kind: 'aggr'},
+        {id: 'b', label: 'Ривер (River)', sub: 'Раунд торгов на 5-й карте', kind: 'fold'},
+        {id: 'c', label: 'Баббл (Bubble)', sub: 'Предпризовая стадия', kind: 'fold'},
+        {id: 'd', label: 'Кулер (Cooler)', sub: 'Столкновение натсов', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Шоудаун (Showdown) — момент вскрытия карт после завершения торгов на ривере (или при олл-ине), когда определяется победитель банка.',
+      more: 'Если соперник на ривере нажал Фолд, шоудауна нет — ты забираешь банк без показа карт.'
+    },
+    {
+      sit: 'Виды игроков',
+      banner: 'ТИПЫ СОПЕРНИКОВ ЗА СТОЛОМ',
+      headline: 'Опытный игрок, катает много турниров по системе, покер — его стабильный источник дохода',
+      q: 'Как называют такого игрока за столом?',
+      opts: [
+        {id: 'a', label: 'Регуляр (Regular)', sub: 'Системный опытный игрок', kind: 'aggr'},
+        {id: 'b', label: 'Fish (Рыба)', sub: 'Слабый игрок', kind: 'fold'},
+        {id: 'c', label: 'VIP / Любитель', sub: 'Играет для отдыха', kind: 'passive'},
+        {id: 'd', label: 'Автоответчик', sub: 'Всегда коллит', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Регуляр (Regular, «рег») — опытный покерист, который играет дисциплинированно, знает теорию и зарабатывает покером.',
+      more: 'В MTT стараемся избегать лишних заруб с сильными регулярами без позиции и искать прибыль за счёт слабых оппонентов.'
+    },
+    {
+      sit: 'Виды игроков',
+      banner: 'ТИПЫ СОПЕРНИКОВ ЗА СТОЛОМ',
+      headline: 'Игрок постоянно лимпит мусор, тащит слабые дро не по шансам и делает грубые ошибки',
+      q: 'Каким термином обозначают слабого игрока?',
+      opts: [
+        {id: 'a', label: 'Fish (Рыба)', sub: 'Слабый оппонент с множеством ошибок', kind: 'passive'},
+        {id: 'b', label: 'Акула (Shark)', sub: 'Опасный профи', kind: 'fold'},
+        {id: 'c', label: 'Регуляр (Regular)', sub: 'Опытный игрок', kind: 'fold'},
+        {id: 'd', label: 'Нитовый рег', sub: 'Тайтовый профи', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Fish (Рыба / фиш) — слабый игрок, совершающий много математических и стратегических ошибок. Именно фиши — главный источник прибыли в турнирах.',
+      more: 'Против рыбы лучше меньше блефовать и шире добирать с готовыми руками.'
+    },
+    {
+      sit: 'Виды игроков',
+      banner: 'ТИПЫ СОПЕРНИКОВ ЗА СТОЛОМ',
+      headline: 'Очень сильный, агрессивный профессионал, который тонко читает диапазоны и эксплуатирует чужие слабости',
+      q: 'Как называют самого опасного профессионала за столом?',
+      opts: [
+        {id: 'a', label: 'Акула (Shark)', sub: 'Сильный и опасный профи', kind: 'allin'},
+        {id: 'b', label: 'Fish (Рыба)', sub: 'Слабый игрок', kind: 'fold'},
+        {id: 'c', label: 'VIP / Любитель', sub: 'Играет ради удовольствия', kind: 'fold'},
+        {id: 'd', label: 'Лимпер', sub: 'Заходит коллом ББ', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Акула (Shark) — топ-профессионал, очень сильный и опасный игрок, который переигрывает даже обычных регуляров.',
+      more: 'В англоязычной среде классическая пара: Sharks (акулы) охотятся на Fish (рыбу).'
+    },
+    {
+      sit: 'Виды игроков',
+      banner: 'ТИПЫ СОПЕРНИКОВ ЗА СТОЛОМ',
+      headline: 'Человек зашёл в дорогой турнир вечером ради эмоций и отдыха, а не ради заработка',
+      q: 'Как называют такого участника и чем он отличается от «Рыбы»?',
+      opts: [
+        {id: 'a', label: 'VIP / Любитель — может играть как плохо, так и неплохо', sub: 'Играет ради удовольствия', kind: 'passive'},
+        {id: 'b', label: 'Регуляр — всегда играет ради прибыли', sub: 'Профессионал', kind: 'fold'},
+        {id: 'c', label: 'Акула — топ-профи лимита', sub: 'Опасный про', kind: 'fold'},
+        {id: 'd', label: 'Любитель всегда проигрывает каждую раздачу', sub: 'Неверное утверждение', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'VIP / Любитель (рекреационный игрок) — непрофессионал, который играет ради удовольствия. Как точно указано в курсе, любитель может играть и плохо, и вполне сносно.',
+      more: 'Недооценивать любителя опасно — сначала наблюдай за его конкретными раздачами.'
+    },
+    {
+      sit: 'Улицы раздачи · порядок',
+      banner: 'ПОЛНЫЙ ЦИКЛ РАЗДАЧИ',
+      headline: 'Назови правильную последовательность всех этапов одной раздачи',
+      q: 'Какой порядок стадий верный?',
+      opts: [
+        {id: 'a', label: 'Префлоп → Флоп → Тёрн → Ривер → Шоудаун', sub: '0 → 3 → 4 → 5 карт → вскрытие', kind: 'aggr'},
+        {id: 'b', label: 'Префлоп → Тёрн → Флоп → Ривер → Шоудаун', sub: 'Неверный порядок', kind: 'fold'},
+        {id: 'c', label: 'Флоп → Префлоп → Тёрн → Ривер → Шоудаун', sub: 'Неверный порядок', kind: 'fold'},
+        {id: 'd', label: 'Префлоп → Флоп → Ривер → Тёрн → Шоудаун', sub: 'Неверный порядок', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Верный порядок: Префлоп (2 свои карты) → Флоп (+3 общие) → Тёрн (+1, всего 4) → Ривер (+1, всего 5) → Шоудаун (вскрытие).',
+      more: 'Раздача может закончиться на любой улице раньше шоудауна, если все соперники нажмут фолд.'
+    }
+  ],
+  T4: [
+    {
+      sit: 'Карты · термины',
+      hero: '6s6d',
+      banner: 'ТВОЯ СТАРТОВАЯ РУКА',
+      headline: 'Тебе сдали пару шестёрок (6♠ 6♦)',
+      q: 'Как обычно называют карманные пары (44, 55, 66 и т.д.)?',
+      opts: [
+        {id: 'a', label: 'Поккет (Pocket pair)', sub: 'Карманная пара', kind: 'aggr'},
+        {id: 'b', label: 'Коннектор', sub: 'Соседние карты', kind: 'fold'},
+        {id: 'c', label: 'Гатшот', sub: 'Дырявый стрит', kind: 'fold'},
+        {id: 'd', label: 'Кулер', sub: 'Столкновение сильных рук', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Поккет (Pocket cards / Pocket pair) — карманные карты, и чаще всего так называют именно карманные пары (например, поккет шестёрок 66).',
+      more: 'Карманная пара имеет примерно 12% (1 к 7,5) шанс поймать сет уже на флопе.'
+    },
+    {
+      sit: 'Карты · термины',
+      hero: '9hTh',
+      banner: 'ТВОЯ СТАРТОВАЯ РУКА',
+      headline: 'У тебя 9♥ 10♥ — две карты соседнего ранга',
+      q: 'Как называется такая стартовая рука?',
+      opts: [
+        {id: 'a', label: 'Коннектор (одномастный)', sub: 'Карты идут подряд', kind: 'aggr'},
+        {id: 'b', label: 'Поккет (карманная пара)', sub: 'Две одинаковые карты', kind: 'fold'},
+        {id: 'c', label: 'Гатшот', sub: 'Дро с дыркой', kind: 'fold'},
+        {id: 'd', label: 'Оверпара', sub: 'Пара старше стола', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Коннектор (Connector) — две карманные карты соседнего ранга (например, 7-8 или 9-10). Если они одной масти, это одномастный коннектор (suited connector).',
+      more: 'Одномастные коннекторы отлично подходят для глубоких стеков в MTT: собирают и стриты, и флеши.'
+    },
+    {
+      sit: 'Дро · ауты',
+      hero: '8s7d',
+      board: '9c6h2s',
+      banner: 'ФЛОП • НЕДОСТРОЕННЫЙ СТРИТ',
+      headline: 'У тебя 8-7 на флопе 9-6-2. Стрит закроет ЛЮБАЯ пятёрка (5) или десятка (T)',
+      q: 'Как называется такое стрит-дро и сколько у него аутов?',
+      opts: [
+        {id: 'a', label: 'OESD (Двухсторонка) — 8 аутов', sub: '4 пятёрки + 4 десятки', kind: 'aggr'},
+        {id: 'b', label: 'Гатшот — 4 аута', sub: 'Только одна карта внутри', kind: 'fold'},
+        {id: 'c', label: 'Флеш-дро — 9 аутов', sub: '4 карты одной масти', kind: 'fold'},
+        {id: 'd', label: 'Готовый стрит', sub: 'Уже 5 карт подряд', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Когда для стрита не хватает одной из крайних карт (сверху или снизу), это двустороннее стрит-дро — OESD (Open-Ended Straight Draw). В колоде 4 пятёрки и 4 десятки = 8 аутов.',
+      more: '8 аутов на флопе дают ~32% шанс собрать стрит к риверу (по правилу 4 и 2).'
+    },
+    {
+      sit: 'Дро · ауты',
+      hero: '5h6d',
+      board: '8c9s2d',
+      banner: 'ФЛОП • СТРИТ С ДЫРКОЙ',
+      headline: 'У тебя 5-6 на флопе 8-9-2. Для стрита 5-6-7-8-9 подходит ТОЛЬКО семёрка',
+      q: 'Как называется такое дро и сколько у него аутов?',
+      opts: [
+        {id: 'a', label: 'Гатшот (Gutshot) — 4 аута', sub: 'Не хватает одной карты внутри', kind: 'passive'},
+        {id: 'b', label: 'OESD (Двухсторонка) — 8 аутов', sub: 'Крайние карты с двух сторон', kind: 'fold'},
+        {id: 'c', label: 'Флеш-дро — 9 аутов', sub: 'Одной масти', kind: 'fold'},
+        {id: 'd', label: 'Поккет', sub: 'Карманная пара', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Гатшот (Gutshot, «дырявый» стрит) — когда для стрита нужна ровно одна карта внутри заготовки (здесь только 7). В колоде ровно 4 семёрки = 4 аута.',
+      more: '4 аута вдвое слабее двухсторонки: всего ~17% на флопе и ~9% на тёрне.'
+    },
+    {
+      sit: 'Кулер · MTT',
+      hero: 'KhKd',
+      board: 'AsAcKs7c2d',
+      banner: 'СИТУАЦИЯ В ТУРНИРЕ',
+      headline: 'У тебя KK (фулл-хаус королей), у соперника AA (каре тузов). Оба сыграли математически верно и выставились в олл-ин',
+      q: 'Как называется такая раздача?',
+      opts: [
+        {id: 'a', label: 'Кулер (Cooler)', sub: 'Неизбежное столкновение монстров', kind: 'allin'},
+        {id: 'b', label: 'Баббл (Bubble)', sub: 'Стадия перед призами', kind: 'fold'},
+        {id: 'c', label: 'Донкбет', sub: 'Ставка без позиции', kind: 'fold'},
+        {id: 'd', label: 'Гатшот', sub: 'Дырявое стрит-дро', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Кулер (Cooler) — ситуация, когда ты проигрываешь с очень сильной комбинацией ещё более сильной руке оппонента, при том что оба игрока сыграли математически безупречно.',
+      more: 'Главное правило при кулере: не тильтовать и не менять верную стратегию из-за одной неизбежной раздачи.'
+    },
+    {
+      sit: 'Кулер vs Ошибка',
+      banner: 'РАЗБОР РАЗДАЧИ',
+      headline: 'Ты с J♥ 7♣ заколлировал олл-ин 40 ББ на префлопе против скалы с AA и проиграл',
+      q: 'Является ли эта раздача кулером?',
+      opts: [
+        {id: 'a', label: 'Нет, это грубая ошибка — не кулер', sub: 'Кулер бывает только при верной игре обоих', kind: 'aggr'},
+        {id: 'b', label: 'Да, любой проигрыш тузам — кулер', sub: 'Неверно', kind: 'fold'},
+        {id: 'c', label: 'Да, если это случилось на баббле', sub: 'Неверно', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Кулер — это проигрыш сильной руки более сильной ПРИ УСЛОВИИ математически правильной игры. Колл 40 ББ с J7o — грубая минусовая ошибка, а не кулер.',
+      more: 'Умение отличать кулер от собственной ошибки ускоряет рост в MTT в разы.'
+    },
+    {
+      sit: 'Турнир MTT · ИТМ',
+      banner: 'ТУРНИР MTT • 100 УЧАСТНИКОВ',
+      headline: 'В турнире платят топ-15 мест. Вылетел 16-й игрок, и все оставшиеся гарантированно получат выплату',
+      q: 'Как называется попадание в призовую зону турнира?',
+      opts: [
+        {id: 'a', label: 'ИТМ (ITM, In The Money)', sub: 'В деньгах / призовая зона', kind: 'aggr'},
+        {id: 'b', label: 'Баббл (Bubble)', sub: 'Предпризовая стадия', kind: 'fold'},
+        {id: 'c', label: 'ABI', sub: 'Средний бай-ин', kind: 'fold'},
+        {id: 'd', label: 'VPIP', sub: 'Процент разыгранных рук', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'ИТМ (ITM, In The Money — «в деньгах») — призовая зона турнира, начиная с которой каждый участник гарантированно получает выплату.',
+      more: 'В больших MTT в ИТМ обычно попадают 12–18% поля.'
+    },
+    {
+      sit: 'Турнир MTT · Баббл',
+      banner: 'ТУРНИР MTT • ПРИЗЫ С 15-ГО МЕСТА',
+      headline: 'Призовая зона начинается с 15-го места, а в турнире осталось 18 человек',
+      q: 'Как называется эта предпризовая стадия турнира?',
+      opts: [
+        {id: 'a', label: 'Баббл (Bubble / Пузырь)', sub: 'За пару шагов до денег', kind: 'aggr'},
+        {id: 'b', label: 'ИТМ (In The Money)', sub: 'Уже в призах', kind: 'fold'},
+        {id: 'c', label: 'Шоудаун', sub: 'Вскрытие карт', kind: 'fold'},
+        {id: 'd', label: 'Хедз-ап', sub: 'Игра один на один', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Баббл (Bubble, «пузырь») — предпризовая стадия турнира, когда до ИТМ остаётся вылететь буквально нескольким игрокам (а за 1 вылет — прямой баббл).',
+      more: 'На баббле средние и короткие стеки боятся вылететь без денег, а чиплидеры активно давят на стол.'
+    },
+    {
+      sit: 'Дро · распознавание',
+      hero: 'JsTc',
+      board: '9d7h2s',
+      banner: 'ФЛОП • ПРОВЕРКА ДРО',
+      headline: 'У тебя J-T на доске 9-7-2. Стрит даст только 8 (7-8-9-T-J)',
+      q: 'Что у тебя на этом флопе?',
+      opts: [
+        {id: 'a', label: 'Гатшот (4 аута)', sub: 'Нужна только восьмёрка', kind: 'passive'},
+        {id: 'b', label: 'OESD / Двухсторонка (8 аутов)', sub: 'Подходят 2 ранга', kind: 'fold'},
+        {id: 'c', label: 'Готовый стрит', sub: 'Уже собрано', kind: 'fold'},
+        {id: 'd', label: 'Поккет', sub: 'Карманная пара', kind: 'fold'}
+      ],
+      best: 'a',
+      why: '7-?-9-T-J — дырка внутри стрита на месте восьмёрки. Это классический гатшот (4 аута).',
+      more: 'Если бы на столе лежали 9-8-2 (а не 9-7-2), тогда подходили бы и Q, и 7 — это была бы двухсторонка (OESD, 8 аутов).'
+    },
+    {
+      sit: 'Карты · коннектор vs нет',
+      hero: '8c7c',
+      banner: 'СРАВНЕНИЕ СТАРТОВЫХ РУК',
+      headline: 'Какая из этих рук является коннектором?',
+      q: 'Выбери пару карманных карт, которую называют коннектором:',
+      opts: [
+        {id: 'a', label: '7-8 (соседние ранги подряд)', sub: 'Коннектор', kind: 'aggr'},
+        {id: 'b', label: '7-7 (одинаковые ранги)', sub: 'Это поккет (пара)', kind: 'fold'},
+        {id: 'c', label: 'A-7 (большой разрыв)', sub: 'Не коннектор', kind: 'fold'},
+        {id: 'd', label: 'K-5 (разрыв 7 рангов)', sub: 'Не коннектор', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Коннектор (Connector) — две карты строго соседнего ранга (например, 7-8, 9-10, Q-J). Пара 7-7 называется поккетом.',
+      more: 'Карты с пропуском в 1 ранг (например, 9-7 или J-9) называют гэпперами (1-gapper).'
+    }
+  ],
+  T5: [
+    {
+      sit: 'Математика · Эквити',
+      banner: 'ОСНОВЫ ПОКЕРНОЙ МАТЕМАТИКИ',
+      headline: 'На префлопе AKs против пары QQ выигрывает в 46% случаев на дистанции',
+      q: 'Как называется доля банка, на которую рука рассчитывает в долгосрочной перспективе по своим шансам на победу?',
+      opts: [
+        {id: 'a', label: 'Эквити (Equity)', sub: 'Шансы руки на победу в %', kind: 'aggr'},
+        {id: 'b', label: 'VPIP', sub: 'Процент разыгранных рук', kind: 'fold'},
+        {id: 'c', label: 'ABI', sub: 'Средний бай-ин', kind: 'fold'},
+        {id: 'd', label: 'Анте', sub: 'Обязательный взнос', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Эквити (Equity) — доля банка в процентах, которую твоя рука выигрывает в среднем на длинной дистанции против руки или диапазона соперника.',
+      more: 'Если в банке 100 ББ, а твоё эквити 46% — твоя математическая доля банка равна 46 ББ.'
+    },
+    {
+      sit: 'Математика · Pot Odds',
+      banner: 'ШТАТНАЯ СИТУАЦИЯ • ФЛОП',
+      headline: 'В банке 10 ББ, соперник ставит 5 ББ (итого в банке 15 ББ, нужно доплатить 5 ББ)',
+      q: 'Как называется соотношение банка к сумме, которую тебе нужно доплатить за колл?',
+      opts: [
+        {id: 'a', label: 'Шансы банка (Pot odds)', sub: '5 ÷ (15 + 5) = 25% нужно для колла', kind: 'aggr'},
+        {id: 'b', label: 'Эквити (Equity)', sub: 'Сила твоей руки', kind: 'fold'},
+        {id: 'c', label: 'VPIP', sub: 'Статистика HUD', kind: 'fold'},
+        {id: 'd', label: 'ИТМ', sub: 'Призовая зона', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Шансы банка (Pot odds) показывают, какой минимальный процент эквити нужен для безубыточного колла. Здесь 5 ÷ (10 + 5 + 5) = 25%.',
+      more: 'Если твоё эквити больше 25% — колл прибыльный (+EV). Если меньше — колл минусовый (-EV).'
+    },
+    {
+      sit: 'Математика · EV',
+      banner: 'ДИСТАНЦИЯ В MTT',
+      headline: 'Ты сделал математически верный колл, но соперник поймал 2 аута на ривере и забрал банк',
+      q: 'Как оценивается твоё решение с точки зрения EV (Expected Value)?',
+      opts: [
+        {id: 'a', label: 'Решение всё равно +EV (прибыльное на дистанции)', sub: 'EV считает среднюю выгоду, а не 1 раздачу', kind: 'aggr'},
+        {id: 'b', label: 'Решение стало -EV, раз ты проиграл', sub: 'Неверно — это ошибка оценки по результату', kind: 'fold'},
+        {id: 'c', label: 'EV равно нулю в любой раздаче', sub: 'Неверно', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'EV (Expected Value) — ожидаемая чистая прибыль или убыток от хода на дистанции. Проигрыш в одной конкретной раздаче не делает +EV решение плохим.',
+      more: 'В MTT тысячи раздач: кто стабильно выбирает +EV линии, тот выигрывает на дистанции.'
+    },
+    {
+      sit: 'HUD · расчёт VPIP',
+      banner: 'СТАТИСТИКА HUD • 9 РАЗДАЧ',
+      headline: 'За последние 9 раздач ты зашёл в игру (не сфолдил на префлопе) в 3 руках',
+      q: 'Чему равен твой показатель VPIP?',
+      opts: [
+        {id: 'a', label: '33%', sub: '3 ÷ 9 = 33%', kind: 'aggr'},
+        {id: 'b', label: '67%', sub: 'Это процент фолдов', kind: 'fold'},
+        {id: 'c', label: '9%', sub: 'Число раздач', kind: 'fold'},
+        {id: 'd', label: '3%', sub: 'Число входов', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'VPIP (Voluntarily Put Money In Pot) — процент раздач, в которых игрок добровольно вложил фишки на префлопе (рейз, колл или лимп). 3 ÷ 9 = 33%.',
+      more: 'Пример прямо из твоего PDF. Чек на ББ (когда не пришлось доплачивать) в VPIP не считается.'
+    },
+    {
+      sit: 'HUD · расчёт VPIP',
+      banner: 'СТАТИСТИКА HUD • 20 РАЗДАЧ',
+      headline: 'Соперник за 20 раздач вошёл в игру 4 раза (16 раз сфолдил)',
+      q: 'Какой у него VPIP и на кого он больше похож?',
+      opts: [
+        {id: 'a', label: 'VPIP 20% — дисциплинированный игрок / регуляр', sub: '4 ÷ 20 = 20%', kind: 'aggr'},
+        {id: 'b', label: 'VPIP 80% — сверхлузовая рыба', sub: 'Перепутаны фолды и входы', kind: 'fold'},
+        {id: 'c', label: 'VPIP 4% — сверхтайтовая скала', sub: 'Забыли поделить на 20', kind: 'fold'},
+        {id: 'd', label: 'VPIP 50% — любитель', sub: 'Ошибочный расчёт', kind: 'fold'}
+      ],
+      best: 'a',
+      why: '4 ÷ 20 = 0,20 = 20%. VPIP в районе 18–26% за полным 8-max столом характерен для крепкого регуляра MTT.',
+      more: 'Если у соперника VPIP 50–70% — это почти наверняка любитель или фиш, разыгрывающий много мусора.'
+    },
+    {
+      sit: 'HUD · чтение VPIP',
+      banner: 'СТАТИСТИКА HUD ЗА СТОЛОМ',
+      headline: 'У игрока за 150 раздач в HUD светится VPIP 62%',
+      q: 'Что это говорит о его стиле игры?',
+      opts: [
+        {id: 'a', label: 'Он разыгрывает больше половины рук (лузовый / фиш)', sub: 'Входит со слабыми картами', kind: 'aggr'},
+        {id: 'b', label: 'Он ждёт только тузов и королей (скала)', sub: 'У скалы VPIP ~10–14%', kind: 'fold'},
+        {id: 'c', label: 'Он выигрывает 62% всех турниров', sub: 'VPIP не связан с победами', kind: 'fold'},
+        {id: 'd', label: 'Его средний бай-ин равен $62', sub: 'Это был бы ABI', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'VPIP 62% значит, что человек добровольно вкладывает фишки в 62% раздач (почти две руки из трёх!). У него огромный процент мусора и слабых пар.',
+      more: 'Против такого оппонента расширяй добор (вэлью-беты) и резко сокращай пустые блефы.'
+    },
+    {
+      sit: 'Математика · сравнение',
+      banner: 'ПРИНЯТИЕ РЕШЕНИЯ НА ФЛОПЕ',
+      headline: 'Шансы банка требуют 25% эквити. У твоего флеш-дро 35% эквити до ривера',
+      q: 'Каким будет колл олл-ина по EV?',
+      opts: [
+        {id: 'a', label: 'Плюсовым (+EV) — нужно коллировать', sub: '35% эквити > 25% шансов банка', kind: 'aggr'},
+        {id: 'b', label: 'Минусовым (-EV) — нужно фолдить', sub: 'Шансы ниже 50%', kind: 'fold'},
+        {id: 'c', label: 'Нулевым (0 EV)', sub: 'Без разницы', kind: 'passive'}
+      ],
+      best: 'a',
+      why: 'Для плюсового колла НЕ нужно иметь больше 50%! Достаточно, чтобы твоё эквити (35%) превышало шансы банка (25%). Раз 35% > 25% — колл стабильно приносит прибыль (+EV).',
+      more: 'Главная ошибка новичка — фолдить +EV дро, потому что «в 65% я проиграю».'
+    },
+    {
+      sit: 'Математика · сравнение',
+      banner: 'ПРИНЯТИЕ РЕШЕНИЯ НА ТЁРНЕ',
+      headline: 'На тёрне соперник ставит олл-ин в банк (шансы банка требуют 33% эквити). У твоего флеш-дро осталась 1 карта (~20% эквити)',
+      q: 'Каким будет колл по EV?',
+      opts: [
+        {id: 'a', label: 'Минусовым (-EV) — верный ход Фолд', sub: '20% эквити < 33% шансов банка', kind: 'fold'},
+        {id: 'b', label: 'Плюсовым (+EV) — нужно коллировать', sub: 'Вдруг доедет флеш', kind: 'passive'},
+        {id: 'c', label: 'Одинаково, можно монетку бросить', sub: 'Без разницы', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Твоё эквити (20%) значительно ниже требуемых шансов банка (33%). На дистанции такой колл гарантированно сжигает фишки (-EV) — спокойный фолд.',
+      more: 'На флопе против той же ставки шансы были бы ~35% (плюс), а на тёрне они упали до ~20% (минус).'
+    },
+    {
+      sit: 'Математика · Pot Odds',
+      banner: 'РАСЧЁТ ШАНСОВ БАНКА',
+      headline: 'В банке лежит 8 ББ, соперник ставит 8 ББ (потбэт). Тебе нужно доплатить 8 ББ за итоговый банк 24 ББ',
+      q: 'Сколько процентов эквити нужно для безубыточного колла потбэта?',
+      opts: [
+        {id: 'a', label: '33%', sub: '8 ÷ (8 + 8 + 8) = 8 ÷ 24 = 1/3', kind: 'aggr'},
+        {id: 'b', label: '50%', sub: 'Забыли учесть банк до ставки', kind: 'fold'},
+        {id: 'c', label: '25%', sub: 'Это для ставки в полбанка', kind: 'fold'},
+        {id: 'd', label: '20%', sub: 'Это для ставки в 1/3 банка', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Доплата 8 ББ делится на весь банк ПОСЛЕ твоего колла (8 + 8 + 8 = 24 ББ): 8 ÷ 24 = 33,3%.',
+      more: 'Запомни 3 ориентира: 1/3 банка = 20%, 1/2 банка = 25%, потбэт = 33%.'
+    },
+    {
+      sit: 'HUD · определение',
+      banner: 'ИНСТРУМЕНТЫ ОНЛАЙН-ПОКЕРА',
+      headline: 'Рядом с аватаром соперника за столом выводятся цифры вроде «VPIP 24»',
+      q: 'Что такое HUD и зачем он нужен?',
+      opts: [
+        {id: 'a', label: 'Панель статистики соперников прямо поверх стола', sub: 'Помогает быстрее понять тип оппонента', kind: 'passive'},
+        {id: 'b', label: 'Кнопка автоматического олл-ина', sub: 'Неверно', kind: 'fold'},
+        {id: 'c', label: 'Программа, которая показывает чужие карты', sub: 'Это невозможно и запрещено', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'HUD (Heads-Up Display) — информационная панель рядом с аватаром игрока, показывающая его статистику (VPIP и др.) по сыгранным вместе раздачам.',
+      more: 'Даже если рум не разрешает HUD, понимать смысл VPIP нужно, чтобы оценивать оппонента глазами.'
+    }
+  ],
+  T6: [
+    {
+      sit: 'Специфические ставки · флоп',
+      banner: 'MTT • BTN РЕЙЗ → BB КОЛЛ • ФЛОП',
+      headline: 'Игрок А сделал рейз с Баттона (BTN). Игрок Б заколлировал на ББ. Вышел флоп — и Игрок Б (без позиции) сразу ставит первым в агрессора',
+      q: 'Как называется эта ставка Игрока Б на флопе?',
+      opts: [
+        {id: 'a', label: 'Донкбет (Донк флопа)', sub: 'Ставка без позиции в префлоп-агрессора', kind: 'allin'},
+        {id: 'b', label: 'Пробет (Probe bet)', sub: 'Ставка после пропущенного цбета', kind: 'passive'},
+        {id: 'c', label: 'Контбет (Цбет)', sub: 'Ставка самого агрессора', kind: 'fold'},
+        {id: 'd', label: '3-бет', sub: 'Ререйз на префлопе', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Донкбет (Донк) — ставка в игрока, который владел инициативой на прошлой улице, сделанная впереди него и без позиции.',
+      more: 'Пример прямо из твоего PDF: ББ заколлировал рейз BTN и на флопе сам пошёл в атаку первым словом — это донк флопа.'
+    },
+    {
+      sit: 'Специфические ставки · тёрн',
+      banner: 'MTT • CO РЕЙЗ → BB КОЛЛ • ФЛОП ЧЕК-ЧЕК • ТЁРН',
+      headline: 'Игрок А открылся с Кат-оффа (CO), Игрок Б заколлировал на ББ. На флопе оба прочекали (CO не поставил цбет). На тёрне Игрок Б ставит первым',
+      q: 'Как называется эта ставка Игрока Б на тёрне?',
+      opts: [
+        {id: 'a', label: 'Пробет (Пробет тёрна)', sub: 'Ставка после того, как агрессор пропустил цбет', kind: 'aggr'},
+        {id: 'b', label: 'Донкбет (Донк)', sub: 'Ставка прямо в агрессора без его чека', kind: 'fold'},
+        {id: 'c', label: 'Контбет (Цбет)', sub: 'Ставка самого префлоп-рейзера', kind: 'fold'},
+        {id: 'd', label: 'Овербэт', sub: 'Ставка больше банка', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Пробет (Probe bet) — ставка в оппонента, который на прошлой улице проявил слабость и не поставил свой контбет (прочекал вдогонку).',
+      more: 'Пример из твоего PDF: на флопе CO прочекал (показал слабость) → на тёрне ББ атакует пробетом тёрна.'
+    },
+    {
+      sit: 'Специфические ставки · отличие',
+      banner: 'СРАВНЕНИЕ: ДОНКБЕТ vs ПРОБЕТ',
+      headline: 'В чём главное отличие Донкбета от Пробета?',
+      q: 'Выбери точное правило:',
+      opts: [
+        {id: 'a', label: 'Донк — в агрессора, который ещё НЕ чекал; Пробет — после его пропущенного цбета', sub: 'Разница в том, проявил ли агрессор слабость', kind: 'aggr'},
+        {id: 'b', label: 'Донк ставится в позиции, а Пробет без позиции', sub: 'Оба ставятся без позиции', kind: 'fold'},
+        {id: 'c', label: 'Донк — это ставка меньше полбанка, а Пробет — больше банка', sub: 'Размер не определяет термин', kind: 'fold'},
+        {id: 'd', label: 'Это синонимы одного действия', sub: 'Нет, это разные линии', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'При донкбете префлоп-агрессор ещё даже не успел походить на этой улице — ты перехватываешь инициативу впереди него. При пробете агрессор уже пропустил цбет на прошлой улице, и ты атакуешь его слабость на следующей.',
+      more: 'Обе ставки делаются без позиции (OOP), но несут разный стратегический смысл.'
+    },
+    {
+      sit: 'Специфические ставки · контбет',
+      banner: 'MTT • BTN РЕЙЗ → BB КОЛЛ • ФЛОП',
+      headline: 'Ты сделал рейз с Баттона, ББ заколлировал. На флопе ББ сыграл чек, и ты ставишь 1/3 банка',
+      q: 'Как называется твоя ставка на флопе как префлоп-агрессора?',
+      opts: [
+        {id: 'a', label: 'Контбет / Цбет (C-bet)', sub: 'Продолженная ставка агрессора', kind: 'aggr'},
+        {id: 'b', label: 'Донкбет', sub: 'Ставка защитника в агрессора', kind: 'fold'},
+        {id: 'c', label: 'Пробет', sub: 'Ставка после чужого пропущенного цбета', kind: 'fold'},
+        {id: 'd', label: 'Лимп', sub: 'Колл на префлопе', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Контбет / Цбет (Continuation Bet) — продолженная ставка игрока, который владел инициативой (последним рейзил) на префлопе.',
+      more: 'Именно после того, как ты НЕ поставил контбет на флопе, соперник на тёрне может сыграть в тебя Пробет.'
+    },
+    {
+      sit: 'Специфические ставки · тёрн',
+      banner: 'MTT • MP РЕЙЗ → BB КОЛЛ • ФЛОП: ББ ЧЕК, MP ЦБЕТ, ББ КОЛЛ',
+      headline: 'На флопе MP поставил контбет, ББ заколлировал. Вышел тёрн — и ББ сразу ставит первым в MP',
+      q: 'Как называется эта ставка ББ на тёрне?',
+      opts: [
+        {id: 'a', label: 'Донкбет тёрна (Донк)', sub: 'MP владел инициативой на флопе, а ББ поставил в него', kind: 'allin'},
+        {id: 'b', label: 'Пробет тёрна', sub: 'MP не пропускал цбет на флопе!', kind: 'fold'},
+        {id: 'c', label: 'Контбет', sub: 'ББ не был агрессором', kind: 'fold'},
+        {id: 'd', label: 'Колд-колл', sub: 'Это не ставка', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'На флопе инициатива осталась у MP (он поставил цбет, а ББ лишь заколлировал). Когда на тёрне ББ ставит первым впереди MP — это донкбет тёрна!',
+      more: 'Донкбет бывает не только на флопе, но и на тёрне/ривере, если на предыдущей улице агрессором был соперник.'
+    },
+    {
+      sit: 'Специфические ставки · ривер',
+      banner: 'MTT • CO РЕЙЗ → BB КОЛЛ • ФЛОП ЦБЕТ/КОЛЛ • ТЁРН ЧЕК/ЧЕК',
+      headline: 'На флопе CO поставил цбет, ББ колл. На тёрне оба прочекали (CO остановил агрессию). На ривере ББ ставит первым',
+      q: 'Как называется ставка ББ на ривере?',
+      opts: [
+        {id: 'a', label: 'Пробет ривера', sub: 'Агрессор прочекал тёрн и проявил слабость', kind: 'aggr'},
+        {id: 'b', label: 'Донкбет ривера', sub: 'На тёрне агрессии не было', kind: 'fold'},
+        {id: 'c', label: 'Контбет', sub: 'ББ не был агрессором', kind: 'fold'},
+        {id: 'd', label: '3-бет', sub: 'Повышение чужого рейза', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'CO прочекал тёрн (отказался от второго барреля, показал слабость), поэтому ставка ББ на ривере — это Пробет ривера.',
+      more: 'Запомни связку: чек-чек на прошлой улице → твоя ставка без позиции на следующей = Пробет.'
+    },
+    {
+      sit: 'Специфические ставки · позиция',
+      banner: 'ПОЗИЦИЯ ПРИ ДОНКБЕТЕ',
+      headline: 'Может ли игрок на Баттоне (в позиции) сделать Донкбет на флопе?',
+      q: 'Возможен ли донкбет в позиции?',
+      opts: [
+        {id: 'a', label: 'Нет — донкбет всегда делается БЕЗ позиции', sub: 'Впереди префлоп-агрессора', kind: 'aggr'},
+        {id: 'b', label: 'Да, если на флопе ББ прочекал, а Баттон поставил', sub: 'Это контбет или ставка после чека, не донк', kind: 'fold'},
+        {id: 'c', label: 'Да, если Баттон поставил овербэт', sub: 'Размер не делает ставку донком', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Донкбет по определению делается БЕЗ позиции (первым словом, до того как успел походить агрессор предыдущей улицы).',
+      more: 'Если префлоп-агрессор без позиции прочекал, а ты в позиции поставил — это ставка против пропущенного цбета, но не донкбет.'
+    },
+    {
+      sit: 'Специфические ставки · практика',
+      banner: 'MTT • UTG РЕЙЗ → SB КОЛЛ • ФЛОП 6♠ 5♠ 4♦',
+      headline: 'UTG открылся, ты заколлировал на SB. На флопе 6-5-4 ты ставишь 1/3 банка первым словом в UTG',
+      q: 'Что ты только что сделал?',
+      opts: [
+        {id: 'a', label: 'Донкбет флопа', sub: 'Поставил без позиции в префлоп-агрессора', kind: 'allin'},
+        {id: 'b', label: 'Пробет флопа', sub: 'На флопе пробет невозможен', kind: 'fold'},
+        {id: 'c', label: 'Контбет флопа', sub: 'Ты коллировал, а не рейзил', kind: 'fold'},
+        {id: 'd', label: 'Сквиз', sub: 'Это префлоп 3-бет', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Ты на SB (без позиции), префлоп-рейзером был UTG, и ты ставишь первым словом на флопе — классический донкбет флопа.',
+      more: 'На низких связных досках вроде 6-5-4 донкбет от защитника иногда действительно плюсов в MTT.'
+    },
+    {
+      sit: 'Специфические ставки · пробет на флопе?',
+      banner: 'ПРОВЕРКА ПОНИМАНИЯ',
+      headline: 'Может ли существовать «Пробет флопа» в рейженном банке?',
+      q: 'На каких улицах бывает Пробет?',
+      opts: [
+        {id: 'a', label: 'Только на тёрне и ривере (после пропущенного цбета)', sub: 'На флопе агрессор ещё не мог пропустить цбет', kind: 'aggr'},
+        {id: 'b', label: 'Только на префлопе', sub: 'До флопа цбета нет', kind: 'fold'},
+        {id: 'c', label: 'Только на флопе', sub: 'На флопе это донкбет', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Пробет возникает только после того, как агрессор пропустил продолженную ставку (цбет) на прошлой постфлоп-улице — значит, пробет бывает на тёрне (после чек-чека флопа) или на ривере (после чек-чека тёрна).',
+      more: 'Любая ставка без позиции прямо на флопе в префлоп-рейзера — это всегда Донкбет.'
+    },
+    {
+      sit: 'Специфические ставки · смысл пробета',
+      banner: 'MTT • ЗАЧЕМ СТАВЯТ ПРОБЕТ',
+      headline: 'CO открылся, ты защитил ББ. Флоп K-8-3 прочекали оба. На тёрне ты ставишь Пробет',
+      q: 'Почему Пробет часто хорошо работает в такой ситуации?',
+      opts: [
+        {id: 'a', label: 'Чек CO на флопе ослабил его диапазон (мало сильных королей)', sub: 'Он проявил слабость, не поставив цбет', kind: 'aggr'},
+        {id: 'b', label: 'Потому что Пробет запрещает сопернику коллировать', sub: 'Неверно', kind: 'fold'},
+        {id: 'c', label: 'Потому что у ББ всегда натс на тёрне', sub: 'Неверно', kind: 'fold'}
+      ],
+      best: 'a',
+      why: 'Когда префлоп-рейзер пропускает очевидный контбет на флопе, в его диапазоне остаётся гораздо меньше сильных рук (он «капнут»). Пробетом тёрна ты забираешь инициативу и давишь на его средние/слабые руки.',
+      more: 'В Блоке 3 (Постфлоп) разберём конкретные размеры и руки для пробета.'
+    }
+  ]
+};
+
+function makeTheoryQ(id, rnd, seed){
+  const bank = THEORY_BANK[id];
+  const idx = Math.abs(Math.floor(seed)) % bank.length;
+  const item = bank[idx];
+  const hero = item.hero ? C.parse(item.hero) : [];
+  const board = item.board ? C.parse(item.board) : [];
+  let scene = '<div class="dr-pair"><div class="dr-pair-l">' + PT.esc(item.banner) + '</div>';
+  if (hero.length || board.length) {
+    scene += '<div class="dr-pair-two">';
+    if (hero.length) scene += '<div><span class="dr-pair-l">ТВОИ КАРТЫ</span>' + PT.art.cards(hero, {size: 'md'}) + '</div>';
+    if (board.length) scene += '<div><span class="dr-pair-l">СТОЛ</span>' + PT.art.cards(board, {size: 'sm'}) + '</div>';
+    scene += '</div>';
+  }
+  scene += '<div style="margin-top:6px;font-size:15px;font-weight:700;line-height:1.4;color:#fff">' + PT.esc(item.headline) + '</div></div>';
+  const opts = PT.shuffle(item.opts.slice(), rnd);
+  return {
+    id: id, seed: seed, topic: TOPIC[id], level: currentLevel(),
+    q: item.q,
+    ctx: PT.ui.ctxChips({situation: item.sit}),
+    scene: scene,
+    opts: opts,
+    ok: [item.best], best: item.best,
+    why: item.why,
+    more: item.more || null,
+    title: TOPIC[id].name, tagLabel: 'Теория MTT', block: 'pre', src: 'rule', cls: null,
+    chartOf: function(){ return null; }, hero: hero, board: board, spot: null, extra: {}
+  };
+}
+function genT1(rnd, seed){ return makeTheoryQ('T1', rnd, seed); }
+function genT2(rnd, seed){ return makeTheoryQ('T2', rnd, seed); }
+function genT3(rnd, seed){ return makeTheoryQ('T3', rnd, seed); }
+function genT4(rnd, seed){ return makeTheoryQ('T4', rnd, seed); }
+function genT5(rnd, seed){ return makeTheoryQ('T5', rnd, seed); }
+function genT6(rnd, seed){ return makeTheoryQ('T6', rnd, seed); }
+
+
+/* ------------------------------------------------------------------ Блок 2: Префлоп-чарты курса 30bb MTICM (Баттон и Катофф) ------------------------------------------------------------------ */
+const SPR_TRAP_FOLDS = ['K9o', 'Q9o', 'J9o', 'A8o', 'A7o', 'A6o', 'A4o', 'A3o', 'K8o', 'K7o', 'Q8o', 'J8o', 'T8o', 'K5s', 'K4s', 'K3s', 'Q7s', 'Q6s', 'Q5s', 'J7s', 'T7s', '97s', '86s', '75s', '65s', '54s', 'QJo', 'KTo', 'QTo', 'JTo', 'KJo', 'A9o', 'A5o', '33', '22', '44', '98s', '87s', '76s', 'T8s', 'K6s', 'Q8s', 'J8s'];
+const SPR_POS_RU = {EP: 'ранней позиции (EP)', MP: 'средней позиции (MP)', LJ: 'лоуджека (LJ)', HJ: 'хайджека (HJ)', CO: 'катоффа (CO)'};
+
+function makeSprDrill(chartId, rnd, seed){
+  const ch = PT.sprCharts[chartId];
+  const cells = ch.cells;
+  const purePush = [], pure3b = [], pureCall = [], mixed = [];
+  Object.keys(cells).forEach(function(cd){
+    const f = cells[cd];
+    if (Object.keys(f).length > 1) mixed.push(cd);
+    else if (f.p === 100) purePush.push(cd);
+    else if (f.r === 100) pure3b.push(cd);
+    else if (f.c === 100) pureCall.push(cd);
+  });
+  const pureFold = SPR_TRAP_FOLDS.filter(function(cd){ return !cells[cd]; });
+  /* Сбалансированная выборка: 25% 3-бет/пуш, 25% колл, 25% микс, 25% пограничный фолд (не 72o!) */
+  const buckets = [];
+  if (purePush.length) buckets.push([purePush, 1.5]);
+  if (pure3b.length) buckets.push([pure3b, 2.5]);
+  if (pureCall.length) buckets.push([pureCall, 2.5]);
+  if (mixed.length) buckets.push([mixed, 2.5]);
+  if (pureFold.length) buckets.push([pureFold, 2.5]);
+  const pool = pickW(rnd, buckets);
+  const code = PT.pick(pool, rnd);
+  const hero = C.cardsOf(code, rnd);
+  const freqs = PT.sprCell(chartId, code);
+  const mapAct = {p: 'allin', r: 'raise', c: 'call', f: 'fold'};
+  const sortedK = Object.keys(freqs).sort(function(a, b){ return freqs[b] - freqs[a]; });
+  const bestK = sortedK[0] || 'f';
+  const best = mapAct[bestK];
+  /* Для миксованных рук (>=20% в PDF) засчитываем оба хода, но лучший — с большей частотой */
+  const ok = [];
+  sortedK.forEach(function(k){
+    if (k === bestK || freqs[k] >= 20) ok.push(mapAct[k]);
+  });
+  const opts = [
+    {id: 'fold', label: 'Фолд', sub: 'Пас', kind: 'fold'},
+    {id: 'call', label: 'Колл', sub: 'По дефолту', kind: 'passive'},
+    {id: 'raise', label: '3-бет', sub: 'Ререйз', kind: 'aggr'}
+  ];
+  if (ch.hasPush) opts.push({id: 'allin', label: 'Пуш', sub: '30 ББ', kind: 'allin'});
+
+  const posLabel = ch.pos === 'BTN' ? 'БАТТОН (BTN)' : 'КАТОФФ (CO)';
+  const scene = '<div class="dr-pair"><div class="dr-pair-l">ТВОЯ ПОЗИЦИЯ: ' + posLabel + ' • СТЕК 30 ББ (MTICM)</div><div class="dr-pair-two"><div><span class="dr-pair-l">ТВОИ КАРТЫ</span>' + PT.art.cards(hero, {size: 'md'}) + '</div><div style="justify-content:center"><span class="dr-pair-l">СОПЕРНИК</span><div style="font-size:15px;font-weight:800;color:#fff">' + ch.vs + ' открылся 2 ББ</div><div style="font-size:12.5px;color:rgba(255,255,255,.78);margin-top:2px">' + ch.title + '</div></div></div></div>';
+  const isMix = Object.keys(freqs).length > 1;
+  const why = 'По твоему чарту ' + ch.title + ': ' + PT.sprSummary(freqs) + '.' + (isMix ? ' Это смешанная рука — оба указанных действия допустимы в заданных пропорциях.' : '');
+  const more = PT.sprExplain(chartId, code);
+  return {
+    id: chartId, seed: seed, topic: TOPIC[chartId], level: currentLevel(),
+    q: 'Стек 30 ББ (MTICM). Игрок с ' + SPR_POS_RU[ch.vs] + ' открылся 2 ББ. Ты на ' + (ch.pos === 'BTN' ? 'Баттоне (BTN)' : 'Катоффе (CO)') + '. Твоё решение по чарту?',
+    ctx: PT.ui.ctxChips({players: 8, stackBB: 30, situation: ch.pos + ' vs ' + ch.vs}),
+    scene: scene,
+    opts: opts,
+    ok: ok, best: best,
+    why: why,
+    more: more,
+    title: ch.title, tagLabel: 'Чарт курса (PDF)', block: 'pre', src: 'rule', cls: null,
+    sprChartId: chartId,
+    chartOf: function(){ return null; }, hero: hero, board: [], spot: null, extra: {}
+  };
+}
+function genB_EP(rnd, seed){ return makeSprDrill('B_EP', rnd, seed); }
+function genB_LJ(rnd, seed){ return makeSprDrill('B_LJ', rnd, seed); }
+function genB_HJ(rnd, seed){ return makeSprDrill('B_HJ', rnd, seed); }
+function genB_CO(rnd, seed){ return makeSprDrill('B_CO', rnd, seed); }
+function genC_EP(rnd, seed){ return makeSprDrill('C_EP', rnd, seed); }
+function genC_MP(rnd, seed){ return makeSprDrill('C_MP', rnd, seed); }
+function genC_LJ(rnd, seed){ return makeSprDrill('C_LJ', rnd, seed); }
+function genC_HJ(rnd, seed){ return makeSprDrill('C_HJ', rnd, seed); }
+
+const GEN = {T1: genT1, T2: genT2, T3: genT3, T4: genT4, T5: genT5, T6: genT6, B_EP: genB_EP, B_LJ: genB_LJ, B_HJ: genB_HJ, B_CO: genB_CO, C_EP: genC_EP, C_MP: genC_MP, C_LJ: genC_LJ, C_HJ: genC_HJ, P: genP, M: genM, S: genS, F: genF, D: genD, R: genR, B: genB, T: genT, U: genU, O: genO, C: genC, L: genL, X: genX, K: genK, '3B': gen3B, EV: genEV};
 /* вопрос по теме и seed; level необязателен (по умолчанию уровень игрока) */
 D.make = function(id, seed, o){
   const g = GEN[id];
@@ -10237,10 +11393,10 @@ D.GEN = GEN;
    ================================================================================================================================ */
 const ui = PT.ui, h = ui.h, A = PT.art;
 
-const LV_NAME = {new: 'Новичок', mid: 'Любитель', pro: 'Сильный'};
+const LV_NAME = {new: 'Блок 1 · Теория', mid: 'Блок 2 · Префлоп', pro: 'Блок 3 · Постфлоп'};
 function store(){ return PT.store; }
 function allowed(id){ try { return store().levelAllows(id); } catch (e) { return true; } }
-function lockText(id){ const t = TOPIC[id]; return 'Откроется на уровне ' + (t && t.lv === 'pro' ? 'Сильный' : 'Любитель'); }
+function lockText(id){ const t = TOPIC[id]; return 'Откроется в ' + (t && t.lv === 'pro' ? 'Блоке 3 (Постфлоп)' : 'Блоке 2 (Префлоп)'); }
 function sfx(n){ try { if (PT.sfx && PT.sfx.play) PT.sfx.play(n); } catch (e) { console.error('PT.drills sfx: ' + e); } }
 function acc(id){ try { return store().acc(id, 20); } catch (e) { return {n: 0, k: 0}; } }
 
@@ -10308,7 +11464,20 @@ D.dailySet = function(dateStr){
   return items;
 };
 function randSeed(){ return 1 + Math.floor(PT.rand() * 2147483646); }
-function topicItems(id, n){ const L = []; for (let i = 0; i < n; i++) L.push({id: id, seed: randSeed(), first: true, retry: 0}); return L; }
+function topicItems(id, n){
+  const L = [];
+  if (THEORY_BANK[id]) {
+    const len = THEORY_BANK[id].length;
+    const idxs = [];
+    for (let k = 0; k < len; k++) idxs.push(k);
+    PT.shuffle(idxs, PT.rand);
+    const base = Math.floor(PT.rand() * 100000) * len;
+    for (let i = 0; i < n; i++) L.push({id: id, seed: base + idxs[i % len], first: true, retry: 0});
+    return L;
+  }
+  for (let i = 0; i < n; i++) L.push({id: id, seed: randSeed(), first: true, retry: 0});
+  return L;
+}
 function weakItems(){
   const w = D.weakTopics(3), L = [];
   if (!w.length) return L;
@@ -10393,7 +11562,9 @@ function feedback(Q, grade, guided){
   }
   /* сетка рук с подсвеченной клеткой: показываем и в курсе, чтобы игрок сразу видел границы диапазона */
   try {
-    if (Q.spot && Q.hero && Q.hero.length === 2 && (Q.block === 'pre' || Q.block === 'short' || Q.block === 'tour')) {
+    if (Q.sprChartId && Q.hero && Q.hero.length === 2 && ui.sprGrid) {
+      box.appendChild(h('div.dr-chart', {html: ui.sprGrid(Q.sprChartId, {me: codeOf(Q.hero)})}));
+    } else if (Q.spot && Q.hero && Q.hero.length === 2 && (Q.block === 'pre' || Q.block === 'short' || Q.block === 'tour')) {
       const ch = Q.chartOf();
       if (ch && ch.sets && ch.sets.length) {
         box.appendChild(h('div.dr-chart', {html: ui.rangeGrid({title: ch.title || 'Диапазон рук (твоя рука выделена)', sets: ch.sets, me: codeOf(Q.hero)})}));
@@ -10689,14 +11860,14 @@ const SV = PT.solve = PT.solve || {};
 /* ====================================================================================================
    уровень игрока и замки
    ==================================================================================================== */
-const MID_TOPICS = ['S', 'M', 'O', 'T', 'B'];
+const MID_TOPICS = ['B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ', 'P', 'S', 'M', '3B'];
 function lvl(){ try { return (PT.store && PT.store.get('level')) || 'new'; } catch (e) { return 'new'; } }
 function allows(id){ try { return PT.store ? !!PT.store.levelAllows(id) : true; } catch (e) { return true; } }
-function nums(){ return lvl() !== 'new'; }                 /* цифры расчёта видны на уровнях Любитель и Сильный */
-function lockLabel(topic){ return MID_TOPICS.indexOf(topic) >= 0 ? 'Откроется на уровне Любитель' : 'Откроется на уровне Сильный'; }
+function nums(){ return lvl() !== 'new'; }
+function lockLabel(topic){ return MID_TOPICS.indexOf(topic) >= 0 ? 'Откроется в Блоке 2 (Префлоп)' : 'Откроется в Блоке 3 (Постфлоп)'; }
 function offerUnlock(topic, onDone){
-  const need = MID_TOPICS.indexOf(topic) >= 0 ? 'Любитель' : 'Сильный';
-  ui.sheet({title: 'Раздел пока закрыт', body: h('p', 'Он откроется на уровне «' + need + '». Можно открыть его сейчас: твой уровень от этого не изменится.'), actions: [
+  const need = MID_TOPICS.indexOf(topic) >= 0 ? 'Блок 2 · Префлоп' : 'Блок 3 · Постфлоп';
+  ui.sheet({title: 'Раздел пока закрыт', body: h('p', 'Он откроется в «' + need + '». Можно открыть его сейчас: твой текущий блок не изменится.'), actions: [
     {id: 'open', label: 'Открыть сейчас', kind: 'primary', onClick: function(){ try { PT.store.unlock(topic); } catch (e) { console.error('PT.solve: unlock ' + e); } if (onDone) onDone(); }},
     {id: 'no', label: 'Не сейчас', kind: 'ghost'}]});
 }
@@ -11465,20 +12636,21 @@ ui.screen('solve-odds', {title: 'Шансы', tab: 'solve', render: function(roo
 /* ====================================================================================================
    «Таблицы»: семь таблиц; числа берутся из модулей, не вписаны руками
    ==================================================================================================== */
-const TS = {t: 'open', depth: '30bb', open: 'BTN', vs: 'LATE', bb: false, d4: '40bb', p4: 'LATE', ante: 1, jStack: 10, jPos: 2, cStack: 10, cPush: 2, cHero: 0, street: 'flop', dStreet: 'flop', type: 'rg', mode: null};
+const TS = {t: 'spr', sprPos: 'BTN', sprId: 'B_EP', depth: '30bb', open: 'BTN', vs: 'LATE', bb: false, d4: '40bb', p4: 'LATE', ante: 1, jStack: 10, jPos: 2, cStack: 10, cPush: 2, cHero: 0, street: 'flop', dStreet: 'flop', type: 'rg', mode: null};
 const T_OPEN = [{k: 'EP', l: 'UTG'}, {k: 'MP', l: 'UTG+1, MP'}, {k: 'HJ', l: 'HJ'}, {k: 'CO', l: 'CO'}, {k: 'BTN', l: 'BTN'}, {k: 'SB', l: 'SB'}];
 const T_VS = [{k: 'EP', l: 'UTG'}, {k: 'MP', l: 'MP, HJ'}, {k: 'LATE', l: 'CO, BTN, SB'}];
 const T_DEPTH = [{v: '20bb', l: '20 BB'}, {v: '30bb', l: '30 BB'}, {v: '40bb', l: '40+ BB'}];
 const T_ANTE = [{v: 0, l: 'Без анте'}, {v: 0.8, l: 'Анте 10%'}, {v: 1, l: 'BB Ante (1 BB)'}];
 const TABLES = [
-  {id: 'open', t: 'Первым в банк', gate: null},
-  {id: 'vsraise', t: 'Против рейза / 3-бет', gate: 'M'},
-  {id: 'vs3bet', t: '4-бет / vs 3-бет', gate: 'M'},
-  {id: 'jam', t: 'Ол-ин (Push)', gate: 'S'},
-  {id: 'calljam', t: 'Колл ол-ина', gate: 'S'},
-  {id: 'draw', t: 'С дро', gate: 'M'},
-  {id: 'post', t: 'После флопа', gate: null},
-  {id: 'stages', t: 'Очки и ICM', gate: 'T'}
+  {id: 'spr', t: 'Чарты курса (30 ББ)', gate: 'B_EP'},
+  {id: 'open', t: 'Первым в банк', gate: 'P'},
+  {id: 'vsraise', t: 'Против рейза / 3-бет', gate: '3B'},
+  {id: 'vs3bet', t: '4-бет / vs 3-бет', gate: '3B'},
+  {id: 'jam', t: 'Олл-ин (Push)', gate: 'S'},
+  {id: 'calljam', t: 'Колл олл-ина', gate: 'S'},
+  {id: 'draw', t: 'С дро', gate: 'D'},
+  {id: 'post', t: 'После флопа', gate: 'F'},
+  {id: 'stages', t: 'Стадии и ICM', gate: 'T'}
 ];
 SV.TABLES = TABLES; SV.TS = TS;
 function posChips8(pbs, cur, onPick){ return chips(pbs.map(function(p){ return {v: p, l: RG.posName(8, p)}; }), cur, onPick); }
@@ -11724,7 +12896,40 @@ function tStages(redraw){
     list,
     tableNote('Число справа: во сколько раз проигрыш в ол-ине дороже выигрыша при равных стеках. Расчёт по ожидаемым очкам (ICM). Чем больше число, тем осторожнее нужно играть.'));
 }
-SV.tableBuilders = {open: tOpen, vsraise: tVs, vs3bet: tVs3, jam: tJam, calljam: tCallJam, draw: tDraw, post: tPost, stages: tStages};
+
+function tSpr(redraw){
+  const pos = TS.sprPos === 'CO' ? 'CO' : 'BTN';
+  const ids = pos === 'BTN' ? ['B_EP', 'B_LJ', 'B_HJ', 'B_CO'] : ['C_EP', 'C_MP', 'C_LJ', 'C_HJ'];
+  if (ids.indexOf(TS.sprId) < 0) TS.sprId = ids[0];
+  const ch = PT.sprCharts[TS.sprId];
+  const wrap = h('div.sv-gridw');
+  wrap.innerHTML = ui.sprGrid(TS.sprId, {pick: true, note: false});
+  const info = h('div.sv-cellinfo', 'Нажми на любую клетку матрицы (например A5s, K8s, AQo, KTs): увидишь точные % из твоего PDF и причину хода.');
+  wrap.appendChild(info);
+  wrap.addEventListener('click', function(e){
+    const c = e.target.closest ? e.target.closest('.rc') : null;
+    if (c && c.getAttribute('data-code')) {
+      const prev = wrap.querySelector('.rc.sel-cell');
+      if (prev) prev.classList.remove('sel-cell');
+      c.classList.add('sel-cell');
+      const txt = PT.sprExplain(TS.sprId, c.getAttribute('data-code'));
+      info.innerHTML = PT.gloss && PT.gloss.highlightHtml ? PT.gloss.highlightHtml(txt) : PT.esc(txt);
+    }
+  });
+  const pills = h('div.sv-pills');
+  if (ch.hasPush) pills.appendChild(h('span.pill.violet', 'Пуш ' + PT.fmt.n(ch.pct.p) + '%'));
+  pills.appendChild(h('span.pill.red', '3-бет ' + PT.fmt.n(ch.pct.r) + '%'));
+  pills.appendChild(h('span.pill.blue', 'Колл ' + PT.fmt.n(ch.pct.c) + '%'));
+  pills.appendChild(h('span.pill', 'Всего в игре ' + PT.fmt.n(ch.pct.tot) + '%'));
+  return h('div.stack2',
+    field('Твоя позиция', chips([{v: 'BTN', l: 'Баттон (BTN)'}, {v: 'CO', l: 'Катофф (CO)'}], pos, function(v){ TS.sprPos = v; TS.sprId = v === 'BTN' ? 'B_EP' : 'C_EP'; redraw(); }, 'c2')),
+    field('Кто открылся рейзом', chips(ids.map(function(id){ return {v: id, l: 'vs ' + PT.sprCharts[id].vs}; }), TS.sprId, function(v){ TS.sprId = v; redraw(); }, 'c4')),
+    pills,
+    wrap,
+    tableNote(ch.sub + '. Две полосы цвета в одной клетке означают смешанную стратегию (например, 50% 3-бет / 50% колл).'));
+}
+
+SV.tableBuilders = {spr: tSpr, open: tOpen, vsraise: tVs, vs3bet: tVs3, jam: tJam, calljam: tCallJam, draw: tDraw, post: tPost, stages: tStages};
 
 ui.screen('solve-tables', {title: 'Таблицы', tab: 'solve', render: function(root, params){
   if (params && params.t) {
@@ -11782,17 +12987,52 @@ function fnum(x){ return PT.fmt.n(Math.round(x * 100) / 100); }
    Формат: [Название, Категория, Объяснение, Пример в турнире, [ключи для автоподсветки]]
    ==================================================================================================== */
 const GLOSS_CATS = [
-  {id: 'all', l: 'Доступные', gate: null},
-  {id: 'base', l: 'База', gate: null},
-  {id: 'pre', l: 'Префлоп', gate: null},
-  {id: 'post', l: 'Постфлоп', gate: null},
+  {id: 'pdf', l: 'База курса (PDF)', gate: null},
+  {id: 'all', l: 'Все доступные', gate: null},
+  {id: 'base', l: 'Доп. база', gate: null},
+  {id: 'pre', l: 'Префлоп', gate: 'P'},
+  {id: 'post', l: 'Постфлоп', gate: 'F'},
   {id: 'math', l: 'Математика', gate: 'EV'},
-  {id: 'mtt', l: 'Турниры/ICM', gate: 'S'},
+  {id: 'mtt', l: 'Турниры / ICM', gate: 'B'},
   {id: 'tex', l: 'Текстуры', gate: 'C'},
   {id: 'hud', l: 'Сленг и HUD', gate: 'C'}
 ];
 
 const GLOSS = [
+  /* --- БАЗА КУРСА (PDF «Покерная терминология: с нуля до профи» — проверено и дополнено) --- */
+  ['Бэт (Bet)', 'pdf', 'Первая ставка в текущем раунде торговли (до этого ставок на этой улице не было).', 'На флопе соперник сыграл чек, ты ставишь 3 ББ — это бэт.', ['бэт']],
+  ['Овербэт (OverBet)', 'pdf', 'Ставка размером больше текущего банка (например, 150% банка).', 'В банке 10 ББ, ты ставишь 15 ББ на ривере — это овербэт.', ['овербэт', 'овербет']],
+  ['Потбэт (PotBet)', 'pdf', 'Ставка, точно равная размеру текущего банка (100% банка).', 'В банке 12 ББ, ставка 12 ББ — это потбэт.', ['потбэт', 'потбет']],
+  ['Рейз (Raise)', 'pdf', 'Повышение ставки, сделанной предыдущим игроком в этом круге торговли.', 'Соперник поставил 3 ББ, ты повышаешь до 9 ББ — это рейз.', []],
+  ['Трибет (3-bet)', 'pdf', 'Повышение ставки в ответ на чужой рейз (третья по счёту ставка на улице; на префлопе 1-я — ББ, 2-я — опен-рейз, 3-я — трибет).', 'Оппонент сделал рейз 2 ББ, ты делаешь ререйз 6 ББ — это 3-бет.', ['трибет', '3-бет', '3bet']],
+  ['Колд-колл / Флэт-колл', 'pdf', 'Колд-колл — уравнивание чужого рейза, когда ты ещё не вкладывал фишки в этот круг. Флэт-колл — любой пассивный колл вместо рейза.', 'CO открылся 2,5 ББ, ты на BTN просто уравниваешь — это колд-колл.', ['флэт-колл', 'флэт']],
+  ['Чек (Check)', 'pdf', 'Пропуск хода без ставки. Возможен только если в текущем раунде торговли до тебя ещё не было ставок.', 'На ББ, если никто не рейзил до флопа, ты можешь бесплатно нажать Чек.', []],
+  ['Лимп (Limp)', 'pdf', 'Вход в игру на префлопе простым коллом Большого блайнда (1 ББ) вместо повышения.', 'Подкладывать 1 ББ первым в банк вместо рейза — это опен-лимп.', []],
+  ['Фолд (Fold)', 'pdf', 'Пас, сброс карт и выход из текущей раздачи. Теряешь только уже вложенные ранее фишки.', 'Сброс слабой руки на чужой 3-бет сохраняет стек в турнире.', []],
+  ['Олл-ин (All-in) / Пуш (Push)', 'pdf', 'Ставка «на все» оставшиеся фишки. После олл-ина ты больше не участвуешь в торгах. Если у тебя самый короткий стек в банке на троих и больше — претендуешь только на основной банк; один на один — на весь банк.', 'При стеке 9 ББ ты двигаешь все фишки в центр — это пуш (олл-ин).', ['олл-ин', 'олл-ина']],
+  ['Блайнд (SB и BB)', 'pdf', '«Слепая» обязательная ставка до сдачи карт. СБ (Малый блайнд) = 0,5 ББ, сидит слева от Баттона. ББ (Большой блайнд) = 1 ББ, сидит СЛЕВА от СБ (по часовой стрелке: BTN → SB → BB).', 'В хедз-апе (1 на 1) исключение: Баттон ставит СБ и ходит первым до флопа, но последним после флопа.', ['сб', 'бб']],
+  ['Стек в ББ (больших блайндах)', 'pdf', 'Главный способ измерять глубину игры в MTT: количество твоих фишек, делённое на размер Большого блайнда.', 'Стек 5 000 фишек при ББ 200 равен 25 ББ (5 000 ÷ 200 = 25).', ['стек в бб']],
+  ['Анте (Ante) и ББ-анте', 'pdf', 'Небольшая обязательная ставка перед началом раздачи (~10% от ББ со всех игроков, либо в современном MTT — 1 ББ за весь стол платит Большой блайнд).', 'С анте стартовый банк больше, поэтому выгодно активнее атаковать блайнды.', []],
+  ['ABI (Average Buy-In)', 'pdf', 'Средний бай-ин (средняя стоимость входа в турниры) игрока. Сумма всех входов делится на количество турниров.', 'Сыграл два турнира: за $10 и за $5 → твой ABI = (10 + 5) ÷ 2 = $7,5.', ['abi', 'аби']],
+  ['Префлоп / Флоп / Тёрн / Ривер', 'pdf', 'Четыре улицы торговли: Префлоп (2 свои карты, 0 на столе) → Флоп (первые 3 общие карты) → Тёрн (4-я карта) → Ривер (5-я карта).', 'С каждой новой улицей банк обычно растёт, а количество карт впереди уменьшается.', []],
+  ['Шоудаун (Showdown)', 'pdf', 'Финал раздачи после торгов на ривере (или олл-ина): игроки вскрывают карты для определения победителя.', 'На ривере ты поставил 5 ББ, соперник нажал колл — раздача переходит на шоудаун.', ['шоудаун']],
+  ['Регуляр (Regular)', 'pdf', 'Опытный покерист, играющий по стратегии; покер для него — источник стабильного заработка.', 'У типичного регуляра MTT VPIP около 18–26%, он редко лимпит первым.', ['регуляр', 'регуляра']],
+  ['Акула (Shark)', 'pdf', 'Очень сильный, профессиональный и опасный игрок, переигрывающий даже обычных регуляров.', 'С акулой за столом избегай пограничных заруб без позиции.', ['акула']],
+  ['Fish (Рыба)', 'pdf', 'Слабый игрок, совершающий много ошибок (частые лимпы, коллы без шансов, слабые кикеры).', 'Основная прибыль в MTT идёт именно от игры против фишей — добирай шире, блефуй меньше.', ['рыба', 'фиш']],
+  ['VIP / Любитель', 'pdf', 'Непрофессионал, который играет ради удовольствия, а не ради заработка. Может играть как плохо, так и довольно неплохо.', 'Не вешай ярлык сразу — сначала посмотри пару его вскрытий.', ['любитель', 'vip']],
+  ['Поккет (Pocket cards)', 'pdf', 'Карманные стартовые карты; чаще всего термин используют именно для карманных пар (44, 55, 66 и т.д.).', 'Поккет шестёрок (66) ловит сет на флопе примерно в 12% случаев.', ['поккет']],
+  ['Коннектор (Connector)', 'pdf', 'Две карманные карты соседнего ранга, идущие подряд (например, 7-8 или 9-10).', 'Одномастные коннекторы (87s, 9Ts) отлично собирают стриты и флеши на глубоких стеках.', []],
+  ['Стрит-дро (OESD / Двухсторонка)', 'pdf', 'Недостроенный стрит, в котором не хватает одной из крайних карт (сверху или снизу). Имеет ровно 8 аутов.', '8-7 на флопе 9-6-2: стрит закрывают любая пятёрка или десятка (8 аутов, ~32% на флопе).', ['двухсторонка', 'oesd']],
+  ['Гатшот (Gutshot)', 'pdf', '«Дырявый» стрит — не хватает ровно одной карты конкретного номинала внутри заготовки. Имеет ровно 4 аута.', '5-6 на доске 8-9-2: нужна только семёрка (4 аута, ~17% на флопе и ~9% на тёрне).', ['гатшот']],
+  ['Кулер (Cooler)', 'pdf', 'Раздача, в которой ты проигрываешь с очень сильной комбинацией ещё более сильной руке оппонента при математически безупречной игре обоих.', 'KK против AA в олл-ине на префлопе или сет в старший сет — классический кулер.', ['кулер']],
+  ['ИТМ (ITM, In The Money)', 'pdf', 'Призовая зона турнира — попадание в деньги, начиная с которого все оставшиеся игроки получают выплаты.', 'В турнире платят 15 мест — как только вылетел 16-й, ты в ИТМ.', ['итм', 'itm']],
+  ['Баббл (Bubble)', 'pdf', 'Предпризовая стадия турнира, когда до денег остаётся вылететь буквально нескольким игрокам.', 'Призы с 15-го места, осталось 18 человек — идёт баббл, средние стеки играют осторожнее.', ['баббл']],
+  ['Эквити (Equity)', 'pdf', 'Доля банка в процентах, на которую рука рассчитывает в долгосрочной перспективе исходя из шансов на победу.', 'У AKs против пары дам на префлопе ~46% эквити.', ['эквити']],
+  ['Шансы банка (Pot odds)', 'pdf', 'Соотношение суммы, которую нужно доплатить, к общему размеру банка после твоего колла.', 'Банк 10 ББ, ставка 5 ББ → доплата 5 ББ за банк 20 ББ = нужно 25% эквити для нулевого колла.', ['шансы банка', 'pot odds']],
+  ['EV (Expected Value)', 'pdf', 'Ожидаемая выгода: чистая средняя прибыль (+EV) или убыток (-EV) от конкретного хода на длинной дистанции.', 'Даже проигранная из-за невезения раздача может быть +EV решением.', ['+ev', '-ev']],
+  ['VPIP (ВПИП)', 'pdf', 'Процент раздач, в которых игрок добровольно вложил фишки на префлопе (отображается в HUD рядом с аватаром).', 'Зашёл в игру в 3 раздачах из 9 → VPIP = 33%.', ['vpip', 'впип']],
+  ['Донкбет (Донк)', 'pdf', 'Ставка в игрока, владевшего инициативой на прошлой улице, сделанная впереди него и без позиции.', 'BTN сделал рейз, ББ колл. На флопе ББ (без позиции) сразу ставит первым — это донк флопа.', ['донкбет', 'донк']],
+  ['Пробет (Probe bet)', 'pdf', 'Ставка в оппонента, который на прошлой улице проявил слабость и не поставил свой контбет (цбет).', 'CO рейз, ББ колл. На флопе оба прочекали (CO не ставил цбет). На тёрне ББ ставит первым — это пробет тёрна.', ['пробет']],
   /* --- БАЗА --- */
   ['Блайнды (SB / BB)', 'base', 'Обязательные ставки до сдачи карт, формирующие стартовый банк. Малый блайнд (SB) = 0,5 BB, большой (BB) = 1 BB.', 'При блайндах 100/200 стек 4 000 фишек равен 20 BB.', ['блайнд', 'блайнды', 'блайндов']],
   ['Анте и BB Ante', 'base', 'Обязательный взнос в банк до раздачи. В современных турнирах используется BB Ante: большой блайнд платит 1 BB за весь стол разом.', 'С BB Ante в центре лежит 2,5 BB вместо 1,5 BB — диапазоны пуша и защиты ББ заметно шире.', ['анте', 'bb ante']],
@@ -12092,7 +13332,7 @@ function tabTypes(){
 /* ====================================================================================================
    энциклопедия терминов (88 терминов с категориями, поиском и примерами)
    ==================================================================================================== */
-let glossCat = 'all';
+let glossCat = 'pdf';
 function catAllowed(catId){
   const c = GLOSS_CATS.filter(function(x){ return x.id === catId; })[0];
   return !c || !c.gate || allows(c.gate);
@@ -12537,18 +13777,165 @@ ui.screen('profile', {tab: 'profile', title: 'Профиль', render: function(
 
 ;
 /* ==== 76-course.js ==== */
-/* 76-course.js: пошаговый курс обучения. Сначала конкретная методика с примерами рук, затем 10 решений с подробным разбором. */
+/* 76-course.js: 3-блочный курс MTT (Блок 1 Теория по PDF -> Блок 2 Префлоп -> Блок 3 Постфлоп). */
 (function(PT){
 "use strict";
 
 const ui = PT.ui, A = PT.art, h = ui.h;
 const C = PT.course = {};
-const LEVEL_TOPICS = {new: ['K', 'P', 'R', 'D', 'F'], mid: ['S', 'M', 'EV', 'B', 'O', 'T'], pro: ['3B', 'C', 'L', 'X', 'U']};
-const LEVEL_NAME = {new: 'Новичок', mid: 'Любитель', pro: 'Сильный'};
+const LEVEL_TOPICS = {
+  new: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'],
+  mid: ['B_EP', 'B_LJ', 'B_HJ', 'B_CO', 'C_EP', 'C_MP', 'C_LJ', 'C_HJ'],
+  pro: ['R', 'D', 'F', 'EV', 'C', 'B', 'O', 'T', 'L', 'X', 'U']
+};
+const LEVEL_NAME = {new: 'Блок 1 · Теория MTT', mid: 'Блок 2 · Префлоп MTT', pro: 'Блок 3 · Постфлоп MTT'};
+const BLOCK_SHORT = {new: 'Теория', mid: 'Префлоп', pro: 'Постфлоп'};
+const BLOCK_DESC = {
+  new: 'База по твоему PDF «Покерная терминология: с нуля до профи» — 6 уроков и 60 практических задач.',
+  mid: 'Твои префлоп-чарты 30 ББ (MTICM): 4 спота на Баттоне и 4 на Катоффе. Точные матрицы 13×13 и практика по каждой позиции.',
+  pro: 'Постфлоп и стадии MTT: сила руки, дро, +EV, текстуры, баббл ICM и соперники. Обновим твоими PDF по постфлопу.'
+};
 const NEXT_LEVEL = {new: 'mid', mid: 'pro'};
 const STEP_KEY = 'pt7_course_step';
 
+const PDF_VIDEOS = [
+  {t: 'Урок 1', u: 'https://youtu.be/F4mHNMVfoDE'},
+  {t: 'Урок 2', u: 'https://youtu.be/GsvqtcZNJ5U'},
+  {t: 'Урок 3', u: 'https://youtu.be/GZesi-CG7Lk'},
+  {t: 'Урок 4', u: 'https://youtu.be/XOgoF45b-Wg'},
+  {t: 'Урок 5', u: 'https://youtu.be/UbTndtmcDUA'},
+  {t: 'Урок 6', u: 'https://youtu.be/Lu75Y8WaqWg'},
+  {t: 'Урок 7', u: 'https://youtu.be/1112dgWPZZI'},
+  {t: 'Урок 8', u: 'https://youtu.be/npk6-pQ8xs0'}
+];
+
 const THEORY = {
+  /* ==================== БЛОК 1: ТЕОРИЯ MTT (ПО PDF) ==================== */
+  T1: [
+    {
+      title: 'Ставки и повышения: Бэт, Потбэт, Овербэт, Рейз, 3-бет',
+      text: '• Бэт (Bet) — первая ставка на текущей улице.\n• Потбэт (PotBet) — ставка ровно в размер банка (100%).\n• Овербэт (OverBet) — ставка больше размера банка (например, 150%).\n• Рейз (Raise) — повышение чужой ставки.\n• Трибет (3-bet) — ререйз в ответ на чужой рейз.',
+      example: 'Оппонент сделал рейз 2 ББ, а ты повышаешь до 5–6 ББ. Твой ререйз — это 3-бет.\nВ банке 10 ББ: ставка 10 ББ = Потбэт, ставка 15 ББ = Овербэт.',
+      remember: 'На префлопе 1-я ставка — Большой блайнд, 2-я — опен-рейз, 3-я — твой 3-бет.'
+    },
+    {
+      title: 'Пассивные действия: Чек, Лимп, Колд-колл, Фолд',
+      text: '• Чек (Check) — пропуск хода. Разрешён ТОЛЬКО если до тебя на этой улице ещё не было ставок.\n• Лимп (Limp) — вход на префлопе простым коллом 1 ББ вместо рейза.\n• Колд-колл (Cold call) — уравнивание чужого рейза (когда ты ещё не вкладывал фишки в этот круг).\n• Флэт-колл (Flat call) — любой пассивный колл вместо повышения.\n• Фолд (Fold) — пас и выход из раздачи.',
+      example: 'CO открылся 2,5 ББ, ты на баттоне просто уравнял 2,5 ББ → это колд-колл (он же флэт-колл).\nЕсли до тебя все сбросили, а ты подложил 1 ББ вместо рейза → это лимп.',
+      remember: 'Первым входить в раздачу лимпом в MTT почти всегда слабо — лучше открываться рейзом или фолдить.'
+    },
+    {
+      title: 'Олл-ин (All-in) и Пуш (Push)',
+      text: 'Ставка «на все» оставшиеся фишки. После олл-ина ты больше не участвуешь в торгах и спокойно смотришь все оставшиеся карты до вскрытия.\nПушем (Push) называют активный олл-ин (первым словом или ререйзом).',
+      example: 'У тебя 10 ББ, у двоих соперников по 30 ББ. Ты идёшь олл-ин 10 ББ, оба коллируют: ты претендуешь на основной банк (30 ББ + блайнды). Всё, что двое глубоких поставят дальше, пойдёт в побочный банк между ними.',
+      fix: 'Уточнение к PDF: претензия «только на основной банк» работает, когда ты короче двух других игроков. Один на один (или если твой стек больше) ты забираешь весь банк целиком.',
+      remember: 'В турнирах MTT пуш — главный рабочий инструмент при коротком стеке.'
+    }
+  ],
+  T2: [
+    {
+      title: 'Блайнды (SB и BB) и правильная рассадка',
+      text: 'Блайнд — обязательная «слепая» ставка, которую два игрока вносят ДО сдачи карт. Игра всегда движется по часовой стрелке:\n• Баттон (BTN) — кнопка дилера.\n• СБ / SB (Малый блайнд) — сидит СЛЕВА от Баттона, ставит 0,5 ББ.\n• ББ / BB (Большой блайнд) — сидит СЛЕВА от СБ, ставит 1 ББ.',
+      example: 'Порядок мест по часовой стрелке: BTN → SB (0,5 ББ) → BB (1 ББ) → UTG.\nПри блайндах 100 / 200: СБ ставит 100 фишек, ББ ставит 200 фишек.',
+      fix: 'Исправлена опечатка из PDF: в файле было написано «ББ справа от СБ», но справа от СБ сидит Баттон. ББ всегда сидит СЛЕВА от СБ (в хедз-апе 1 на 1 Баттон сам ставит СБ).',
+      remember: 'Запомни цепочку по часовой стрелке: BTN → SB → BB.'
+    },
+    {
+      title: 'Стек всегда измеряй в Больших блайндах (ББ)',
+      text: 'Количество фишек само по себе ни о чём не говорит: 5 000 фишек на старте — огромный стек, а в поздней стадии — критически короткий. Всегда дели свой стек на размер БОЛЬШОГО блайнда (не малого!).',
+      example: 'Стек 5 000 фишек, блайнды 100 / 200:\n5 000 ÷ 200 = 25 ББ.\nСтек 7 200 фишек, блайнды 300 / 600:\n7 200 ÷ 600 = 12 ББ (уже короткий стек!).',
+      remember: 'Глубина в ББ определяет всю твою стратегию в MTT — включи отображение стеков в ББ в покер-руме.'
+    },
+    {
+      title: 'Анте (Ante) и ABI (Средний бай-ин)',
+      text: '• Анте (Ante) — обязательный взнос в банк перед каждой раздачей. В классике ~10% ББ со всех игроков; в современном MTT популярен ББ-анте (1 ББ за весь стол вносит Большой блайнд).\n• ABI (Average Buy-In) — средняя стоимость входа в твои турниры. Считается как сумма всех бай-инов, делённая на число турниров.',
+      example: 'Ты сыграл два турнира: один за $10 и один за $5.\nТвой ABI = ($10 + $5) ÷ 2 = $7,5.\nСыграл 4 турнира ($2, $5, $5, $8) → ABI = $20 ÷ 4 = $5.',
+      remember: 'Анте увеличивает мёртвые деньги в банке — с появлением анте диапазоны стила и пуша расширяются.'
+    }
+  ],
+  T3: [
+    {
+      title: 'Все 5 стадий раздачи (Улицы и Шоудаун)',
+      text: 'Каждая раздача проходит до четырёх кругов торговли и завершается вскрытием:\n1. Префлоп (Preflop) — выданы 2 карманные карты, на столе пусто.\n2. Флоп (Flop) — на стол выкладываются первые 3 общие карты.\n3. Тёрн (Turn) — появляется 4-я общая карта.\n4. Ривер (River) — выходит 5-я, последняя общая карта.\n5. Шоудаун (Showdown) — финал: игроки открывают карты и определяют победителя.',
+      example: 'На ривере ты поставил 5 ББ, оппонент нажал колл → торговля закончена, раздача переходит на шоудаун. Если оппонент нажал фолд — шоудауна нет, банк твой сразу.',
+      remember: 'На флопе впереди ещё 2 карты, на тёрне — 1 карта, на ривере — 0 (доехать уже нельзя).'
+    },
+    {
+      title: 'Четыре типа соперников в MTT',
+      text: '• Регуляр (Regular) — опытный игрок, играет по системе ради заработка.\n• Акула (Shark) — топ-профессионал, очень сильный и опасный оппонент.\n• Fish (Рыба) — слабый игрок, допускает много ошибок (лимпы, коллы без шансов, слабые кикеры).\n• VIP / Любитель — непрофессионал, играет ради удовольствия. Может играть как слабо, так и вполне крепко.',
+      example: 'Против Рыбы — минимум блефов и максимум добора с сильными руками.\nПротив Акулы — не лезь в сложные пограничные банки без позиции.',
+      remember: 'В турнире MTT основную прибыль приносят ошибки слабых оппонентов, а не война с акулами.'
+    },
+    {
+      title: 'Как применять это прямо за столом',
+      text: 'Не вешай ярлык после одной раздачи, но отмечай базовые маркеры:\n• Часто лимпит первым и коллит крупные ставки → вероятнее всего Fish или Любитель.\n• Открывается 2–2,5 ББ, защищает ББ, ставит логичные сайзинги → Регуляр или Акула.',
+      example: 'Если за столом 2 фиша и 5 регуляров — твоя задача изолейтить фишей с хорошими руками и добирать с них.',
+      remember: 'Улица + тип соперника задают контекст для любого решения в покере.'
+    }
+  ],
+  T4: [
+    {
+      title: 'Стартовые карты: Поккет и Коннектор',
+      text: '• Поккет (Pocket cards / Pocket pair) — карманные карты; чаще всего так называют карманные пары (44, 55, 66, ..., AA).\n• Коннектор (Connector) — две карманные карты соседнего ранга, идущие подряд (например, 7-8 или 9-10).',
+      example: '6♠ 6♦ — поккет шестёрок (ловит сет на флопе ~1 раз из 8).\n9♥ 10♥ — одномастный коннектор (собирает стриты и флеши).',
+      remember: 'Не путай: 7-7 это поккет, 7-8 это коннектор.'
+    },
+    {
+      title: 'Стрит-дро: OESD (8 аутов) vs Гатшот (4 аута)',
+      text: '• OESD / Двухсторонка — недостроенный стрит, где не хватает одной из КРАЙНИХ карт (сверху или снизу). Всегда имеет ровно 8 аутов (~32% на флопе).\n• Гатшот (Gutshot) — «дырявый» стрит, не хватает ровно одной карты ВНУТРИ заготовки. Всегда имеет ровно 4 аута (~17% на флопе).',
+      example: '8-7 на флопе 9-6-2 → подходят 5 или T = 8 аутов (двухсторонка / OESD).\n5-6 на флопе 8-9-2 → подходит ТОЛЬКО 7 = 4 аута (гатшот).',
+      fix: 'Дополнение к PDF: зафиксируй число аутов — у двухсторонки 8 аутов, у гатшота 4 аута (вдвое слабее).',
+      remember: 'Всегда проверяй, с двух сторон закрывается стрит или только в дырку внутри.'
+    },
+    {
+      title: 'Кулер, ИТМ и Баббл в MTT',
+      text: '• Кулер (Cooler) — проигрыш очень сильной руки ещё более сильной при математически БЕЗУПРЕЧНОЙ игре обоих (например, KK в AA).\n• ИТМ (ITM, In The Money) — призовая зона турнира, где все оставшиеся игроки получают выплаты.\n• Баббл (Bubble) — предпризовая стадия, когда до ИТМ остаётся вылететь буквально нескольким игрокам.',
+      example: 'Призы с 15-го места, в игре 18 человек → идёт баббл.\nВылетел 16-й → ты попал в ИТМ.\nКолл олл-ина с 7-2 против AA — это НЕ кулер, а ошибка.',
+      remember: 'На кулеры не злимся (они неизбежны), а ошибки разбираем.'
+    }
+  ],
+  T5: [
+    {
+      title: 'Эквити (Equity) и Шансы банка (Pot odds)',
+      text: '• Эквити (Equity) — доля банка в процентах, которую твоя рука выигрывает в среднем на дистанции.\n• Шансы банка (Pot odds) — соотношение доплаты к общему размеру банка ПОСЛЕ твоего колла. Они показывают, сколько % эквити нужно, чтобы колл вышел в ноль.',
+      example: 'Банк 10 ББ, соперник ставит 5 ББ → итоговый банк после твоего колла: 10 + 5 + 5 = 20 ББ.\nШансы банка: 5 ÷ 20 = 25%.\nЕсли твоё эквити 35% (флеш-дро на флопе) → 35% > 25%, колл выгодный!',
+      remember: 'Для прибыльного колла не нужно 50% — достаточно, чтобы Эквити было выше Шансов банка.'
+    },
+    {
+      title: 'EV (Expected Value) — главный критерий решения',
+      text: 'EV (ожидаемая выгода) — средняя прибыль (+EV) или убыток (-EV) от твоего хода на длинной дистанции.\nВ одной конкретной раздаче ты можешь проиграть с +EV решением из-за случайной карты ривера — но на 1 000 раздач это решение принесёт уверенный плюс.',
+      example: 'Эквити 35% против шансов банка 25% → +EV колл.\nЭквити 20% (флеш-дро на тёрне) против ставки в банк (нужно 33%) → -EV колл, нужен фолд.',
+      remember: 'Оценивай ход ДО того, как открылась следующая карта: +EV ход всегда правильный.'
+    },
+    {
+      title: 'VPIP и HUD: читаем соперника в цифрах',
+      text: '• VPIP (ВПИП) — процент раздач, в которых игрок добровольно вложил фишки на префлопе (рейз, колл или лимп; бесплатный чек на ББ не считается).\n• HUD — панель статистики рядом с аватаром игрока.',
+      example: 'Ты зашёл в игру в 3 раздачах из 9 → VPIP = 3 ÷ 9 = 33%.\nОриентиры для 8-max MTT:\n• 10–14% — очень тайтовый (скала)\n• 18–26% — регуляр MTT\n• 45%+ — любитель / рыба.',
+      remember: 'Чем выше VPIP соперника, тем слабее его средний диапазон рук.'
+    }
+  ],
+  T6: [
+    {
+      title: 'Донкбет (Донк): атака в агрессора без позиции',
+      text: 'Донкбет (Donkbet) — ставка в игрока, который владел инициативой (был агрессором) на прошлой улице, сделанная ВПЕРЕДИ него и БЕЗ позиции.',
+      example: 'Игрок А сделал рейз с Баттона (BTN). Игрок Б заколлировал на ББ. Вышел флоп. Первое слово за Игроком Б (он без позиции), и он сразу ставит в BTN → это Донкбет флопа (донк флопа).',
+      remember: 'Донкбет = ты БЕЗ позиции ставишь прямо в агрессора прошлой улицы до того, как он успел походить.'
+    },
+    {
+      title: 'Пробет (Probe bet): наказание за пропущенный цбет',
+      text: 'Пробет (Probe bet) — ставка без позиции в оппонента, который на прошлой улице владел инициативой, но проявил слабость и НЕ поставил свой контбет (цбет).',
+      example: 'Игрок А сделал рейз с Кат-оффа (CO), Игрок Б заколлировал на ББ. На флопе оба сыграли Чек (CO не поставил цбет). На тёрне Игрок Б ставит первым → это Пробет тёрна.',
+      remember: 'Пробет бывает на тёрне или ривере — сразу после того, как прошлая улица прошла чек-чек.'
+    },
+    {
+      title: 'Не путай три ставки: Контбет vs Донкбет vs Пробет',
+      text: '• Контбет (Цбет) — ставит САМ префлоп-агрессор на флопе.\n• Донкбет — защитник БЕЗ позиции ставит прямо в агрессора прошлой улицы (на флопе, либо на тёрне после колла цбета).\n• Пробет — защитник БЕЗ позиции ставит на тёрне/ривере ПОСЛЕ того, как агрессор прочекал прошлую улицу.',
+      example: 'Флоп: ББ ставит в BTN → Донкбет.\nФлоп чек-чек → Тёрн ББ ставит в CO → Пробет.\nФлоп ББ чек, CO ставит → Контбет.',
+      remember: 'Различай их по одному вопросу: «Проявлял ли агрессор слабость чеком на прошлой улице?» Да = Пробет, Нет = Донкбет.'
+    }
+  ],
+
+  /* ==================== БАЗА (КОМБИНАЦИИ) ==================== */
   K: [
     {
       title: 'Считаются лучшие 5 из 7 карт',
@@ -12559,326 +13946,493 @@ const THEORY = {
     {
       title: 'Порядок силы комбинаций',
       text: 'От слабой к сильной: Старшая карта → Пара → Две пары → Тройка (сет/трипс) → Стрит (5 подряд) → Флеш (5 одной масти) → Фулл-хаус (тройка + пара) → Каре → Стрит-флеш.',
-      example: 'Флеш всегда бьёт стрит. Фулл-хаус всегда бьёт флеш. Сет (пара в руке + карта на столе) и трипс (пара на столе + твоя карта) — оба тройки, но сет скрыт от соперника.',
+      example: 'Флеш всегда бьёт стрит. Фулл-хаус всегда бьёт флеш.',
       remember: 'Сначала сравни класс комбинации, и только при равенстве — старшинство карт.'
     },
     {
       title: 'Кикер решает спор равных пар',
       text: 'Если у двоих одинаковая пара (например, пара дам), выигрывает тот, чья следующая свободная карта старше. Она называется кикер.',
       example: 'Стол: Q-8-4-2-9. У тебя A-Q, у соперника Q-J. У обоих пара дам, но твой кикер Туз бьёт его Валета.',
-      remember: 'Поэтому A-Q и Q-6 — совершенно разные по силе руки, хотя обе содержат даму.'
+      remember: 'Поэтому A-Q и Q-6 — совершенно разные по силе руки.'
     }
   ],
+
+
+  /* ==================== БЛОК 2: ПРЕФЛОП 30 ББ MTICM (БАТТОН И КАТОФФ ПО ТВОИМ PDF) ==================== */
+  B_EP: [
+    {
+      title: 'Баттон против ранней позиции (EP) в 30 ББ',
+      text: 'Ранняя позиция (EP) открывает самый узкий и сильный диапазон за столом — поэтому даже в лучшей позиции на Баттоне (BTN) мы защищаемся аккуратно: всего 16,4% рук (7,6% в 3-бет и 8,8% в колл).\nПуша 30 ББ здесь нет — слишком высокий риск нарваться на топ диапазона EP.',
+      example: '• Чистый 3-бет (100%): AA, KK, QQ, JJ, AKs, AKo и блокер-блеф A4s.\n• Чистый колл (100%): пары 99–44, одномастный бродвей AQs–A9s, KQs–K9s, QJs, QTs, JTs и T9s.',
+      remember: 'Против раннего открытия на 30 ББ не пушь — играй через полярный 3-бет и плотный колл в позиции.'
+    },
+    {
+      title: 'Смешанные руки (миксы) и главные ловушки',
+      text: 'Пограничные руки в твоём чарте делятся по частотам (два цвета в одной клетке):\n• Микс 3-бет / Колл: TT, KQo, A8s, A5s (50/50); AJo (75/25); AQo (25% 3-бет / 75% колл).\n• Микс 3-бет блеф / Фолд: A7s, A6s, A3s, A2s, Q9s, J9s, ATo (75% 3-бет / 25% фолд); K8s (50/50); K7s (25/75).\n• Нижняя граница колла: 98s (75%), 33 (50%), 22 (25%).',
+      example: 'Почему A7s/A6s/A3s/A2s и ATo идут в 3-бет или фолд (но НЕ в колл)? У них есть блокер на туза, но коллом против EP они попадают под доминацию.',
+      remember: 'Разномастные KJo, QJo, KTo, A9o против EP — чистый фолд!'
+    },
+    {
+      title: 'Интерактивный чарт: BTN vs EP (30 ББ MTICM)',
+      text: 'Изучи полную матрицу из твоего PDF. Нажимай на любые клетки (особенно двухцветные миксы), чтобы увидеть точные проценты и логику хода перед практикой:',
+      chartId: 'B_EP',
+      remember: 'После теории тебя ждут 10 задач строго по этому чарту — для миксованных рук засчитываются оба допустимых хода.'
+    }
+  ],
+  B_LJ: [
+    {
+      title: 'BTN vs LJ (лоуджек): диапазон расширяется до 19,1%',
+      text: 'Лоуджек (LJ) открывается шире, чем EP, поэтому на Баттоне мы защищаем уже 19,1% рук (8,1% в 3-бет и 11,0% в колл). Пуша 30 ББ по-прежнему нет — вся агрессия идёт через обычный 3-бет.',
+      example: '• В чистый 3-бет (100%) добавились TT, A3s и A2s (теперь это AA–TT, AK, A3s, A2s).\n• В чистый колл (100%) спустились KQo, A8s, 87s, 33 и 22 — теперь ВСЕ пары 88–22 коллируют 100%!',
+      remember: 'Против LJ все мелкие пары 22–88 на Баттоне — 100% колл, а TT уходит в 100% 3-бет.'
+    },
+    {
+      title: 'Как сдвигаются 3-бет блефы и миксы против LJ',
+      text: '• AQs, AQo, AJo, 99 и одномастные тузы A7s–A4s играются миксом 50% 3-бет / 50% колл.\n• Q9s и J9s опустились почти в чистый колл (90% колл / 10% 3-бет), а на их место в 3-бет блеф (50/50 с фолдом) вышли Q8s и J8s.\n• В 3-бет блеф с королём добавились K8s (75%), K7s (50%), K6s (25%) и KJo (75% 3-бет / 25% фолд).',
+      example: 'Заметь систему: как только соперник открывается шире, вчерашние блефы (A8s, Q9s, J9s) переходят в колл, а в блеф 3-бет сдвигаются руки на шаг ниже (Q8s, J8s, K6s).',
+      remember: 'KQo против LJ играет чистый колл, а KJo — 3-бет блеф (75%) или фолд (25%).'
+    },
+    {
+      title: 'Интерактивный чарт: BTN vs LJ (30 ББ MTICM)',
+      text: 'Нажимай на клетки матрицы, чтобы сравнить границы 3-бета и колла перед тестом:',
+      chartId: 'B_LJ',
+      remember: 'Обрати внимание на фиолетовый цвет — его всё ещё нет, пуш появится только против HJ.'
+    }
+  ],
+  B_HJ: [
+    {
+      title: 'BTN vs HJ (хайджек): появляется Пуш 30 ББ!',
+      text: 'Против открытия с Хайджека (HJ) мы защищаем уже 21,8% рук — и впервые появляется фиолетовый блок **Пуш 30 ББ** (1,5% комб). Зачем пушить 30 ББ с руками вроде KJs и QJs? Они отлично блокируют топ-коллы HJ, часто доминированы в 3-бет поте при колле, но моментально забирают мёртвые фишки пушем и хорошо едут в олл-ине.',
+      example: '• Чистый ПУШ (100%): KJs и QJs.\n• Микс с ПУШЕМ (50/50): AQo (Пуш/3-бет), 99 (Пуш/3-бет), 88 (Пуш/Колл).\n• Чистый 3-бет (100%): AA–TT, AK, AQs, A2s, K8s, K7s.',
+      remember: 'Запомни 5 рук с фиолетовым пушем против HJ: KJs, QJs (100%) и AQo, 99, 88 (50%).'
+    },
+    {
+      title: 'Колл и полярные 3-бет блефы против HJ',
+      text: '• В чистый колл (100%) заходят: AJs–A7s, KQs, KTs–K9s, KQo, QTs–Q9s, JTs–J9s, T9s–T8s, 98s, 87s, 76s и все пары 77–22.\n• Микс 3-бет / Колл: A6s–A3s (50/50); AJo, KJo, ATo (25% 3-бет / 75% колл).\n• Микс 3-бет блеф / Фолд: QJo (75/25); K6s, Q8s, J8s, KTo, A9o (50/50).',
+      example: 'K8s и K7s здесь уже 100% 3-бет (против LJ были миксом), а K6s поднялась до 50% 3-бет блефа.',
+      remember: 'Против HJ все одномастные коннекторы вплоть до 76s и T8s коллируют 100%.'
+    },
+    {
+      title: 'Интерактивный чарт: BTN vs HJ (30 ББ MTICM)',
+      text: 'Посмотри расположение фиолетовых клеток (Пуш 30 ББ) в матрице и покликай по пограничным рукам:',
+      chartId: 'B_HJ',
+      remember: 'Дальше — 10 задач на отработку 4 решений: Фолд, Колл, 3-бет и Пуш.'
+    }
+  ],
+  B_CO: [
+    {
+      title: 'BTN vs CO (катофф): самая широкая защита (23,5%) и Пуш 2,7%',
+      text: 'Катофф открывается широко, поэтому на Баттоне мы максимально активно наказываем его через 3-бет (9,1%) и **Пуш 30 ББ** (2,7%), плюс 11,7% в колл. В пуш уходят сильные одномастные десятки и средние пары.',
+      example: '• Чистый ПУШ (100%): KTs, QTs, JTs и 88.\n• Микс с ПУШЕМ (50/50): AQo (Пуш/3-бет), AJo (Пуш/3-бет), 99 (Пуш/3-бет), 77 (Пуш/Колл).\n• Чистый 3-бет (100%): AA–TT, AK, AQs, K7s, K6s.',
+      remember: 'Запомни «блок десяток» в пуш против CO: KTs, QTs, JTs и пара 88 — 100% Пуш 30 ББ!'
+    },
+    {
+      title: 'Колл и широкие 3-бет блефы против CO',
+      text: '• В чистый колл (100%) ушли: ATs–A6s, KQs, KJs, K9s, KQo, QJs, Q9s, KJo, J9s, ATo, T9s–T8s, 98s, 87s, 76s, 66–22.\n• Микс 3-бет / Колл (50/50): AJs, A5s–A2s, K8s, Q8s, J8s, QJo.\n• Микс 3-бет блеф / Фолд: K5s, KTo, A9o, A5o (50/50); QTo, JTo (25% 3-бет / 75% фолд).',
+      example: 'Обрати внимание на разницу с HJ: KJs и QJs против CO спустились в чистый колл, а на их место в 100% пуш встали KTs, QTs и JTs!',
+      remember: 'A5o (разномастный колёсный туз) появляется в 3-бет блефе (50%) именно против CO.'
+    },
+    {
+      title: 'Интерактивный чарт: BTN vs CO (30 ББ MTICM)',
+      text: 'Проверь все 4 цвета в матрице BTN vs CO перед практикой:',
+      chartId: 'B_CO',
+      remember: 'Закроешь этот урок — весь раздел Баттона (4 из 4) будет у тебя в голове.'
+    }
+  ],
+  C_EP: [
+    {
+      title: 'Катофф (CO) против ранней позиции (EP): самый узкий спот (12,7%)',
+      text: 'Переходим на Катофф (CO). Главное отличие от Баттона: за твоей спиной ещё сидит Баттон (BTN), поэтому защищаемся заметно строже, а **Пуша 30 ББ на CO нет ни против одной позиции** — только 3-бет (5,8%), Колл (6,9%) или Фолд.',
+      example: '• Чистый 3-бет (100%): AA, KK, QQ, JJ, AKs, AKo и блокер A4s.\n• Чистый колл (100%): 99–66, AQs–A9s, KQs–KTs, QJs, QTs, JTs и AQo.',
+      remember: 'На CO против открытия 2 ББ с EP пары 44–22 и коннекторы 98s–76s — чистый фолд!'
+    },
+    {
+      title: 'Миксы на границе диапазона CO vs EP',
+      text: '• Микс 3-бет / Колл: TT и KQo (50/50); A5s и AJo (75% 3-бет / 25% колл).\n• Микс 3-бет блеф / Фолд: A8s, A7s, A6s (50/50); A3s, A2s, ATo (25% 3-бет / 75% фолд).\n• Нижняя граница колла: T9s (50% колл / 50% фолд) и 55 (25% колл / 75% фолд).',
+      example: 'Сравни с BTN vs EP: на Баттоне 98s и 44 были чистым коллом, а на CO даже T9s и 55 уже миксуются с фолдом.',
+      remember: 'Одномастные короли ниже KTs (K9s–K2s) против EP на CO полностью уходят в фолд.'
+    },
+    {
+      title: 'Интерактивный чарт: CO vs EP (30 ББ MTICM)',
+      text: 'Изучи компактную матрицу CO vs EP — здесь всего 34 активные клетки, её легко запомнить визуально:',
+      chartId: 'C_EP',
+      remember: 'Потренируй 10 задач, чтобы не перекалывать лишнего на CO против ранней.'
+    }
+  ],
+  C_MP: [
+    {
+      title: 'CO vs MP (средняя позиция): защита растёт до 13,9%',
+      text: 'Против открытия 2 ББ со средней позиции (MP) на Катоффе играем 6,4% в 3-бет и 7,5% в колл. Каркас почти такой же, как против EP, но верх и блефы чуть расширяются.',
+      example: '• Чистый 3-бет (100%): AA–TT (десятки стали 100% 3-бет!) и AK.\n• Чистый колл (100%): AQs–A9s, KQs–KTs, QJs, QTs, JTs, T9s (уже 100% колл) и пары 88–66.',
+      remember: 'TT против MP на CO переходит в чистый 3-бет, а T9s — в чистый колл.'
+    },
+    {
+      title: 'Какие руки подключаются в 3-бет и колл против MP',
+      text: '• Появляется K9s как сильный 3-бет блеф (75% 3-бет / 25% фолд).\n• A8s, A7s, A6s, A4s уходят в 75% 3-бет (причём A8s вторые 25% коллирует, а A7s/A6s/A4s фолдят).\n• Микс 3-бет / Колл: KQo (50/50); A5s, AQo, AJo, 99 (25% 3-бет / 75% колл).\n• A3s и ATo — 50/50 (3-бет/фолд); A2s — 25% 3-бет; 55 поднялась до 75% колла.',
+      example: 'Заметь тонкость: против EP мы 3-бетили A5s в 75%, а против MP — чаще коллируем A5s (75% колл / 25% 3-бет), потому что она отлично играет постфлоп против диапазона MP.',
+      remember: 'Пары 44–22 и Q9s/J9s против MP на CO по-прежнему 100% фолд.'
+    },
+    {
+      title: 'Интерактивный чарт: CO vs MP (30 ББ MTICM)',
+      text: 'Проверь отличия матрицы CO vs MP от CO vs EP и переходи к практике:',
+      chartId: 'C_MP',
+      remember: 'Нажимай на любые двухцветные клетки, чтобы закрепить точные проценты.'
+    }
+  ],
+  C_LJ: [
+    {
+      title: 'CO vs LJ (лоуджек): 3-бет 7,9% и Колл 7,9% (всего 15,8%)',
+      text: 'Лоуджек открывается шире MP, поэтому на Катоффе мы уже активно перехватываем инициативу — доля 3-бета вырастает до 7,9% и сравнивается с коллом (7,9%).',
+      example: '• Чистый 3-бет (100%): AA–TT, AK, A7s и A6s.\n• Чистый колл (100%): AJs–A9s, KQs–KTs, QJs, QTs, JTs, T9s и пары 88–55 (пятёрки стали 100% колл!).',
+      remember: 'Против LJ на CO пара 99 почти всегда 3-бетится (75% 3-бет / 25% колл), а 55 коллирует 100%.'
+    },
+    {
+      title: 'Новые 3-бет блефы: Q9s, J9s, K8s, K7s, KJo',
+      text: '• В 3-бет блеф (50% 3-бет / 50% фолд) добавляются K8s, Q9s, J9s и A2s; в 25% 3-бет — K7s и KJo; A3s — 75% 3-бет / 25% фолд.\n• Микс 3-бет / Колл: A4s, K9s, KQo, AJo (50/50); ATo и 99 (75% 3-бет / 25% колл); AQs, A8s, A5s, AQo (25% 3-бет / 75% колл).\n• В нижней границе колла появляется 98s (50% колл / 50% фолд).',
+      example: 'AQs и AQo против LJ всё ещё чаще коллируют (75%), сохраняя силу нашего диапазона колла.',
+      remember: 'Пары 44–22 на CO против LJ всё ещё не коллируем.'
+    },
+    {
+      title: 'Интерактивный чарт: CO vs LJ (30 ББ MTICM)',
+      text: 'Изучи полную матрицу CO vs LJ перед 10 практическими вопросами:',
+      chartId: 'C_LJ',
+      remember: 'Обрати внимание на красивый красный клин 3-бетов в одномастных тузах и королях.'
+    }
+  ],
+  C_HJ: [
+    {
+      title: 'CO vs HJ (хайджек): самый активный спот на CO (18,0%)',
+      text: 'Хайджек сидит прямо справа от Катоффа и открывается широко. Мы наказываем его 8,6% 3-бетов и 9,5% коллов (всего 18,0% рук). В чистый 3-бет переходят AQo, 99, K8s, A3s и A2s!',
+      example: '• Чистый 3-бет (100%): AA–99, AK, AQo, K8s, A3s, A2s.\n• Чистый колл (100%): AJs–A8s, KQs–KTs, KQo, QJs, QTs, JTs, T9s, 98s, 87s и пары 88–44 (четвёрки и 87s стали 100% колл!).',
+      remember: 'Против HJ на CO: 99, AQo и K8s — 100% 3-бет; KQo, 98s, 87s и 44 — 100% колл.'
+    },
+    {
+      title: 'Смешанные руки CO vs HJ',
+      text: '• Микс 3-бет / Колл: AQs, Q9s, J9s, ATo (50/50); A7s, A6s (75% 3-бет / 25% колл); A5s, A4s, K9s, AJo (25% 3-бет / 75% колл).\n• Микс 3-бет блеф / Фолд: K7s и KJo (75% 3-бет / 25% фолд); K6s (25% 3-бет / 75% фолд).',
+      example: 'Заметь, что 33 и 22 на CO даже против HJ остаются в фолде (на BTN против HJ они коллировали 100%, потому что за спиной нет Баттона, который может засквизить).',
+      remember: 'Закончив этот урок, ты закроешь все 8 чартов Баттона и Катоффа из обоих PDF!'
+    },
+    {
+      title: 'Интерактивный чарт: CO vs HJ (30 ББ MTICM)',
+      text: 'Последняя матрица Блока 2 (до добавления HJ, MP и UTG). Покликай по клеткам и переходи к тесту:',
+      chartId: 'C_HJ',
+      remember: 'Все 8 чартов всегда доступны в «Разбор → Таблицы → Чарты курса (30 ББ)».'
+    }
+  ],
+
+  /* ==================== ДОП. ПРЕФЛОП (СВОБОДНАЯ ПРАКТИКА) ==================== */
   P: [
     {
       title: 'Что такое «хорошие» и «плохие» карты: 5 корзин',
-      text: 'Чтобы не тыкать наугад, раздели все 169 стартовых рук на 5 понятных групп:\n1. Монстры: AA, KK, QQ, JJ, AK — играешь всегда.\n2. Сильные: TT–77, AQ, AJ, KQ — почти всегда в игре.\n3. Играбельные: 66–22, одномастные тузы (A9s–A2s), одномастные связки (KJs–T9s, 98s–65s).\n4. Ловушки: разномастные картинки с мелкой картой (K8o, Q6o, J7o, A4o).\n5. Мусор: 72o–95o — всегда фолд.',
-      example: 'Буква s (suited) = одна масть (например A2s). Буква o (offsuit) = разные масти (например Q6o). Одномастные руки сильнее разномастных: дают флеш и +3–4% эквити.',
-      remember: 'Главная ошибка новичка — разыгрывать «ловушки» вроде K8o или Q6o только потому, что там есть красивая картинка.'
+      text: 'Раздели все 169 стартовых рук на 5 понятных групп:\n1. Монстры: AA, KK, QQ, JJ, AK — играешь всегда.\n2. Сильные: TT–77, AQ, AJ, KQ — почти всегда в игре.\n3. Играбельные: 66–22, одномастные тузы (A9s–A2s), одномастные коннекторы (KJs–T9s, 98s–65s).\n4. Ловушки: разномастные картинки с мелкой картой (K8o, Q6o, J7o, A4o).\n5. Мусор: 72o–95o — всегда фолд.',
+      example: 'Буква s (suited) = одна масть (A2s). Буква o (offsuit) = разные масти (Q6o). Одномастные руки дают флеш и +3–4% эквити.',
+      remember: 'Главная ошибка — разыгрывать «ловушки» вроде K8o или Q6o только ради картинки.'
     },
     {
       title: 'Правило позиции: считай людей за спиной',
-      text: 'Чем больше игроков ходит ПОСЛЕ тебя, тем выше шанс, что у кого-то окажется монстр. Поэтому с ранних мест (UTG, 6–7 человек за спиной) играй только корзины 1–2 (~12–15% рук). С поздних (CO, BTN, 2–3 человека за спиной) подключай корзину 3 (~35–45% рук).',
-      example: 'Ранние (UTG/UTG+1): 77+, ATs+, KTs+, AJo+, KQo.\nСредние (MP/HJ): добавь 33–66, A2s+, Q9s+, J9s+, T9s.\nПоздние (CO/BTN): любые пары 22+, все A2s+, K5s+, Q8s+, связки 54s+, A8o+, KTo+.',
+      text: 'Чем больше игроков ходит ПОСЛЕ тебя, тем выше шанс встретить монстра. С ранних мест (UTG) открывай только корзины 1–2 (~12–15% рук). С поздних (CO, BTN) подключай корзину 3 (~35–45% рук).',
+      example: 'Ранние (UTG/UTG+1): 77+, ATs+, KTs+, AJo+, KQo.\nСредние (MP/HJ): добавь 33–66, A2s+, Q9s+, J9s+, T9s.\nПоздние (CO/BTN): 22+, все A2s+, K5s+, Q8s+, 54s+, A8o+, KTo+.',
       remember: 'Одна и та же рука на UTG — фолд, а на баттоне (BTN) — уверенный рейз.'
     },
     {
       title: 'Почему A2s играется, а Q6o летит в пас',
-      text: 'Сравни две похожие на вид руки. У A2s есть три козыря: туз (блокер на сильные руки соперника), одна масть (шанс на натс-флеш) и связка под стрит A-2-3-4-5. У Q6o нет ни масти, ни стрита, а если выйдет дама — ты проиграешь большой банк рукам AQ, KQ, QJ, QT (доминация).',
-      example: 'A2s с HJ/CO/BTN → рейз (эквити 57% против случайной руки).\nQ6o с UTG/MP/HJ/CO/BTN → фолд (слабый кикер и доминация).',
-      remember: 'Избегай разномастных рук со слабым кикером (K7o, Q6o, J6o) — они проигрывают большие банки, когда попадают в пару.'
+      text: 'У A2s три козыря: туз (блокер на сильные руки соперника), одна масть (натс-флеш) и связка под стрит A-2-3-4-5. У Q6o нет масти и стрита, а при выходе дамы ты проиграешь большой банк рукам AQ, KQ, QJ, QT (доминация).',
+      example: 'A2s с HJ/CO/BTN → рейз (эквити 57% против случайной руки).\nQ6o с UTG/MP/HJ/CO/BTN → фолд.',
+      remember: 'Избегай разномастных рук со слабым кикером (K7o, Q6o, J6o).'
     },
     {
-      title: 'Как входить в банк и не путать SB и BB',
-      text: 'Если до тебя все сбросили — делай рейз 2,5 BB или фолд (лимпить первым не нужно). Против чужого рейза играй УЖЕ, чем при первом входе. Не путай блайнды: Малый блайнд (SB) — это 0,5 BB и первый ход после флопа (плохая позиция). Большой блайнд (BB) — это 1 BB, ты закрываешь торги до флопа и защищаешь коллом шире.',
-      example: 'SB = Малый блайнд (0,5 BB, без позиции после флопа — играй аккуратно).\nBB = Большой блайнд (1 BB, уже вложил ставку — на мелкий рейз защищай пары, одномастные и бродвей).',
-      remember: 'На Большом блайнде (BB), если рейза не было, фолдить нельзя — жми Чек и смотри флоп бесплатно.'
-    }
-  ],
-  R: [
-    {
-      title: 'После флопа оценивай готовую силу, а не красоту до флопа',
-      text: 'Красивые A-K без совпадения на доске 9-6-2 — это всего лишь старшая карта, она слабее даже пары двоек. После флопа все руки делятся на 5 понятных категорий: Монстр, Сильная, Средняя, Дро и Воздух.',
-      example: 'Монстр: две пары обеими своими картами, сет, стрит, флеш и выше.\nСильная: оверпара (QQ на T-7-2) или топ-пара с хорошим кикером (AK/AQ на A-8-3).\nСредняя: вторая пара, мелкая пара в руке или топ-пара со слабым кикером (A4 на A-9-5).',
-      remember: 'Всегда проверяй доску целиком: на доске с 4 картами одной масти даже твои две пары перестают быть монстром.'
-    },
-    {
-      title: 'Текстура доски меняет ценность пары',
-      text: 'На сухой доске (A-7-2 разных мастей) твоя топ-пара защищена. На мокрой связной доске (J♥ T♥ 8♠) у соперников полно стритов, флеш-дро и двух пар — одна пара становится уязвимой.',
-      example: 'У тебя K-Q на K-7-2 радуга → уверенная сильная рука.\nУ тебя K-Q на K♥ J♥ T♥ → опасная доска, уже возможны готовые флеши и стриты.',
-      remember: 'Силу руки всегда оценивай в связке с тем, что лежит на столе.'
-    },
-    {
-      title: 'Дро — это потенциал, а не готовая рука',
-      text: 'Дро — когда не хватает 1 карты до флеша (9 аутов) или стрита (8 аутов с двух сторон, 4 аута в дырку — гатшот). Пока карта не вышла, у тебя нет комбинации, поэтому не играй дро как готовую топ-пару.',
-      example: '9♥ 8♥ на Q♥ 7♥ 2♣ — флеш-дро (9 аутов, ~35% до ривера).\nПара + флеш-дро — уже сильная рука, потому что есть и пара сейчас, и усиление.',
-      remember: 'Считай ауты: 8–9 аутов — сильное дро, 12+ аутов — монстр комбо-дро, 4 аута — слабое дро.'
-    }
-  ],
-  D: [
-    {
-      title: 'Три типа дро и сколько карт тебя спасают (ауты)',
-      text: 'Гатшот (стрит с дыркой, например J-T на 9-7-2 нужна только 8) = 4 аута.\nДвусторонний стрит-дро (9-8 на T-7-2 подходят J или 6) = 8 аутов.\nФлеш-дро (4 карты одной масти) = 9 аутов.\nДвойное дро (флеш-дро + стрит-дро) = 12–15 аутов.',
-      example: 'Умножь ауты на 4 на флопе (впереди 2 карты) и на 2 на тёрне (впереди 1 карта):\n• 9 аутов → ~35% на флопе / ~20% на тёрне\n• 8 аутов → ~32% на флопе / ~17% на тёрне\n• 4 аута → ~17% на флопе / ~9% на тёрне.',
-      remember: 'На тёрне осталась всего одна карта — шансы доехать падают почти вдвое.'
-    },
-    {
-      title: 'Простое правило ставки для дро',
-      text: 'Если соперник не ставит — бери бесплатную карту (чек). Если соперник поставил, сравни ставку с банком:\n• Обычное дро (8–9 аутов): колл против ставки до половины банка, против крупной (2/3 и больше) — фолд.\n• Двойное дро (12+ аутов): колл против ставки до размера банка.',
-      example: 'Банк 100, ставка 50 (полбанка) → с флеш-дро это выгодный колл.\nБанк 100, ставка 100 (банк) на тёрне → с одним флеш-дро (20%) это минусовой колл, жми фолд.',
-      remember: 'Гатшот (4 аута) почти никогда не окупает колл обычной ставки без дополнительных аутов.'
-    },
-    {
-      title: 'Олл-ин против дро: когда коллить',
-      text: 'Если соперник идёт олл-ин на флопе — ты увидишь сразу обе карты (тёрн и ривер): флеш/стрит-дро (~32–35%) коллирует, если ставка меньше банка; двойное дро (~45–54%) коллирует всегда. На тёрне против олл-ина одиночное дро почти всегда пас.',
-      example: 'Флоп: флеш-дро (~35%) против олл-ина в полбанка (нужно 25%) → уверенный колл (+EV).',
-      remember: 'Не влюбляйся в дро: если цена выше твоих шансов — спокойный фолд экономит турнир.'
-    }
-  ],
-  F: [
-    {
-      title: 'Сильная рука и монстр — ставь сам и добирай',
-      text: 'С топ-парой с сильным кикером, оверпарой, двумя парами или сетом ставь ~2/3 банка. Цель ставки — получить колл от худших пар и заставить дро платить за следующую карту.',
-      example: 'Против ставки соперника: с монстром (две пары, сет, флеш) повышай (рейз); с одной сильной парой обычно достаточно колла.',
-      remember: 'Чекать с сильной рукой против обычных соперников — значит терять фишки, которые они готовы отдать.'
-    },
-    {
-      title: 'Средняя рука — держи банк маленьким',
-      text: 'Средняя пара или топ-пара со слабым кикером хочет дёшево дойти до вскрытия. Если до тебя чек — тоже чек. Против маленькой ставки (до полбанка) — колл. Против большой ставки (особенно на тёрне/ривере или против нескольких соперников) — фолд.',
-      example: 'У тебя J-T на K-J-4 (вторая пара). Чек на флопе. Если соперник ставит треть банка — колл; если лупит банк на ривере — фолд.',
-      remember: 'Ставка со средней рукой выбивает всё, что слабее тебя, а платит только то, что тебя бьёт.'
-    },
-    {
-      title: 'Воздух (ничего не собрано) — чек и фолд',
-      text: 'Если ты вообще не попал во флоп и у тебя нет сильного дро — не вкладывай фишки. Против новичков и станций блеф с пустотой сжигает стек, потому что они не выкидывают даже третью пару.',
-      example: 'Наконец, всегда учитывай число соперников: если в банке 3–4 человека, блефовать нельзя вообще — у кого-то почти точно есть пара.',
-      remember: 'В начале карьеры деньги делаются на доборе сильными руками, а не на героических блефах.'
+      title: 'Опен-рейз и защита блайндов (SB vs BB)',
+      text: 'Если до тебя все сбросили — делай рейз 2–2,5 ББ или фолд (не лимпи первым). Малый блайнд (SB) играет без позиции после флопа — заходи аккуратно. Большой блайнд (BB) уже вложил 1 ББ и закрывает торги — защищай коллом шире.',
+      example: 'На BB, если рейза не было, фолдить нельзя — жми Чек и смотри флоп бесплатно.',
+      remember: 'Как только пришлёшь свои PDF по префлопу MTT — заменим эти чарты ровно под твой курс.'
     }
   ],
   S: [
     {
-      title: 'Почему до 12 BB играют только Олл-ин (Пуш) или Фолд',
-      text: 'BB — это размер большого блайнда (при блайндах 100/200 стек 2 000 = 10 BB). Когда у тебя ≤ 12 BB, обычный рейз 2,5 BB тратит четверть стека: если тебя перерейзят или ты не попадёшь во флоп, придётся сжигать фишки. Олл-ин решает две задачи сразу: либо все сбросят и ты заберёшь блайнды без боя (+15% к стеку), либо ты увидишь все 5 карт.',
-      example: 'Стек 10 BB. Выиграть блайнды (1,5 BB) без вскрытия — это +15% стека за 1 ход. Это называется фолд-эквити.',
-      remember: 'На коротком стеке (≤ 12 BB) НЕ делай обычные рейзы 2,5 BB и НЕ лимпи — выбирай Пуш или Фолд.'
+      title: 'Почему до 12 ББ играют Олл-ин (Пуш) или Фолд',
+      text: 'Когда у тебя ≤ 12 ББ, обычный рейз 2,5 ББ тратит четверть стека. Пуш решает две задачи сразу: либо все сбросят и ты заберёшь блайнды и анте без боя, либо ты гарантированно увидишь все 5 карт.',
+      example: 'Стек 10 ББ. Забрать блайнды + анте (2,3 ББ) без вскрытия — это +23% к стеку за 1 ход.',
+      remember: 'На коротком стеке (≤ 12 ББ) базовый выбор — Пуш или Фолд.'
     },
     {
-      title: 'Конкретная лестница пуша на 8–10 BB (никакой угадайки)',
-      text: 'Твой диапазон пуша зависит от того, сколько человек осталось за спиной:\n• Ранние (UTG/MP, 5–7 за спиной): только пары 66+, сильные тузы ATs+/AJo+, KQs (~12%).\n• Средние (HJ/CO, 3–4 за спиной): пары 22+, все одномастные тузы A2s+, A8o+, K9s+, Q9s+, JTs, KQo (~22–28%).\n• Поздние (BTN/SB, 1–2 за спиной): любые пары 22+, ЛЮБЫЕ тузы (A2s+, A2o+), почти все одномастные короли K2s+, одномастные дамы Q5s+, одномастные связки 54s+ (~45–65%).',
-      example: 'Чем меньше стек (например 5–6 BB), тем шире пуш. Чем больше людей после тебя, тем уже пуш.',
-      remember: 'Три главных признака хорошей руки для пуша: (1) пара, (2) туз или король как блокер, (3) одномастность/связность.'
+      title: 'Лестница пуша на 8–10 ББ по позициям',
+      text: '• Ранние (UTG/MP, 5–7 за спиной): 66+, ATs+/AJo+, KQs (~12%).\n• Средние (HJ/CO, 3–4 за спиной): 22+, A2s+, A8o+, K9s+, Q9s+, JTs, KQo (~22–28%).\n• Поздние (BTN/SB, 1–2 за спиной): 22+, любые тузы (A2s+/A2o+), K2s+, Q5s+, 54s+ (~45–65%).',
+      example: 'Чем меньше стек (5–6 ББ), тем шире пуш. Чем больше игроков за спиной, тем уже пуш.',
+      remember: 'Три признака хорошей руки для пуша: пара, туз/король (блокер), одномастность.'
     },
     {
-      title: 'Живой разбор: почему A2s — пуш, а Q6o — фолд',
-      text: 'Возьмём 10 BB за 8-max столом. Почему Туз-два одномастные (A2s) мы пушим уже с CO, BTN и SB, а Даму-шесть разномастные (Q6o) выбрасываем везде, кроме SB?\n• A2s (эквити 57%): туз блокирует AA/AK/AQ/AJ у соперников (они реже заколлят), бьёт KQ/QJ на вскрытии, а одна масть и колесо A-2-3-4-5 дают запас против пар.\n• Q6o (эквити 51%): нет блокера на туза/короля, нет флеша, а против рук колла (AQ, KQ, QJ, QT) ты в ловушке с ~25–30%.',
-      example: '10 BB, CO или BTN:\n✅ A2s → Олл-ин (блокер Туз + флеш + колесо)\n❌ Q6o → Фолд (доминация, нет масти, слабая вторая карта)\n✅ Q6o с SB (1 игрок за спиной) → Олл-ин (надо выбить всего одного человека).',
-      remember: 'Туз-блокер и одномастность важнее, чем «средняя картинка вроде дамы с мелким кикером».'
+      title: 'Разбор: почему A2s — пуш, а Q6o — фолд',
+      text: 'На 10 ББ за 8-max столом A2s пушится уже с CO/BTN/SB: туз блокирует AA/AK/AQ/AJ, бьёт KQ/QJ на вскрытии, а одна масть и колесо дают запас против пар. Q6o без масти и блокеров проигрывает почти любому коллу (AQ/KQ/QJ/QT) и пушится только с SB.',
+      example: '10 ББ, CO/BTN: ✅ A2s → Пуш | ❌ Q6o → Фолд.\n10 ББ, SB (1 игрок за спиной): ✅ Q6o → Пуш.',
+      remember: 'Туз-блокер и одномастность ценнее «средней картинки с мелким кикером».'
     },
     {
-      title: 'Как отвечать на чужой олл-ин (Колл пуша)',
-      text: 'Когда соперник уже пошёл олл-ин, у тебя НЕТ фолд-эквити — он уже не выкинет. Поэтому коллировать нужно УЖЕ, чем пушить самому. Смотри, с какого места он пушил:\n• Против пуша с ранней (UTG): колл только 88+, AQs+, AK.\n• Против пуша с поздней (BTN/SB) на 10 BB: колл 22+, A2s+, A5o+, KTs+, KJo+, QJs.',
-      example: 'Если ты на Большом блайнде (BB), ты уже вложил 1 BB — тебе нужно доплатить меньше, поэтому колл на BB заметно шире, чем на BTN или SB.',
-      remember: 'После каждого вопроса практики смотри подсвеченную клетку в матрице 13×13 — за 2–3 урока границы запомнятся визуально.'
+      title: 'Колл чужого олл-ина',
+      text: 'Когда соперник уже запушил, у тебя нет фолд-эквити — он не сбросит. Поэтому коллируй УЖЕ, чем пушишь сам, с оглядкой на позицию пушера.',
+      example: 'Против пуша с UTG: 88+, AQs+, AK.\nПротив пуша с BTN/SB на 10 ББ на ББ: 22+, A2s+, A5o+, KTs+, KJo+, QJs.',
+      remember: 'После каждого ответа смотри матрицу 13×13 с выделенной клеткой своей руки.'
     }
   ],
   M: [
     {
-      title: 'Средний стек (12–22 BB): зона рестилов и мини-рейзов',
-      text: 'При 14–20 BB фишек уже слишком много, чтобы сразу пушить первым с любой рукой, но слишком мало, чтобы просто коллировать рейзы без плана. Рабочие ходы здесь: мини-рейз (2–2,5 BB) первым в банк, рестил олл-ин (3-бет пуш) против позднего рейза, либо фолд.',
-      example: 'Стек 18 BB: рейз 2,5 BB оставляет пространство для фолда на 3-бет с маргинальной рукой. А колл 2,5 BB без позиции с K9o или QTo сжигает 15% стека без попадания во флоп.',
-      remember: 'Средний стек не прощает пассивных коллов без позиции со слабыми разномастными картинками.'
+      title: 'Средний стек (12–22 ББ): мини-рейз, рестил-пуш, фолд',
+      text: 'При 14–20 ББ фишек слишком много для пуша первым с любой рукой, но слишком мало для пассивных коллов без позиции. Рабочие линии: мини-рейз (2–2,5 ББ) первым, 3-бет пуш (рестил) против позднего открытия, либо фолд.',
+      example: 'Колл 2,5 ББ без позиции с K9o сжигает 15% стека без попадания во флоп.',
+      remember: 'Средний стек не прощает пассивных коллов со слабыми разномастными картинками.'
     },
     {
-      title: 'Эффективный стек: всегда считай по меньшему',
-      text: 'Если у тебя 45 BB, а у соперника 9 BB — вы играете по правилам 9 BB (пуш-фолд), потому что выиграть или проиграть в этой раздаче можно максимум 9 BB. Меньший стек в банке называется эффективным.',
-      example: 'Твои 40 BB против 8 BB на BB → открываться мини-рейзом со слабой рукой опасно (он запушит). Либо пуш, либо фолд.',
-      remember: 'Перед ходом всегда посмотри на стеки соперников за спиной.'
+      title: 'Эффективный стек: считай по меньшему',
+      text: 'Нельзя выиграть у соперника больше, чем лежит у него в стеке. Если у тебя 45 ББ, а у оппонента 9 ББ — раздача играется по правилам 9 ББ (пуш-фолд).',
+      example: 'Твои 40 ББ против 8 ББ на ББ → играй как при эффективном стеке 8 ББ.',
+      remember: 'Всегда проверяй стеки оппонентов за спиной до своего хода.'
     },
     {
-      title: 'Против чужого рейза: рестил-пуш vs защита BB',
-      text: 'Против открытия с поздней позиции (CO/BTN) при 14–20 BB твоё главное оружие — 3-бет олл-ин (рестил) с 66+, ATs+, AJo+, KQs: ты забираешь мёртвые 4 BB без боя или едешь с хорошей рукой. Исключение — Большой блайнд (BB): на BB против мелкого рейза 2–2,5 BB одномастные связки и мелкие пары выгодно защищать коллом.',
-      example: '18 BB, ты на SB против рейза с BTN: 99 или AJs → олл-ин (рестил). K8o → фолд.\n18 BB, ты на BB против рейза 2 BB с CO: 76s или 55 → колл (защита BB).',
-      remember: 'Против раннего рейза (UTG) рестиль только монстрами (QQ+, AK); против позднего — заметно шире.'
-    }
-  ],
-  EV: [
-    {
-      title: 'Главный закон покера: +EV важнее результата одной раздачи',
-      text: 'Ожидаемая ценность (EV) — это средний выигрыш решения, если повторить его 1 000 раз. Ты можешь принять идеальное +EV решение и проиграть конкретную раздачу из-за невезения (дисперсии), но на дистанции эта математика гарантированно принесёт плюс.',
-      example: 'Если ты доплачиваешь 5 BB за шанс 35% выиграть 15 BB — в 65% случаев ты проиграешь, но в среднем за каждую такую раздачу ты ЗАРАБАТЫВАЕШЬ +2,0 BB (+2 000 BB за 1 000 раздач).',
-      remember: 'Оценивай качество решения ДО того, как откроется ривер.'
-    },
-    {
-      title: 'Формула шансов банка за 3 секунды',
-      text: 'Чтобы колл был плюсовым (+EV), твоё эквити (шанс на победу) должно быть ВЫШЕ шансов банка:\nШансы банка = Доплата ÷ (Весь банк ПОСЛЕ твоего колла).',
-      example: 'Шпаргалка, которую стоит выучить:\n• Ставка 1/3 банка → нужно 20% эквити\n• Ставка 1/2 банка → нужно 25% эквити\n• Ставка 2/3 банка → нужно 29% эквити\n• Ставка в банк → нужно 33% эквити.',
-      remember: 'Всегда включай свою доплату в знаменатель: банк 10 + ставка 5 + твой колл 5 = 20 → 5 ÷ 20 = 25%.'
-    },
-    {
-      title: 'Считай эквити дро по правилу 4 и 2',
-      text: 'На флопе (впереди 2 карты) умножь число аутов на 4. На тёрне (впереди 1 карта) — на 2. Получишь примерный процент эквити и сразу сравнишь его со шпаргалкой шансов банка.',
-      example: '• Флеш-дро (9 аутов): на флопе ~35% (коллит полбанка и 2/3), на тёрне ~20% (коллит треть, фолдит полбанка 25%!).\n• Гатшот (4 аута): на флопе ~17% (фолдит полбанка 25%).\n• Комбо-дро (15 аутов): на тёрне ~33% (коллит почти любую ставку).',
-      remember: 'Эквити > Шансов банка = Колл (+EV). Эквити < Шансов банка = Фолд (-EV).'
-    }
-  ],
-  B: [
-    {
-      title: 'Пузырь (баббл): почему вылет дороже удвоения',
-      text: 'Когда до призов остался ровно 1 вылет (например, платят 3 места, а за столом 4 игрока), фишки перестают быть линейными. Удвоение не удваивает твой приз, а вылет обнуляет всё. Эта математика называется ICM.',
-      example: 'В обычной раздаче для нулевого колла нужно ~50% эквити. На пузыре со средним стеком против чиплидера тебе нужно уже 60–65% — даже пара десяток может стать фолдом!',
-      remember: 'На пузыре выживание стоит реальных денег.'
-    },
-    {
-      title: 'Три роли на пузыре: Коротыш, Середняк и Чиплидер',
-      text: '• Чиплидер (самый большой стек): не рискует вылетом, поэтому пушит очень широко и давит на средние стеки.\n• Средний стек: зажат в тиски — нельзя вылететь раньше коротыша, поэтому коллы супер-узкие.\n• Коротыш (3–5 BB): терять почти нечего, ищет первый же плюс-спот для удвоения.',
-      example: 'Если за столом есть игрок со стеком 2 BB, а у тебя 12 BB — не лезь в олл-ин с AJo против чиплидера с 25 BB. Дай коротышу вылететь первым.',
-      remember: 'На пузыре средний стек сбрасывает даже сильные руки против давления большого стека.'
-    },
-    {
-      title: 'Как только пузырь лопнул — стиль меняется',
-      text: 'Как только ты попал в призы (ITM), страх «уйти с нулём» исчезает. Теперь разница между 1-м местом (50%) и 3-м местом (20%) огромна — снова играй агрессивно на победу.',
-      example: 'В призах диапазоны пуша и колла снова расширяются и приближаются к чип-EV.',
-      remember: 'Не застревай в режиме «выживания», когда уже попал в деньги.'
-    }
-  ],
-  O: [
-    {
-      title: 'Одни и те же карты играются по-разному против разных людей',
-      text: 'Оптимальная теория — это база, но максимальную прибыль дают подстройки (эксплойт) под ошибки конкретного соперника. В приложении 5 типов: Новичок, Станция, Скала, Маньяк и Регуляр.',
-      example: 'Против Скалы твои блефы работают отлично, а коллить её крупные ставки опасно. Против Станции — ровно наоборот.',
-      remember: 'Перед решением всегда смотри, КТО против тебя в банке.'
-    },
-    {
-      title: 'Станция (Call Station) и Новичок: ноль блефов, жирный добор',
-      text: 'Станция тащит любую пару и дро до ривера, но сама ставит только с монстром. Поэтому:\n• НЕ блефуй вообще.\n• С сильной рукой ставь крупнее (2/3 или банк).\n• Если Станция вдруг сама зарейзила на тёрне/ривере — выбрасывай даже топ-пару.',
-      example: 'Станция заплатит 2/3 банка с третьей парой, но на твой блеф с пустотой тоже не сбросит.',
-      remember: 'Против Станции твоя прибыль — вэлью-беты, а не блефы.'
-    },
-    {
-      title: 'Скала (Nit) и Маньяк (LAG): две крайности',
-      text: '• Скала играет только ~12% топ-рук: воруй её блайнды, но на её рейз или крупную ставку сразу сбрасывай средние руки (у неё почти всегда сила).\n• Маньяк рейзит 35–50% рук и постоянно блефует: не сбрасывай хорошие пары, лови его блефы коллами и давай ему ставить самому.',
-      example: 'Против Маньяка с топ-парой можно прочекать и забрать его блеф коллом, вместо того чтобы спугнуть его рейзом.',
-      remember: 'Подстраивай стратегию под тип соперника, а не под свои эмоции.'
-    }
-  ],
-  T: [
-    {
-      title: 'Четыре стадии турнира — четыре разных режима',
-      text: '1. Старт (40–50 BB): глубокие стеки, играй аккуратно по позиции, не рискуй всем стеком с одной парой.\n2. Средняя (15–25 BB): активный стил блайндов и рестилы.\n3. Пузырь: максимальное давление ICM, осторожность средних стеков.\n4. В призах и Хедз-ап: борьба за 1-е место, широкие диапазоны.',
-      example: 'То, что было ошибкой на старте (пуш A7o на 10 BB), в средней стадии и в призах становится обязательным плюсовым ходом.',
-      remember: 'Каждый рост блайндов меняет глубину твоего стека в BB и стратегию.'
-    },
-    {
-      title: 'Призы (50/30/20) и Рейтинговая лига',
-      text: 'В классическом Sit&Go платят топ-3 (50% / 30% / 20%). В Рейтинговой лиге места с 1-го по 4-е дают плюс, а с 5-го по 8-е — штрафные очки (вылет 8-м стоит -12 очков).',
-      example: 'В Лиге вылететь первым дороже всего, поэтому на старте с пограничной рукой лучше сохранить стек.',
-      remember: 'Всегда учитывай структуру выплат перед крупным олл-ином.'
-    },
-    {
-      title: 'Следи за чужими стеками, не только за своим',
-      text: 'Если у тебя 12 BB, но за столом двое игроков с 3 BB — ты не «короткий», ты в комфортной позиции переждать их вылет. И наоборот: 15 BB при среднем стеке 35 BB требуют искать удвоение.',
-      example: 'Решение всегда опирается на распределение ВСЕХ стеков за столом.',
-      remember: 'В турнире твоя цель — не выиграть каждую раздачу, а занять место как можно выше.'
+      title: 'Рестил-пуш против позднего рейза и защита ББ',
+      text: 'Против открытия с CO/BTN на 14–20 ББ рестил олл-ин с 66+, ATs+, AJo+, KQs забирает мёртвые фишки сразу. Исключение — Большой блайнд (BB): против мелкого рейза 2–2,5 ББ мелкие пары и одномастные коннекторы выгодно защищать коллом.',
+      example: '18 ББ на SB против BTN: 99, AJs → олл-ин (рестил). K8o → фолд.\n18 ББ на BB против 2 ББ с CO: 76s, 55 → колл.',
+      remember: 'Против раннего рейза (UTG) рестиль только монстрами (QQ+, AK).'
     }
   ],
   '3B': [
     {
-      title: 'Полярный 3-бет: зачем блефовать с K6s и A5s',
-      text: 'Против опен-рейза на 20–40 BB диапазон делится на 3 части: вэлью 3-бет (JJ+, AQs+, AK), колл (средние пары и бродвей) и блеф 3-бет с блокерами (A5s–A3s, K6s–K5s). Блокеры режут AA/KK у соперника и отлично играют постфлоп при колле.',
-      example: 'A5s блокирует AA/AK, собирает натс-флеш и колесо-стрит. А на 4-бет её не жалко выкинуть.',
-      remember: 'В 3-бет блеф берут руки сразу ПОД границей колла, у которых есть блокер и одномастность.'
+      title: 'Полярный 3-бет: вэлью + блокер-блефы',
+      text: 'Против опен-рейза на 20–40 ББ диапазон делится на 3 части: вэлью 3-бет (JJ+, AQs+, AK), колл (средние пары/бродвей) и блеф 3-бет с блокерами (A5s–A3s, K6s–K5s).',
+      example: 'A5s блокирует AA/AK, имеет натс-флеш и стрит-колесо, и её не жалко сбросить на 4-бет.',
+      remember: 'В 3-бет блеф идут руки сразу под границей колла с блокером и одномастностью.'
     },
     {
       title: 'Почему K6s — 3-бет блеф, а K8o — фолд',
-      text: 'Разномастный K8o — классическая ловушка (обратные имплайд-оддс): попав в короля, ты проиграешь большой банк AK/KQ/KJ/KT. Одномастный K6s почти не проигрывает по силе на префлопе, но добавляет флеш-потенциал и лучшую реализацию эквити.',
-      example: '30 BB против CO:\n✅ K6s → 3-бет блеф (блокер + флеш)\n❌ K8o → Фолд (доминация, плохая реализация).',
-      remember: 'Одномастные руки с блокером ценнее разномастных рук со средним кикером.'
+      text: 'Разномастный K8o попадает под доминацию (AK/KQ/KJ/KT) и проигрывает крупные банки. Одномастный K6s даёт флеш-потенциал, блокер на короля и лучше реализует эквити.',
+      example: '30 ББ против CO: ✅ K6s → 3-бет блеф | ❌ K8o → Фолд.',
+      remember: 'Одномастность и блокер важнее чуть более высокого разномастного кикера.'
     },
     {
-      title: '4-бет и рестил на 20–25 BB',
-      text: 'На 20–25 BB в ответ на 3-бет часто играется 4-бет пуш: вэлью (TT+/AQ+/AK против поздних) + немного блефов с блокером (A5s, A4s). Против открытия с ранней позиции диапазон 4-бета резко сужается до QQ+, AK.',
-      example: 'С анте (BB Ante) в банке лежит больше мёртвых денег, поэтому рестилы и 3-бет пуши становятся ещё выгоднее.',
-      remember: 'Смотри на позицию того, кто открылся: против UTG 3-бетим узко, против BTN — широко.'
+      title: '4-бет и защита против 3-бета',
+      text: 'На 25–40 ББ против 3-бета монстры идут в 4-бет, часть сильных одномастных рук коллирует в позиции, а слабые разномастные открытия спокойно летят в фолд.',
+      example: 'Против 3-бета на 25 ББ с поздней позиции: 4-бет пуш TT+, AQs+, AK + немного блокер-блефов A5s.',
+      remember: 'Учитывай позицию оппонента: против 3-бета от скалы диапазон сужается.'
+    }
+  ],
+
+  /* ==================== БЛОК 3: ПОСТФЛОП И ТУРНИР MTT ==================== */
+  R: [
+    {
+      title: 'После флопа оценивай готовую силу, а не красоту карт',
+      text: 'A-K без совпадения на доске 9-6-2 — всего лишь старшая карта, она слабее пары двоек. После флопа руки делятся на 5 классов: Монстр, Сильная, Средняя, Дро и Воздух.',
+      example: 'Монстр: две пары, сет, стрит, флеш и выше.\nСильная: оверпара или топ-пара с хорошим кикером.\nСредняя: вторая пара, мелкая пара или топ-пара со слабым кикером.',
+      remember: 'На опасной доске (4 карты к флешу) даже две пары перестают быть монстром.'
+    },
+    {
+      title: 'Текстура доски меняет ценность пары',
+      text: 'На сухой доске (A-7-2 радуга) топ-пара защищена. На мокрой связной (J♥ T♥ 8♠) у соперников полно стритов и флеш-дро.',
+      example: 'K-Q на K-7-2 → сильная рука. K-Q на K♥ J♥ T♥ → осторожнее, уже возможны флеши и стриты.',
+      remember: 'Оценивай руку всегда вместе с текстурой стола.'
+    },
+    {
+      title: 'Дро — потенциал, но не готовая комбинация',
+      text: 'Пока нужная карта не вышла, у тебя нет готовой комбинации. Пара + флеш-дро — уже сильная рука.',
+      example: '9♥ 8♥ на Q♥ 7♥ 2♣ — флеш-дро (9 аутов, ~35% до ривера).',
+      remember: '8–9 аутов — сильное дро, 12+ аутов — комбо-дро, 4 аута — гатшот.'
+    }
+  ],
+  D: [
+    {
+      title: 'Ауты и правило 4 и 2',
+      text: 'Гатшот = 4 аута, двухсторонка (OESD) = 8 аутов, флеш-дро = 9 аутов, комбо-дро = 12–15 аутов. Умножь ауты на 4 на флопе и на 2 на тёрне, чтобы получить примерное эквити в %.',
+      example: 'Флеш-дро (9 аутов): ~35% на флопе, ~20% на тёрне.',
+      remember: 'На тёрне шансы доехать падают почти вдвое.'
+    },
+    {
+      title: 'Сравни ставку с банком',
+      text: 'Если до тебя чек — бери бесплатную карту. Против ставки: обычное дро (8–9 аутов) коллит до полбанка, комбо-дро (12+ аутов) коллит до банка.',
+      example: 'Флеш-дро на тёрне (~20%) против ставки в полбанка (нужно 25%) — фолд.',
+      remember: 'Не влюбляйся в дро, если цена колла выше твоих шансов.'
+    },
+    {
+      title: 'Олл-ин с дро',
+      text: 'Против олл-ина на флопе ты видишь обе карты (тёрн + ривер): флеш/стрит-дро коллит, если ставка меньше банка; комбо-дро коллит всегда.',
+      example: 'Флоп: натс-флеш-дро (~35%) против олл-ина в полбанка (нужно 25%) → +EV колл.',
+      remember: 'На тёрне против крупного олл-ина одиночное дро почти всегда фолд.'
+    }
+  ],
+  F: [
+    {
+      title: 'Сильная рука и монстр — ставь на вэлью',
+      text: 'С топ-парой с хорошим кикером, оверпарой, двумя парами или сетом ставь ~2/3 банка, чтобы добирать с худших пар и дро.',
+      example: 'Против чужой ставки: с монстром рейзи, с одной сильной парой обычно достаточно колла.',
+      remember: 'Не упускай добор против оппонентов, готовых платить.'
+    },
+    {
+      title: 'Средняя рука — пот-контроль',
+      text: 'Средняя пара хочет дёшево дойти до шоудауна: чек в ответ на чек, колл маленькой ставки (до полбанка), фолд на крупную.',
+      example: 'Вторая пара на ривере против ставки в банк — чаще фолд.',
+      remember: 'Ставка со средней рукой выбивает блефы и получает колл от рук старше.'
+    },
+    {
+      title: 'Без руки и дро — не сжигай фишки',
+      text: 'В мультипоте (3+ игрока) или против станции пустой блеф почти всегда минусов. Чек и фолд экономят стек.',
+      example: 'Сдался в мелком банке → сохранил фишки для следующей плюсовой раздачи.',
+      remember: 'Сначала сила руки и тип оппонента, потом блеф.'
+    }
+  ],
+  EV: [
+    {
+      title: '+EV важнее результата одной раздачи',
+      text: 'Ожидаемая ценность (EV) — средняя прибыль на дистанции 1 000 раздач. Верный колл может проиграть конкретную сдачу, но приносит плюс на дистанции.',
+      example: 'Доплата 5 ББ за 35% выиграть 15 ББ даёт +2,0 ББ за раздачу (+2 000 ББ на 1 000 раздач).',
+      remember: 'Оценивай решение до открытия ривера.'
+    },
+    {
+      title: 'Формула шансов банка за 3 секунды',
+      text: 'Шансы банка = Доплата ÷ (Весь банк ПОСЛЕ твоего колла).\nШпаргалка: 1/3 банка = 20% | 1/2 банка = 25% | 2/3 банка = 29% | банк = 33%.',
+      example: 'Банк 10 ББ, ставка 5 ББ → 5 ÷ (10 + 5 + 5) = 25%.',
+      remember: 'Всегда включай свой колл в знаменатель.'
+    },
+    {
+      title: 'Связка: Правило 4 и 2 + Шансы банка',
+      text: 'Посчитал ауты × 4 (флоп) или × 2 (тёрн) → сравнил с шансами банка.\nЭквити > Шансов банка = Колл (+EV). Эквити < Шансов банка = Фолд (-EV).',
+      example: 'Гатшот на флопе (17%) против полбанка (25%) → Фолд (-EV).',
+      remember: 'Эта связка убирает угадайку со всех дро.'
     }
   ],
   C: [
     {
-      title: 'Перевес диапазона определяет размер контбета',
-      text: 'На сухой высокой доске (A-7-2, K-8-3) и на спаренной доске (K-7-7, 9-9-4) у префлоп-рейзера огромный перевес по сильным рукам. Поэтому в GTO здесь ставят мелкий контбет 1/3 банка почти со всем диапазоном.',
-      example: 'Ты открылся с CO, BB заколлировал. Флоп A-8-3 радуга → ставь 1/3 банка почти с любой рукой.',
-      remember: 'Мелкая ставка 1/3 на сухой/спаренной доске дёшево забирает банк и не рискует стеком.'
+      title: 'Сухая высокая и спаренная доски: частый контбет 1/3',
+      text: 'На сухой высокой (A-7-2, K-8-3) и спаренной (K-7-7) досках перевес диапазона у префлоп-рейзера. Мелкий контбет 1/3 банка плюсов почти со всем диапазоном.',
+      example: 'CO открылся, BB колл, флоп A-8-3 радуга → ставь 1/3 банка.',
+      remember: 'Мелкая ставка дёшево забирает банк и не рискует стеком.'
     },
     {
-      title: 'Дровяная высокая доска vs Монотонная доска',
-      text: '• Дровяная высокая (Q-J-9, K-T-8): много дро — ставь полярно и крупно (2/3 банка) с сильными руками и сильными дро, остальное чекай.\n• Монотонная (3 карты одной масти, например Q♥ 8♥ 3♥): крупная ставка изолирует тебя против готовых флешей — используй мелкую ставку 1/3 или чек.',
-      example: 'На монотонной доске без флеша и без высокого блокера в масть лучше сыграть чек.',
-      remember: 'Крупный контбет на монотонной доске — частая ошибка, которая сжигает стек.'
+      title: 'Дровяная высокая vs Монотонная доска',
+      text: 'На дровяной высокой (Q-J-9) ставь крупно (2/3) с сильными руками и дро. На монотонной (3 карты одной масти) крупная ставка изолирует против флешей — используй 1/3 или чек.',
+      example: 'На монотонной доске без флеша и высокого блокера играй чек.',
+      remember: 'Крупный контбет на монотонной доске сжигает фишки.'
     },
     {
-      title: 'Низкая связная доска (6-5-4, 7-6-5): территория Большого блайнда',
-      text: 'На низких связных флопах у защитника BB больше стритов, двух пар и сетов, чем у префлоп-рейзера. Поэтому рейзеру здесь нужно часто чекать (даже с оверкартами!), а защитник BB иногда может ставить донк-бет с натсами и комбо-дро.',
-      example: 'Открылся с MP с A-K, BB колл, флоп 7-6-5 → ЧЕК! Контбет здесь сжигает фишки в сильный диапазон BB.',
-      remember: 'Не ставь контбет на автомате — сначала спроси, кому лучше подошла эта доска.'
+      title: 'Низкая связная доска (6-5-4): территория ББ',
+      text: 'На низких связных флопах у защитника ББ больше стритов и двух пар. Префлоп-рейзеру здесь нужно часто чекать, а ББ иногда может донкать с натсами и комбо-дро.',
+      example: 'Открылся с MP с A-K, флоп 7-6-5 → Чек!',
+      remember: 'Сначала оцени, кому подошла доска, потом ставь контбет.'
+    }
+  ],
+  B: [
+    {
+      title: 'Баббл и ICM: вылет дороже удвоения',
+      text: 'Перед призами фишки не линейны: удвоение не удваивает приз, а вылет обнуляет всё. Эта математика называется ICM.',
+      example: 'Со средним стеком на баббле для колла олл-ина часто нужно 60–65% вместо 50%.',
+      remember: 'Выживание на баббле стоит реальных денег.'
+    },
+    {
+      title: 'Роли: Чиплидер, Середняк, Коротыш',
+      text: 'Чиплидер давит широкими пушами; средний стек играет супер-тайтово на колл; коротыш (3–5 ББ) ищет первый плюсовый шанс удвоиться.',
+      example: 'Если за столом есть коротыш с 2 ББ — не рискуй средним стеком с пограничной рукой.',
+      remember: 'Большой стек давит именно тех, кому есть что терять.'
+    },
+    {
+      title: 'После баббла включаем режим игры на победу',
+      text: 'Как только ты в ИТМ, страх вылететь с нулём пропадает — снова играй агрессивно ради топ-мест и финального стола.',
+      example: 'В ИТМ диапазоны пуша снова приближаются к чип-EV.',
+      remember: 'Не застревай в режиме выживания после попадания в призы.'
+    }
+  ],
+  O: [
+    {
+      title: 'Эксплойт под конкретного оппонента',
+      text: 'Оптимальная база защищает от сильных игроков, а максимальную прибыль в MTT дают подстройки под ошибки конкретного типа.',
+      example: 'Против Скалы — блефуй; против Станции — только добирай.',
+      remember: 'Всегда смотри, против какого типа ты играешь банк.'
+    },
+    {
+      title: 'Станция и Рыба: ноль блефов, жирный добор',
+      text: 'Станция тащит любую пару, но сама ставит только с силой. Ставь крупнее с вэлью и выбрасывай одну пару на её внезапный рейз.',
+      example: '2/3 или банк на ривере с топ-парой против Станции приносит максимум фишек.',
+      remember: 'Не пытайся выблефовать игрока, который не умеет фолдить.'
+    },
+    {
+      title: 'Скала и Маньяк',
+      text: 'Скала играет ~12% рук — воруй её блайнды и сбрасывай средние руки на её агрессию. Маньяк блефует постоянно — лови его коллами с хорошими парами.',
+      example: 'Против Маньяка с топ-парой дай ему самому поставить блеф.',
+      remember: 'Подстраивай стратегию, а не эмоции.'
+    }
+  ],
+  T: [
+    {
+      title: 'Четыре стадии MTT',
+      text: 'Старт (глубокие стеки) → Средняя (анте, стилы и рестилы) → Баббл (ICM-давление) → ИТМ и Финальный стол (борьба за топ-призы).',
+      example: 'Одна и та же рука на старте и на баббле играется совершенно по-разному.',
+      remember: 'Меняй темп игры вместе с ростом блайндов и стадией.'
+    },
+    {
+      title: 'Структура выплат и ICM',
+      text: 'Чем сильнее перекос выплат к первым местам, тем важнее набивать стек в ИТМ. Но на баббле и при прыжках выплат на финалке цена вылета резко растёт.',
+      example: 'На финалке пересидеть двух коротышей стоит огромного пейджампа.',
+      remember: 'Всегда смотри на таблицу выплат и стеки соседей.'
+    },
+    {
+      title: 'Следи за чужими стеками',
+      text: 'Твой стек важен не сам по себе, а относительно стеков за столом: 12 ББ при двух коротышах по 3 ББ — совсем не критично.',
+      example: 'Оценивай эффективный стек перед каждой атакой блайндов.',
+      remember: 'В MTT цель — занять место как можно выше, а не выиграть каждую раздачу.'
     }
   ],
   L: [
     {
-      title: 'Поляризация на ривере: крупная ставка = монстр или блеф',
-      text: 'На ривере уже нет дро — руки либо сильные, либо средние, либо воздух. Крупной ставкой (в банк) ставят полярно: либо монстр на добор, либо чистый блеф. Среднюю руку (например вторую пару) так не ставят — она просто чекает и забирает шоудаун.',
-      example: 'На ривере со средней парой ставка выбьет только блефы соперника, а заплатят только руки сильнее.',
-      remember: 'Сильную пару (тонкое вэлью) на ривере ставят мелко (1/3 банка — блок-бет), монстра — крупно (2/3–банк).'
+      title: 'Поляризация на ривере',
+      text: 'Крупной ставкой (в банк) на ривере ставят монстров на добор и чистые блефы. Средние руки чекают ради шоудауна.',
+      example: 'Тонкое вэлью (сильная пара) ставится мелко (1/3 — блок-бет).',
+      remember: 'Средняя рука не хочет превращаться в блеф.'
     },
     {
-      title: 'Честный баланс 2 вэлью : 1 блеф',
-      text: 'При ставке размером в банк сопернику нужно 33% эквити для колла. Чтобы он не мог тебя эксплуатировать, на каждые 2 комбинации вэлью в твоём диапазоне должно приходиться 1 комбинация блефа.',
-      example: 'Если ты ставишь банк только с натсами — регуляр всё сбросит. Если слишком много блефуешь — он вскроет тебя любой парой.',
-      remember: 'Баланс нужен против думающих регуляров; против Станции просто убери блефы.'
+      title: 'Баланс 2 вэлью : 1 блеф',
+      text: 'Против ставки в банк сопернику нужно 33% эквити, поэтому оптимальный баланс — 2 комбы вэлью на 1 блеф.',
+      example: 'Против Регуляра баланс не даёт тебя эксплуатировать.',
+      remember: 'Против Станции убери блефы полностью.'
     },
     {
-      title: 'Блеф на ривере работает только против тех, кто умеет фолдить',
-      text: 'Любая красивая теория поляризации ломается об игрока, который «хочет посмотреть». Перед блефом проверь тип соперника и убедись, что твоя линия на флопе и тёрне правдоподобно изображает сильную руку.',
-      example: 'Против Скалы или Регуляра блеф в банк с блокером плюсов. Против Станции — просто сдайся чеком.',
-      remember: 'Сначала тип соперника, потом GTO-баланс.'
+      title: 'Блефуй только в тех, кто фолдит',
+      text: 'Полярный блеф работает против Скалы и Регуляра, если твоя линия логично изображает сильную руку.',
+      example: 'На ривере против Станции с воздухом — просто чек.',
+      remember: 'Сначала тип соперника, потом баланс.'
     }
   ],
   X: [
     {
-      title: 'Блокер: твои карты меняют диапазон соперника',
-      text: 'В колоде всего 52 карты. Если у тебя на руках туз червей на доске с тремя червами, у соперника физически НЕ может быть натс-флеша с тузом. Карта, которая убирает сильные комбинации у оппонента, называется блокером.',
-      example: 'На ривере 4 червы на столе, у тебя A♥ 7♣ (нет флеша, шоудауна нет) — идеальный кандидат для блефа, потому что ты блокируешь главный колл соперника.',
-      remember: 'Лучший блеф — это рука без шоудаун-вэлью, но с сильным блокером на натсы.'
+      title: 'Блокер сокращает натсы соперника',
+      text: 'Если у тебя A♥ на доске с тремя червами, у соперника не может быть натс-флеша. Это идеальный блокер для блефа на ривере.',
+      example: 'A♥ 7♣ без шоудауна на 4-флеш доске — сильный кандидат для полярного блефа.',
+      remember: 'Блокер выбирает лучшую руку для блефа, но не гарантирует фолд.'
     },
     {
-      title: 'Антиблокеры: с чем НЕ надо блефовать',
-      text: 'Если на ривере не закрылось флеш-дро (на столе 2 пики), а у тебя промазанное пиковое дро (например 8♠ 7♠) — это ПЛОХОЙ блеф: твои пики блокируют промазанные дро соперника (которые он бы сбросил), значит у него чаще готовая пара.',
-      example: 'Блефуй руками, которые блокируют его КОЛЛЫ (натсы), а не его ФОЛДЫ.',
-      remember: 'Блокер повышает фолд-эквити, но не превращает блеф в 100% гарантию.'
+      title: 'Антиблокеры: с чем не блефовать',
+      text: 'Если флеш-дро не закрылось, твои промазанные карты этой масти блокируют чужие фолды — значит у соперника чаще готовая пара.',
+      example: 'Блефуй картами, которые блокируют его КОЛЛЫ, а не ФОЛДЫ.',
+      remember: 'Не блефуй на автомате с каждым недоехавшим дро.'
     },
     {
-      title: 'Блокер работает в паре с ситуацией',
-      text: 'Никогда не блефуй с блокером в Станцию или в мультипот (против 2+ соперников). Блокер — это тонкий инструмент выбора лучшей руки для блефа один на один против Регуляра или Скалы.',
-      example: 'Один на один против Регуляра + страшный ривер + A-блокер = плюсовой полярный блеф.',
-      remember: 'Хороший блеф начинается с правильного оппонента.'
+      title: 'Блокер + правильный оппонент',
+      text: 'Блокер-блеф применяется один на один против Регуляра или Скалы, но не в мультипоте и не против Станции.',
+      example: 'Один на один с Регуляром + страшный ривер + блокер = +EV блеф.',
+      remember: 'Сначала ситуация и оппонент, потом блокер.'
     }
   ],
   U: [
     {
-      title: 'Хедз-ап (один на один): позиции меняются!',
-      text: 'Когда за столом осталось двое, баттон (BTN) ставит Малый блайнд (SB) и ходит ПЕРВЫМ до флопа, но ПОСЛЕДНИМ после флопа (в позиции!). Соперник на Большом блайнде (BB) ходит первым после флопа.',
-      example: 'Не путай с 8-max столом: в хедз-апе SB = баттон (лучшая позиция), поэтому с SB открывают 70–85% рук!',
-      remember: 'В хедз-апе один на один даже старшая карта туз или король — уже сильная рука.'
+      title: 'Хедз-ап (1 на 1): Баттон ставит СБ!',
+      text: 'Когда остались двое, Баттон ставит Малый блайнд (SB) и ходит ПЕРВЫМ до флопа, но ПОСЛЕДНИМ после флопа (в позиции!). ББ ходит первым после флопа.',
+      example: 'В хедз-апе с SB/BTN открывают 70–85% рук — играй максимально широко.',
+      remember: 'В 1 на 1 даже старшая карта туз или король — сильная рука.'
     },
     {
-      title: 'Короткий стек в хедз-апе: супер-широкие пуши',
-      text: 'При стеке 8–10 BB один на один с SB/баттона пушится больше половины всех рук (любые пары, любые тузы, почти любые короли и дамы, одномастные связки). При 4–5 BB — почти любые две карты.',
-      example: 'На 10 BB один на один Q6o с SB — уверенный олл-ин (в отличие от 8-max CO/BTN, где это фолд!).',
-      remember: 'В хедз-апе выжидать «тузов» — гарантированный путь сгореть от блайндов.'
+      title: 'Короткий стек в хедз-апе',
+      text: 'При 8–10 ББ один на один с SB пушится больше половины рук (включая Q6o!). При 4–5 ББ — почти любые две карты.',
+      example: 'Не жди тузов — блайнды сожгут стек за пару кругов.',
+      remember: 'Агрессия с SB выигрывает финальные дуэли.'
     },
     {
-      title: 'Защита Большого блайнда (BB) в хедз-апе',
-      text: 'Так как баттон (SB) открывается и пушит очень широко, на BB нужно защищаться смело: на 10 BB против пуша коллят ~35–40% рук, на 5 BB — больше 60% рук.',
-      example: 'Если баттон просто залимпил (уравнял 1 BB), на BB с сильными руками рейзи/пушь, со слабыми — чекай и смотри бесплатный флоп.',
-      remember: 'В хедз-апе агрессия и широкая защита приносят победу в турнире.'
+      title: 'Широкая защита ББ в хедз-апе',
+      text: 'Поскольку SB открывается и пушит широко, на ББ защищайся смело: на 10 ББ коллят ~35–40% рук, на 5 ББ — больше 60%.',
+      example: 'Если SB залимпил, на ББ пушь/рейзи сильные руки, а со слабыми бери бесплатный чек.',
+      remember: 'Хедз-ап — это битва широких диапазонов и позиции.'
     }
   ]
 };
@@ -12900,6 +14454,18 @@ function readStep(){ try { const o = JSON.parse(localStorage.getItem(STEP_KEY) |
 function writeStep(id, step){ try { localStorage.setItem(STEP_KEY, JSON.stringify({id: id, step: step})); } catch (e) { /* localStorage optional */ } }
 function clearStep(){ try { localStorage.removeItem(STEP_KEY); } catch (e) { /* localStorage optional */ } }
 
+function openVideosSheet(){
+  const body = h('div.stack2');
+  body.appendChild(h('p.small.muted', 'Ссылки из твоего PDF «Покерная терминология: с нуля до профи». Откроются в браузере или YouTube:'));
+  body.appendChild(h('a.btn.primary.sm.block', {href: 'https://dimaspr.com/videos', target: '_blank', rel: 'noopener'}, 'Сайт курса: dimaspr.com/videos'));
+  const grid = h('div.cr-vid-list');
+  PDF_VIDEOS.forEach(function(v){
+    grid.appendChild(h('a.cr-vid', {href: v.u, target: '_blank', rel: 'noopener'}, h('span', {html: A.icon('play', 14)}), v.t));
+  });
+  body.appendChild(grid);
+  ui.sheet({title: 'Базовые видеоуроки (PDF)', body: body, actions: [{label: 'Закрыть', kind: 'ghost'}]});
+}
+
 C.levelTopics = function(lv){ return (LEVEL_TOPICS[lv] || LEVEL_TOPICS.new).slice(); };
 C.theory = function(id){ return THEORY[id] ? THEORY[id].slice() : []; };
 C.current = function(lv){
@@ -12912,7 +14478,7 @@ C.theoryDone = theoryDone;
 C.practiceDone = practiceDone;
 C.open = function(id){
   if (!THEORY[id]) { ui.toast('Урок не найден', 'bad'); return false; }
-  if (!allowed(id)) { ui.toast('Этот урок откроется на следующем уровне', 'info'); return false; }
+  if (!allowed(id)) { ui.toast('Этот урок откроется в следующем блоке', 'info'); return false; }
   const resumed = PT.drills.resume && PT.drills.resume();
   if (resumed && resumed.from === 'course' && resumed.id === id) { ui.go('drill', {resume: true}); return true; }
   if (theoryDone(id)) return C.practice(id);
@@ -12931,7 +14497,7 @@ C.reset = function(){ clearStep(); };
 
 ui.screen('course-lesson', {title: function(p){ const t = topic(p && p.id); return t ? t.name : 'Теория'; }, flush: true, render: function(root, params){
   const id = params && params.id, cards = THEORY[id], t = topic(id);
-  if (!cards || !t || !allowed(id)) { root.appendChild(ui.empty('lock', 'Урок закрыт', 'Вернись к своему уровню обучения.')); return; }
+  if (!cards || !t || !allowed(id)) { root.appendChild(ui.empty('lock', 'Урок закрыт', 'Вернись к своему блоку обучения.')); return; }
   let index = Math.max(0, Math.min(cards.length - 1, Number(params.step) || 0));
   const wrap = h('div.cr-lesson'), body = h('div.cr-theory'), foot = h('div.cr-foot');
   wrap.appendChild(body); wrap.appendChild(foot); root.appendChild(wrap);
@@ -12943,8 +14509,24 @@ ui.screen('course-lesson', {title: function(p){ const t = topic(p && p.id); retu
     body.appendChild(h('div.cr-kicker', (posIdx >= 0 ? 'Урок ' + (posIdx + 1) + '. ' : '') + t.name));
     body.appendChild(h('h1.cr-title', card.title));
     body.appendChild(h('p.cr-text', {style: 'white-space:pre-line'}, card.text));
-    if (card.example) {
-      body.appendChild(h('div.cr-ex', h('b', 'Конкретный пример'), h('p', card.example)));
+    if (card.example) body.appendChild(h('div.cr-ex', h('b', 'Конкретный пример'), h('p', card.example)));
+    if (card.fix) body.appendChild(h('div.cr-fix', h('b', 'Важная правка: '), card.fix));
+    if (card.chartId && ui.sprGrid) {
+      const cw = h('div.cr-spr-wrap.sv-gridw');
+      cw.innerHTML = ui.sprGrid(card.chartId, {pick: true, note: false});
+      const ci = h('div.sv-cellinfo', 'Нажми на любую клетку матрицы, чтобы увидеть точные % и объяснение руки.');
+      cw.appendChild(ci);
+      cw.addEventListener('click', function(e){
+        const el = e.target.closest ? e.target.closest('.rc') : null;
+        if (el && el.getAttribute('data-code')) {
+          const prev = cw.querySelector('.rc.sel-cell');
+          if (prev) prev.classList.remove('sel-cell');
+          el.classList.add('sel-cell');
+          const txt = PT.sprExplain(card.chartId, el.getAttribute('data-code'));
+          ci.innerHTML = PT.gloss && PT.gloss.highlightHtml ? PT.gloss.highlightHtml(txt) : PT.esc(txt);
+        }
+      });
+      body.appendChild(cw);
     }
     body.appendChild(h('div.cr-remember', h('span', {html: A.icon('brain', 24)}), h('div', h('b', 'Запомни'), h('p', card.remember))));
     foot.appendChild(h('button.btn.primary.lg.block', {onClick: function(){
@@ -12956,14 +14538,28 @@ ui.screen('course-lesson', {title: function(p){ const t = topic(p && p.id); retu
   draw();
 }});
 
-ui.screen('course', {title: 'Обучение', tab: 'drills', render: function(root){
+ui.screen('course', {title: 'Обучение MTT', tab: 'drills', render: function(root){
   root.classList.add('cr');
   const lv = level(), cur = C.current(lv), box = h('div.stack');
   root.appendChild(box);
+
+  /* Переключатель 3 блоков MTT */
+  const blks = h('div.cr-blocks');
+  ['new', 'mid', 'pro'].forEach(function(k, idx){
+    const c = C.current(k);
+    blks.appendChild(h('button.cr-blk' + (lv === k ? '.on' : ''), {type: 'button', onClick: function(){
+      if (lv === k) return;
+      PT.store.setLevel(k);
+      ui.go('course', null, {replace: true, dir: 'fade'});
+    }}, h('b', 'Блок ' + (idx + 1)), h('span', BLOCK_SHORT[k]), h('span.tiny', c.done + '/' + c.total)));
+  });
+  box.appendChild(blks);
+
   box.appendChild(h('div.cr-head',
-    h('div', h('span.cr-level', 'Уровень: ' + LEVEL_NAME[lv]), h('h1', cur.id ? 'Твой следующий урок' : 'Уровень пройден')),
+    h('div', h('span.cr-level', LEVEL_NAME[lv]), h('h1', cur.id ? 'Твой следующий урок' : 'Блок пройден')),
     h('span.cr-count', cur.done + ' из ' + cur.total)));
-  box.appendChild(h('p.cr-guide', 'Сначала конкретная теория с примерами рук, потом 10 решений с разбором каждой ошибки. Для следующего урока нужно 8 верных.'));
+  box.appendChild(h('p.cr-guide', BLOCK_DESC[lv]));
+
   if (cur.id) {
     const t = topic(cur.id), saved = readStep(), theory = theoryDone(cur.id), resume = saved && saved.id === cur.id;
     const thCount = (THEORY[cur.id] || []).length;
@@ -12972,16 +14568,18 @@ ui.screen('course', {title: 'Обучение', tab: 'drills', render: function(
     box.appendChild(h('div.card.cr-next',
       h('span.cr-step', 'Урок ' + (cur.index + 1) + ' из ' + cur.total),
       h('h2', t.name), h('p', t.desc),
-      h('div.cr-format', h('span', {html: A.icon('book', 18)}, thCount + ' ' + thWord), h('span', {html: A.icon('drills', 18)}, '10 решений')),
+      h('div.cr-format', h('span', {html: A.icon('book', 18)}, thCount + ' ' + thWord), h('span', {html: A.icon('drills', 18)}, '10 задач')),
       h('button.btn.primary.lg.block', {onClick: function(){ C.open(cur.id); }}, cta)));
     if (theory && !practiceDone(cur.id)) box.appendChild(h('button.btn.ghost.block.sm', {onClick: function(){ setFlag('ct.' + cur.id, false); clearStep(); C.open(cur.id); }}, 'Перечитать теорию'));
   } else {
     const nx = NEXT_LEVEL[lv];
     box.appendChild(h('div.card.cr-next.done',
-      h('span.cr-step', 'Готово'), h('h2', nx ? 'Ты освоил уровень «' + LEVEL_NAME[lv] + '»' : 'Весь курс пройден'),
-      h('p', nx ? 'Открой следующий уровень: новые правила и термины словаря откроются автоматически.' : 'Теперь закрепляй игру в турнирах и возвращайся к сложным темам.'),
-      nx ? h('button.btn.primary.lg.block', {onClick: function(){ PT.store.setLevel(nx); ui.confetti(50); ui.go('course', null, {replace: true, dir: 'fade'}); }}, 'Перейти на уровень «' + LEVEL_NAME[nx] + '»') : h('button.btn.primary.lg.block', {onClick: function(){ PT.home.launch.tour(); }}, 'Играть турнир')));
+      h('span.cr-step', 'Готово'), h('h2', nx ? 'Ты прошёл «' + LEVEL_NAME[lv] + '»' : 'Все 3 блока MTT пройдены'),
+      h('p', nx ? 'Переходи к следующему блоку: откроются новые уроки и термины словаря.' : 'Закрепляй игру за турнирным столом и добавляй новые PDF-материалы.'),
+      nx ? h('button.btn.primary.lg.block', {onClick: function(){ PT.store.setLevel(nx); ui.confetti(50); ui.go('course', null, {replace: true, dir: 'fade'}); }}, 'Перейти: ' + LEVEL_NAME[nx])
+         : h('button.btn.primary.lg.block', {onClick: function(){ PT.home.launch.tour(); }}, 'Играть турнир')));
   }
+
   const trail = h('div.cr-trail');
   C.levelTopics(lv).forEach(function(id, i){
     const t = topic(id), done = practiceDone(id), current = cur.id === id, locked = cur.id && i > cur.index;
@@ -12992,6 +14590,10 @@ ui.screen('course', {title: 'Обучение', tab: 'drills', render: function(
     }}, h('span.cr-dot', done ? h('span', {html: A.icon('check', 16, {sw: 3})}) : String(i + 1)), h('span.cr-node-b', h('b', t.name), h('span', done ? 'Пройдено · нажми для повтора' : (current ? 'Текущий урок' : 'Пока закрыто')))));
   });
   box.appendChild(trail);
+
+  if (lv === 'new') {
+    box.appendChild(h('button.btn.ghost.block.sm', {type: 'button', onClick: openVideosSheet}, h('span', {html: A.icon('play', 16)}), 'Базовые видеоуроки из PDF (8 ссылок)'));
+  }
   box.appendChild(h('button.btn.ghost.block', {onClick: function(){ ui.go('drills'); }}, 'Свободная практика и повторы'));
 }});
 
@@ -13110,11 +14712,11 @@ PT.selftest = {
     const savedLv = S.playerLevel() || 'new';
     const savedUnl = S.get('unlocked');
 
-    /* 1. Единый реестр уроков: все уроки каждого уровня разрешены, имеют теорию и рабочий генератор */
+    /* 1. Единый реестр уроков: все 3 блока MTT разрешены, имеют теорию и рабочий генератор */
     ['new', 'mid', 'pro'].forEach(function(lv){
       S.s.set.level = lv; S.s.set.unlocked = [];
       const ids = C.levelTopics(lv);
-      ok('Курс ' + lv + ': есть темы', ids.length >= 5, ids.join(', '));
+      ok('Блок ' + lv + ': есть темы', ids.length >= 4, ids.join(', '));
       ids.forEach(function(id){
         ok('Доступ ' + lv + '/' + id, S.levelAllows(id), 'levelAllows(' + id + ')');
         const th = C.theory(id);
